@@ -153,6 +153,7 @@ export const copy = {
       wallet_rejected: "The wallet request was cancelled or timed out. Nothing was linked.", wallet_unsupported: "That wallet uses a network Genomap can't verify. Try Stellar Mainnet or Testnet.",
     },
     app: { role: { learner: "Builder", organizer: "Organizer", moderator: "Moderator" }, nav: "Your space", tabs: { trail: "My trail", code: "My code", settings: "Account", checkin: "Check-in", events: "Events", requests: "Requests" } },
+    scanner: { open: "Scan their QR", label: "Camera", help: "Point the camera at the QR in the builder's \"My code\" tab.", denied: "Camera access was blocked. Allow it in your browser settings, or type the code.", unavailable: "We couldn't open the camera on this device. Type the code instead." },
     common: { loading: "Loading…", retry: "Try again", cancel: "Cancel", back: "Back", close: "Close", ago: "ago", you: "You" },
   },
   es: {
@@ -307,6 +308,7 @@ export const copy = {
       wallet_rejected: "Se canceló la solicitud o se agotó el tiempo. No se unió nada.", wallet_unsupported: "Esa wallet usa una red que Genomap no puede verificar. Prueba con Stellar Mainnet o Testnet.",
     },
     app: { role: { learner: "Builder", organizer: "Organizador", moderator: "Moderador" }, nav: "Tu espacio", tabs: { trail: "Mi rastro", code: "Mi código", settings: "Cuenta", checkin: "Check-in", events: "Eventos", requests: "Solicitudes" } },
+    scanner: { open: "Escanear su QR", label: "Cámara", help: "Apunta la cámara al QR de la pestaña «Mi código» de la persona.", denied: "Se bloqueó el acceso a la cámara. Permítelo en la configuración del navegador, o escribe el código.", unavailable: "No pudimos abrir la cámara en este dispositivo. Escribe el código." },
     common: { loading: "Cargando…", retry: "Intentar de nuevo", cancel: "Cancelar", back: "Volver", close: "Cerrar", ago: "", you: "Tú" },
   },
 };

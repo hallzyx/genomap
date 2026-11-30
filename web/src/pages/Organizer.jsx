@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorNote, Icon, groupCode } from "../ui.jsx";
+import { QrScanner } from "../lib/scanner.jsx";
 import { TrailList } from "../marks.jsx";
 import { Link, navigate } from "../lib/router.jsx";
 import { api } from "../lib/api.js";
@@ -61,6 +62,8 @@ export function OrganizerCheckin() {
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(null);
   const [fresh, setFresh] = useState(null);
+  const [scanning, setScanning] = useState(false);
+  const codeInput = useRef(null);
   const [anchoring, anchor] = useAnchoring();
   const forEvent = event ? issued.filter((credential) => credential.eventId === event.id) : [];
   const waiting = forEvent.filter((credential) => credential.status !== "confirmed");
@@ -122,11 +125,18 @@ export function OrganizerCheckin() {
         </label>
         <label className="gm-field">
           <span className="gm-field__label">{t("organizer.code")}</span>
-          <input className="gm-input gm-input--mono code-input" name="code" required autoComplete="off" autoCapitalize="characters" spellCheck="false"
+          <input ref={codeInput} className="gm-input gm-input--mono code-input" name="code" required autoComplete="off" autoCapitalize="characters" spellCheck="false"
             maxLength={24} placeholder="A1B2-C3D4-E5F6-7788" inputMode="text"
             onChange={(change) => { const clean = change.target.value.replace(/[^0-9a-f]/gi, "").slice(0, 16).toUpperCase(); change.target.value = groupCode(clean); }} />
           <span className="gm-field__hint">{t("organizer.codeHint")}</span>
         </label>
+        {scanning ? <QrScanner onClose={() => setScanning(false)} onCode={(text) => {
+          const clean = text.replace(/[^0-9a-f]/gi, "").slice(0, 16).toUpperCase();
+          setScanning(false);
+          if (clean.length === 16) { codeInput.current.value = groupCode(clean); setError(null); } else setError("invalid_code");
+        }} /> : <button type="button" className="gm-btn gm-btn--secondary gm-btn--sm" onClick={() => setScanning(true)}>
+          <Icon name="scan" />{t("scanner.open")}
+        </button>}
         <fieldset className="gm-field kind-set">
           <legend className="gm-field__label">{t("organizer.kind")}</legend>
           <div className="gm-chips">{KINDS.map((value) => (
