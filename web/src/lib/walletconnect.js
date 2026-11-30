@@ -11,6 +11,16 @@ const PASSPHRASES = {
  * `cancel()` drops the pairing if the person closes the QR.
  */
 export async function startQrPairing(projectId) {
+  // The relay can refuse us silently (for example when the device clock is off by minutes), so
+  // never wait forever for the pairing to open.
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error("unreachable"), { code: "wallet_unreachable" })), 20_000);
+  });
+  try { return await Promise.race([openPairing(projectId), timeout]); } finally { clearTimeout(timer); }
+}
+
+async function openPairing(projectId) {
   const { default: SignClient } = await import("@walletconnect/sign-client");
   const client = await SignClient.init({
     projectId,
