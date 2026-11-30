@@ -79,7 +79,7 @@ Notes: the MCP service has no authentication or rate limit of its own. Behind a 
 
 ## Try the roles
 
-1. Create a builder account. Claim a username, then link a wallet. With Freighter installed, **Connect Freighter** does it in one step; **Use another wallet** lets you paste an address and a signature.
+1. Create a builder account. Claim a username, then link a wallet. With Freighter installed, **Connect Freighter** does it in one step; **Use another wallet** lets you paste an address and a signature. If `WALLETCONNECT_PROJECT_ID` is set (a free project ID from cloud.reown.com), **Connect with QR** also appears: scan the code with a Stellar phone wallet that supports WalletConnect (Freighter Mobile, LOBSTR). Phone wallets can't sign free text, so they sign a throwaway proof transaction that is never submitted.
 2. Create another account and ask to become an organizer. A moderator approves it from their queue. The organizer then sees events and the check-in panel after refreshing.
 3. As the organizer, create an event, pick what the builder did (attended, won, staff, speaker) and enter the builder's check-in code (shown on their dashboard as text and QR). Duplicate marks for the same person, event and kind are rejected.
 4. As the builder, turn on the public profile. Anyone can now open `/v/<username>` or `/v/<wallet>`.

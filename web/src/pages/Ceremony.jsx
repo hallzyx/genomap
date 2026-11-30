@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { ErrorNote, Gloss, Icon, useCopy } from "../ui.jsx";
 import { api } from "../lib/api.js";
 import { connectWallet, signProof } from "../lib/freighter.js";
+import { startQrPairing } from "../lib/walletconnect.js";
+import QRCode from "qrcode";
 import { useI18n } from "../lib/i18n.jsx";
 import { useSession } from "../lib/session.jsx";
 
@@ -49,10 +51,14 @@ function useHold(onDone, enabled) {
 
 export function WalletCeremony() {
   const { t } = useI18n();
-  const { reload } = useSession();
+  const { reload, data } = useSession();
+  const projectId = data?.walletConnectProjectId ?? null;
   const [address, setAddress] = useState(null);
   const [acks, setAcks] = useState([false, false]);
-  const [phase, setPhase] = useState("idle"); // idle | connecting | found | signing | done
+  const [phase, setPhase] = useState("idle"); // idle | connecting | qr | found | signing | done
+  const [qr, setQr] = useState(null); // { image, uri }
+  const phone = useRef(null); // the approved phone session, when linking by QR
+  const pairing = useRef(null);
   const [error, setError] = useState(null);
   const [manual, setManual] = useState(false);
   const [message, setMessage] = useState(null);
@@ -63,9 +69,16 @@ export function WalletCeremony() {
     setPhase("signing");
     setError(null);
     try {
-      const { message: toSign } = await api("/api/profile/address/challenge", { body: { address: chosen } });
-      const signature = await signProof(toSign, chosen);
-      await api("/api/profile/address", { body: { address: chosen, signature } });
+      if (phone.current) {
+        const { xdr } = await api("/api/profile/address/challenge", { body: { address: chosen, passphrase: phone.current.passphrase } });
+        const signedXdr = await phone.current.sign(xdr);
+        await api("/api/profile/address", { body: { address: chosen, signedXdr } });
+        phone.current.close();
+      } else {
+        const { message: toSign } = await api("/api/profile/address/challenge", { body: { address: chosen } });
+        const signature = await signProof(toSign, chosen);
+        await api("/api/profile/address", { body: { address: chosen, signature } });
+      }
       setPhase("done");
       await reload();
     } catch (failure) {
@@ -87,6 +100,26 @@ export function WalletCeremony() {
       setPhase("idle");
     }
   }
+
+  async function connectByQr() {
+    setPhase("connecting");
+    setError(null);
+    try {
+      pairing.current = await startQrPairing(projectId);
+      setQr({ uri: pairing.current.uri, image: await QRCode.toDataURL(pairing.current.uri, { margin: 2, width: 280 }) });
+      setPhase("qr");
+      phone.current = await pairing.current.session;
+      setQr(null);
+      setAddress(phone.current.address);
+      setPhase("found");
+    } catch (failure) {
+      setQr(null);
+      setError(failure.code === "cancelled" ? null : failure.code ?? "unknown");
+      setPhase("idle");
+    }
+  }
+  function cancelQr() { pairing.current?.cancel(); }
+  useEffect(() => () => pairing.current?.cancel(), []);
 
   async function manualMessage(event) {
     event.preventDefault();
@@ -126,9 +159,22 @@ export function WalletCeremony() {
         <span className="gm-label">{t("ceremony.pick")} · <Gloss term="freighter" /></span>
         <span className="gm-addr">{address}</span>
         <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm" onClick={() => copy(address)}><Icon name="copy" />{copied ? t("home.copied") : t("home.copy")}</button>
-      </div> : <button type="button" className="gm-btn gm-btn--primary gm-btn--lg gm-btn--block" onClick={connect} disabled={phase === "connecting"}>
-        <Icon name="lock" />{phase === "connecting" ? t("ceremony.connecting") : t("ceremony.connect")}
-      </button>}
+      </div> : phase === "qr" && qr ? <div className="gm-wallet-card" style={{ alignItems: "center", textAlign: "center" }}>
+        <span className="gm-label">{t("ceremony.qrTitle")}</span>
+        <img src={qr.image} width="280" height="280" alt={t("ceremony.qrAlt")} style={{ background: "#fff", borderRadius: 12 }} />
+        <p className="gm-small">{t("ceremony.qrHelp")}</p>
+        <div className="row">
+          <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm" onClick={() => copy(qr.uri)}><Icon name="copy" />{copied ? t("home.copied") : t("ceremony.qrCopy")}</button>
+          <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm" onClick={cancelQr}>{t("common.cancel")}</button>
+        </div>
+      </div> : <>
+        <button type="button" className="gm-btn gm-btn--primary gm-btn--lg gm-btn--block" onClick={connect} disabled={phase === "connecting"}>
+          <Icon name="lock" />{phase === "connecting" ? t("ceremony.connecting") : t("ceremony.connect")}
+        </button>
+        {projectId ? <button type="button" className="gm-btn gm-btn--secondary gm-btn--block" onClick={connectByQr} disabled={phase === "connecting"}>
+          {t("ceremony.qr")}
+        </button> : null}
+      </>}
 
       {address && !message ? <>
         <div className="stack" style={{ width: "100%" }}>

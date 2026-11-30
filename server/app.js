@@ -4,7 +4,7 @@ import { join } from "node:path";
 import express from "express";
 import QRCode from "qrcode";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
-import { Keypair, StrKey } from "@stellar/stellar-sdk";
+import { Account, BASE_FEE, Keypair, Networks, Operation, StrKey, TransactionBuilder } from "@stellar/stellar-sdk";
 import { openIdentity } from "./auth.js";
 import { KIND_LIST, createStore, sha256Hex } from "./store.js";
 
@@ -21,6 +21,29 @@ function validSignature(address, message, signature) {
   ])).digest();
   try {
     return Keypair.fromPublicKey(address).verify(payload, Buffer.from(signature, "base64"));
+  } catch {
+    return false;
+  }
+}
+
+// Wallets reached over WalletConnect (a QR scan) cannot sign free text, only transactions. So the
+// proof is a throwaway transaction that carries the same message hash. It has sequence number 1 on
+// an account we never look up, and nobody submits it, so it can never move money.
+const proofNetworks = [Networks.PUBLIC, Networks.TESTNET];
+function proofTransaction(address, message, passphrase) {
+  const transaction = new TransactionBuilder(new Account(address, "0"), { fee: BASE_FEE, networkPassphrase: passphrase })
+    .addOperation(Operation.manageData({ name: "genomap link", value: createHash("sha256").update(message).digest() }))
+    .setTimeout(5 * 60)
+    .build();
+  return { xdr: transaction.toXDR(), hash: transaction.hash().toString("hex") };
+}
+function validTransactionProof(address, challenge, signedXdr) {
+  if (typeof signedXdr !== "string" || signedXdr.length > 4096) return false;
+  try {
+    const transaction = TransactionBuilder.fromXDR(signedXdr, challenge.passphrase);
+    if (transaction.hash().toString("hex") !== challenge.hash) return false;
+    const key = Keypair.fromPublicKey(address);
+    return transaction.signatures.some((entry) => key.verify(transaction.hash(), typeof entry.signature === "function" ? entry.signature() : entry.signature));
   } catch {
     return false;
   }
@@ -52,7 +75,7 @@ function dateOnly(value) {
   return value;
 }
 
-export async function createPilot({ databasePath, origin, authSecret, chain = null, internalHost = null }) {
+export async function createPilot({ databasePath, origin, authSecret, chain = null, internalHost = null, walletConnectProjectId = null }) {
   const { db, auth } = await openIdentity({ databasePath, origin, authSecret });
   const store = createStore(db);
   const app = express();
@@ -96,7 +119,7 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
   };
 
   app.get("/api/me", signedIn(null, (_req, res, user, profile) => {
-    res.json({ user, profile, chainEnabled: Boolean(chain), chainNetwork: chain?.network ?? null });
+    res.json({ user, profile, chainEnabled: Boolean(chain), chainNetwork: chain?.network ?? null, walletConnectProjectId });
   }));
   app.get("/api/me/qr.svg", signedIn(null, async (_req, res, _user, profile) => {
     const svg = await QRCode.toString(profile.code, { type: "svg", margin: 2 });
@@ -192,8 +215,14 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
       "Link this Stellar wallet to my Genomap profile. This cannot be undone.",
       `Wallet: ${address}`, `Account: ${user.id}`, `Nonce: ${randomBytes(16).toString("hex")}`,
     ].join("\n");
-    challenges.set(user.id, { address, message, expires: Date.now() + 5 * 60_000 });
-    res.json({ message });
+    const challenge = { address, message, expires: Date.now() + 5 * 60_000 };
+    if (req.body?.passphrase !== undefined) {
+      // QR / WalletConnect flow: also hand back a transaction to sign instead of plain text.
+      if (!proofNetworks.includes(req.body.passphrase)) refuse(400, "invalid_input", "Unsupported Stellar network.");
+      Object.assign(challenge, { passphrase: req.body.passphrase }, proofTransaction(address, message, req.body.passphrase));
+    }
+    challenges.set(user.id, challenge);
+    res.json({ message, xdr: challenge.xdr ?? null });
   }));
   app.post("/api/profile/address", signedIn(null, (req, res, user, profile) => {
     const address = linkableAddress(req.body?.address, profile);
@@ -202,7 +231,10 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     if (!challenge || challenge.address !== address || challenge.expires < Date.now()) {
       refuse(400, "challenge_required", "Request a new signing message and try again.");
     }
-    if (!validSignature(address, challenge.message, req.body?.signature)) {
+    const proven = req.body?.signedXdr !== undefined
+      ? challenge.xdr && validTransactionProof(address, challenge, req.body.signedXdr)
+      : validSignature(address, challenge.message, req.body?.signature);
+    if (!proven) {
       refuse(400, "bad_signature", "The signature does not match this wallet.");
     }
     const linked = store.linkAddress(user.id, address);

@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import test from "node:test";
-import { Keypair, StrKey } from "@stellar/stellar-sdk";
+import { Keypair, Networks, StrKey, TransactionBuilder } from "@stellar/stellar-sdk";
 import { createPilot } from "./app.js";
 import { bootstrapModerator } from "./auth.js";
 
@@ -53,6 +53,16 @@ async function linkWallet(browser, keypair) {
   return browser("/api/profile/address", {
     body: { address: keypair.publicKey(), signature: Buffer.from(keypair.sign(payload)).toString("base64") },
   });
+}
+
+// The phone-wallet (QR / WalletConnect) way: the wallet signs a proof transaction, not free text.
+async function linkWalletByTransaction(browser, keypair, signer = keypair) {
+  const body = { address: keypair.publicKey(), passphrase: Networks.TESTNET };
+  const challenge = await browser("/api/profile/address/challenge", { body });
+  if (challenge.status !== 200) return challenge;
+  const transaction = TransactionBuilder.fromXDR(challenge.body.xdr, Networks.TESTNET);
+  transaction.sign(signer);
+  return browser("/api/profile/address", { body: { address: keypair.publicKey(), signedXdr: transaction.toXDR() } });
 }
 
 async function register(browser, name = "Test learner") {
@@ -124,8 +134,14 @@ test("local identity, permissions, unique attendance, sharing privacy and sign-o
   const challenge = await learner("/api/profile/address/challenge", { body: { address } });
   const forged = Buffer.from(Keypair.random().sign(Buffer.alloc(32))).toString("base64");
   assert.equal((await learner("/api/profile/address", { body: { address, signature: forged } })).status, 400);
-  const linked = await linkWallet(learner, wallet);
-  assert.equal(linked.status, 200);
+  // QR flow: a transaction signed by some other key, or on an unknown network, is refused.
+  assert.equal((await linkWalletByTransaction(learner, wallet, Keypair.random())).body.error.code, "bad_signature");
+  assert.equal((await learner("/api/profile/address/challenge", { body: { address, passphrase: "Other network" } })).status, 400);
+  const byPhone = await linkWalletByTransaction(learner, wallet);
+  assert.equal(byPhone.status, 200);
+  assert.equal(byPhone.body.profile.address, address);
+  assert.equal((await linkWallet(learner, wallet)).status, 409);
+  const linked = { status: 200, body: byPhone.body };
   assert.equal(linked.body.profile.address, address);
   assert.ok(challenge.body.message.includes(address));
   // The wallet is permanent and belongs to one profile only.

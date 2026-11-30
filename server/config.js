@@ -41,5 +41,10 @@ export function readConfig(env = process.env) {
     throw new Error("Set GENOMAP_INTERNAL_HOST as a service name and port, for example app:4173.");
   }
   mkdirSync(dirname(databasePath), { recursive: true });
-  return { host, port, origin, databasePath, authSecret, network, internalHost };
+  // Optional. Turns on "scan a QR with your phone wallet". A free project ID from cloud.reown.com.
+  const walletConnectProjectId = env.WALLETCONNECT_PROJECT_ID?.trim() || null;
+  if (walletConnectProjectId && !/^[0-9a-f]{32}$/i.test(walletConnectProjectId)) {
+    throw new Error("Set WALLETCONNECT_PROJECT_ID to the 32-character project ID from cloud.reown.com.");
+  }
+  return { host, port, origin, databasePath, authSecret, network, internalHost, walletConnectProjectId };
 }

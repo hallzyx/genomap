@@ -69,6 +69,8 @@ export const copy = {
       sign: "Signing the proof…", signHelp: "Freighter will ask you to sign a short message. That proves the wallet is yours.",
       other: "Use another wallet", otherLead: "Sign the message below with your wallet, then paste the signature (base64).", otherAddr: "Wallet address (starts with G)", otherGet: "Get message", otherSig: "Signature", otherSend: "Link wallet",
       linked: "Linked. This wallet is now your anchor.",
+      qr: "Connect with QR (phone wallet)", qrTitle: "Scan with your wallet app", qrAlt: "QR code to connect your phone wallet",
+      qrHelp: "Open your Stellar wallet app (Freighter Mobile, LOBSTR…), choose WalletConnect and scan this code. Then approve the connection.", qrCopy: "Copy link",
     },
     mark: {
       attendance: "Attended", winner: "Won", staff: "Staff", speaker: "Speaker",
@@ -148,6 +150,7 @@ export const copy = {
       profile_missing: "No public profile was found.", wallet_missing: "This profile hasn't linked a wallet.", request_missing: "That request is gone.", credential_missing: "We couldn't find that mark.",
       user_already_exists: "An account with that email already exists. Try signing in.", invalid_email_or_password: "Email or password isn't right.", password_too_short: "Use at least 12 characters.",
       freighter_missing: "We couldn't find Freighter. Install it, or use another wallet below.", freighter_rejected: "The wallet request was cancelled. Nothing was linked.",
+      wallet_rejected: "The wallet request was cancelled or timed out. Nothing was linked.", wallet_unsupported: "That wallet uses a network Genomap can't verify. Try Stellar Mainnet or Testnet.",
     },
     app: { role: { learner: "Builder", organizer: "Organizer", moderator: "Moderator" }, nav: "Your space", tabs: { trail: "My trail", code: "My code", settings: "Account", checkin: "Check-in", events: "Events", requests: "Requests" } },
     common: { loading: "Loading…", retry: "Try again", cancel: "Cancel", back: "Back", close: "Close", ago: "ago", you: "You" },
@@ -220,6 +223,8 @@ export const copy = {
       sign: "Firmando la prueba…", signHelp: "Freighter te pedirá firmar un mensaje corto. Eso prueba que la wallet es tuya.",
       other: "Usar otra wallet", otherLead: "Firma el mensaje de abajo con tu wallet y pega la firma (base64).", otherAddr: "Dirección de la wallet (empieza con G)", otherGet: "Obtener mensaje", otherSig: "Firma", otherSend: "Unir wallet",
       linked: "Listo. Esta wallet ya es tu ancla.",
+      qr: "Conectar con QR (wallet del celular)", qrTitle: "Escanea con tu app de wallet", qrAlt: "Código QR para conectar la wallet de tu celular",
+      qrHelp: "Abre tu app de wallet de Stellar (Freighter Mobile, LOBSTR…), elige WalletConnect y escanea este código. Luego aprueba la conexión.", qrCopy: "Copiar enlace",
     },
     mark: {
       attendance: "Asistió", winner: "Ganó", staff: "Staff", speaker: "Ponente",
@@ -299,6 +304,7 @@ export const copy = {
       profile_missing: "No se encontró un perfil público.", wallet_missing: "Este perfil no unió una wallet.", request_missing: "Esa solicitud ya no existe.", credential_missing: "No encontramos esa huella.",
       user_already_exists: "Ya existe una cuenta con ese correo. Prueba entrando.", invalid_email_or_password: "El correo o la contraseña no son correctos.", password_too_short: "Usa al menos 12 caracteres.",
       freighter_missing: "No encontramos Freighter. Instálalo, o usa otra wallet más abajo.", freighter_rejected: "Se canceló la solicitud de la wallet. No se unió nada.",
+      wallet_rejected: "Se canceló la solicitud o se agotó el tiempo. No se unió nada.", wallet_unsupported: "Esa wallet usa una red que Genomap no puede verificar. Prueba con Stellar Mainnet o Testnet.",
     },
     app: { role: { learner: "Builder", organizer: "Organizador", moderator: "Moderador" }, nav: "Tu espacio", tabs: { trail: "Mi rastro", code: "Mi código", settings: "Cuenta", checkin: "Check-in", events: "Eventos", requests: "Solicitudes" } },
     common: { loading: "Cargando…", retry: "Intentar de nuevo", cancel: "Cancelar", back: "Volver", close: "Cerrar", ago: "", you: "Tú" },
