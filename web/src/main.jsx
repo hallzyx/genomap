@@ -10,6 +10,7 @@ import { SessionProvider } from "./lib/session.jsx";
 import { usePath } from "./lib/router.jsx";
 import { Landing } from "./pages/Landing.jsx";
 import { Auth } from "./pages/Auth.jsx";
+import { Connect } from "./pages/Agents.jsx";
 import { Home } from "./pages/Home.jsx";
 import { Profile, Validate } from "./pages/Validate.jsx";
 import { Developers, Glossary, NotFound } from "./pages/Static.jsx";
@@ -24,6 +25,7 @@ function Routes() {
     case "join": return <Auth mode="join" />;
     case "signin": return <Auth mode="signin" />;
     case "app": return <Home />;
+    case "oauth": return rest === "authorize" ? <Connect /> : <NotFound />;
     case "validate": return <Validate />;
     case "v": return rest ? <Profile query={decodeURIComponent(rest)} /> : <Validate />;
     case "p": return rest ? <Profile token={rest} /> : <NotFound />;

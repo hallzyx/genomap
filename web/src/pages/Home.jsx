@@ -5,6 +5,7 @@ import { TrailList, VerifyReport } from "../marks.jsx";
 import { WalletCeremony } from "./Ceremony.jsx";
 import { OrganizerCheckin, OrganizerEvents } from "./Organizer.jsx";
 import { Moderator } from "./Moderator.jsx";
+import { AgentCard } from "./Agents.jsx";
 import { Link, navigate, usePath } from "../lib/router.jsx";
 import { api } from "../lib/api.js";
 import { useI18n } from "../lib/i18n.jsx";
@@ -18,7 +19,7 @@ import { useSession } from "../lib/session.jsx";
 const TABS = {
   learner: [["", "trail"], ["code", "code"], ["settings", "settings"]],
   organizer: [["", "checkin"], ["events", "events"], ["trail", "trail"], ["settings", "settings"]],
-  moderator: [["", "requests"]],
+  moderator: [["", "requests"], ["settings", "settings"]],
 };
 
 function ViewHeader({ kicker, title, lead, actions, id }) {
@@ -254,7 +255,7 @@ function SettingsView() {
         </div> : <Link className="gm-btn gm-btn--secondary gm-btn--sm" to="/app">{t("home.finishSetup")}</Link>}
       </section>
 
-      <section className="gm-card card-stack" aria-labelledby="wallet-title">
+      {profile.role === "moderator" ? null : <section className="gm-card card-stack" aria-labelledby="wallet-title">
         <div className="gm-card__head">
           <h2 id="wallet-title" className="gm-h3"><Gloss term="wallet">{t("home.wallet")}</Gloss></h2>
           {profile.address ? <Pill state="onchain">{t("home.walletLinked")}</Pill> : null}
@@ -272,9 +273,10 @@ function SettingsView() {
           <p className="gm-body">{t("home.walletNone")}</p>
           <Link className="gm-btn gm-btn--secondary gm-btn--sm" to="/app">{t("home.codeNoWalletCta")}</Link>
         </>}
-      </section>
+      </section>}
 
-      <PrivacyCard profile={profile} />
+      {profile.role === "moderator" ? null : <PrivacyCard profile={profile} />}
+      <AgentCard />
       {profile.role === "learner" ? <OrganizerRequestCard status={profile.organizerStatus} /> : null}
     </div>
   </div>;
@@ -308,7 +310,7 @@ export function Home() {
   const section = path.split("/")[2] ?? "";
   const known = (TABS[role] ?? []).some(([slug]) => slug === section) || section === "code";
   const view = !known ? null
-    : role === "moderator" ? <Moderator />
+    : role === "moderator" ? (section === "settings" ? <SettingsView /> : <Moderator />)
       : section === "code" ? <CodeView />
         : section === "settings" ? <SettingsView />
           : role === "organizer" && section === "" ? <OrganizerCheckin />

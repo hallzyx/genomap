@@ -19,6 +19,8 @@ services:
       # Secret seed (S...) of the TESTNET publisher account. Never a Mainnet key.
       GENOMAP_STELLAR_ISSUER_SECRET: ${GENOMAP_STELLAR_ISSUER_SECRET:?Set the Testnet publisher secret seed}
       # Optional: the moderator is created on startup if this email does not exist yet.
+      # Public address of the MCP service (shown in Account so people can paste it into Claude, Codex…).
+      GENOMAP_MCP_PUBLIC_URL: ${GENOMAP_MCP_PUBLIC_URL:-}
       WALLETCONNECT_PROJECT_ID: ${WALLETCONNECT_PROJECT_ID:-}
       GENOMAP_MODERATOR_EMAIL: ${GENOMAP_MODERATOR_EMAIL:-}
       GENOMAP_MODERATOR_PASSWORD: ${GENOMAP_MODERATOR_PASSWORD:-}
@@ -40,6 +42,9 @@ services:
     init: true
     environment:
       GENOMAP_URL: http://app:4173
+      # Claude on the web signs people in at the app, so the MCP points connectors there.
+      GENOMAP_PUBLIC_ORIGIN: ${GENOMAP_PUBLIC_ORIGIN}
+      GENOMAP_MCP_PUBLIC_URL: ${GENOMAP_MCP_PUBLIC_URL:-}
       GENOMAP_MCP_HOST: 0.0.0.0
       GENOMAP_MCP_PORT: "4174"
     expose:

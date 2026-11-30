@@ -11,7 +11,7 @@
         "start": "node --env-file-if-exists=.env server/start.js",
         "bootstrap:moderator": "node --env-file-if-exists=.env server/bootstrap.js",
         "verify:testnet": "node scripts/verify-testnet.js",
-        "test": "node --test server/config.test.js server/pilot.test.js server/stellar.test.js mcp/mcp.test.js",
+        "test": "node --test server/agent.test.js server/config.test.js server/pilot.test.js server/stellar.test.js mcp/mcp.test.js",
         "mcp": "node mcp/index.js"
     },
     "dependencies": {

@@ -46,5 +46,10 @@ export function readConfig(env = process.env) {
   if (walletConnectProjectId && !/^[0-9a-f]{32}$/i.test(walletConnectProjectId)) {
     throw new Error("Set WALLETCONNECT_PROJECT_ID to the 32-character project ID from cloud.reown.com.");
   }
-  return { host, port, origin, databasePath, authSecret, network, internalHost, walletConnectProjectId };
+  // Public address of the MCP service, shown to people so they can paste it into their AI app.
+  const mcpUrl = env.GENOMAP_MCP_PUBLIC_URL?.trim() || null;
+  if (mcpUrl && (!URL.canParse(mcpUrl) || !["https:", "http:"].includes(new URL(mcpUrl).protocol))) {
+    throw new Error("Set GENOMAP_MCP_PUBLIC_URL to the full URL of the MCP endpoint, for example https://mcp.example.com/mcp.");
+  }
+  return { host, port, origin, databasePath, authSecret, network, internalHost, walletConnectProjectId, mcpUrl };
 }

@@ -25,7 +25,9 @@ export function Auth({ mode }) {
       if (joining) await api("/api/auth/sign-up/email", { body: { name: String(form.get("name")).trim(), email, password } });
       else await api("/api/auth/sign-in/email", { body: { email, password } });
       await reload();
-      navigate("/app");
+      let back = null;
+      try { back = sessionStorage.getItem("gm-return"); } catch { /* optional */ }
+      navigate(back?.startsWith("/oauth/authorize?") ? back : "/app");
     } catch (failure) {
       setError(failure.code ?? "unknown");
       setBusy(false);

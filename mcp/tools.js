@@ -31,16 +31,19 @@ export function verdictFor(report) {
 const text = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const failure = (message) => ({ isError: true, ...text(message) });
 
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
 /**
- * @param {{ baseUrl: string, fetchImpl?: typeof fetch }} options
+ * @param {{ baseUrl: string, fetchImpl?: typeof fetch, token?: string, role?: string }} options
+ * role decides which tools exist: "public" (no key, local use), "recruiter", "organizer" or "moderator".
  */
-export function createGenomapMcp({ baseUrl, fetchImpl = fetch }) {
+export function createGenomapMcp({ baseUrl, fetchImpl = fetch, token = null, role = "public" }) {
   const origin = new URL(baseUrl).origin;
 
   async function get(path) {
     let response;
     try {
-      response = await fetchImpl(`${origin}${path}`, { redirect: "error", signal: AbortSignal.timeout(15_000), headers: { accept: "application/json" } });
+      response = await fetchImpl(`${origin}${path}`, { redirect: "error", signal: AbortSignal.timeout(15_000), headers: { accept: "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) } });
     } catch (cause) {
       // The reason stays in the server log; the agent only learns that Genomap was unreachable.
       console.error(`Genomap MCP: could not reach ${origin}: ${cause?.cause?.message ?? cause?.message}`);
@@ -56,6 +59,7 @@ export function createGenomapMcp({ baseUrl, fetchImpl = fetch }) {
     { instructions: "Genomap keeps a verifiable trail of events a builder attended, won, spoke at or helped run on Stellar. Use validate_builder to read a public trail, then verify_builder to compare it with what the Stellar network holds. Both tools are read-only." },
   );
 
+  if (["public", "recruiter", "moderator"].includes(role)) {
   server.registerTool("validate_builder", {
     title: "Validate a builder's trail",
     description: "Look up a builder by Genomap username or Stellar wallet address and return their name, anchor wallet and the marks (events they attended, won, spoke at or helped run). A mark with status 'confirmed' is written on Stellar; 'unanchored' is signed by an approved organizer and stored in Genomap only. Only public profiles can be found.",
@@ -99,5 +103,61 @@ export function createGenomapMcp({ baseUrl, fetchImpl = fetch }) {
     return { ...text(structured), structuredContent: structured };
   });
 
+  }
+
+  const reading = (path) => async () => {
+    const { body, error } = await get(path);
+    if (error) return failure(error === "unreachable" ? "Genomap could not be reached." : `Genomap returned an error (${error}).`);
+    return { ...text(body), structuredContent: body };
+  };
+
+  if (["recruiter", "moderator"].includes(role)) {
+    server.registerTool("search_builders", {
+      title: "Search public builders",
+      description: "Find builders who made their profile public, by part of a name or username, optionally only those with a given kind of mark (attendance, winner, staff, speaker). Returns name, username, wallet and how many marks they hold, most marks first. Use validate_builder for one person's full trail.",
+      inputSchema: {
+        text: z.string().trim().max(60).optional().describe("Part of a name or username. Leave empty to list the builders with the most marks."),
+        kind: z.enum(KINDS).optional().describe("Only builders holding at least one mark of this kind."),
+        limit: z.number().int().min(1).max(50).optional(),
+      },
+      annotations: READ_ONLY,
+    }, async ({ text: q, kind, limit }) => {
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (kind) params.set("kind", kind);
+      if (limit) params.set("limit", String(limit));
+      return reading(`/api/agent/search?${params}`)();
+    });
+  }
+
+  if (["organizer", "moderator"].includes(role)) {
+    const whose = role === "moderator" ? "every organizer's" : "your";
+    server.registerTool("list_events", {
+      title: role === "moderator" ? "List all events" : "List my events",
+      description: `List ${whose} events with how many marks each holds and how many are written on Stellar.`,
+      annotations: READ_ONLY,
+    }, reading("/api/agent/events"));
+    server.registerTool("event_marks", {
+      title: "Marks signed at an event",
+      description: `List the marks signed at one of ${whose} events: who received each mark, the kind, when, and whether it is on Stellar.`,
+      inputSchema: { eventId: z.string().uuid().describe("An event id from list_events.") },
+      annotations: READ_ONLY,
+    }, async ({ eventId }) => reading(`/api/agent/events/${eventId}/marks`)());
+  }
+
+  if (role === "moderator") {
+    server.registerTool("list_organizers", {
+      title: "List organizers and requests",
+      description: "List approved organizers and pending organizer requests, with the details a moderator reviews.",
+      annotations: READ_ONLY,
+    }, reading("/api/agent/organizers"));
+    server.registerTool("platform_stats", {
+      title: "Platform totals",
+      description: "Totals across Genomap: accounts, public profiles, linked wallets, organizers, events and marks (and how many are on Stellar).",
+      annotations: READ_ONLY,
+    }, reading("/api/agent/stats"));
+  }
+
   return server;
 }
+

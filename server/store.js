@@ -64,6 +64,7 @@ export function createStore(db) {
   addColumn(db, "pilot_profile", "chainOrganizer", "INTEGER NOT NULL DEFAULT 0");
   addColumn(db, "pilot_profile", "organizerLink", "TEXT");
   addColumn(db, "pilot_profile", "organizerNote", "TEXT");
+  addColumn(db, "pilot_profile", "recruiter", "INTEGER NOT NULL DEFAULT 0");
   addColumn(db, "pilot_credential", "kind", "TEXT NOT NULL DEFAULT 'attendance'");
   db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS pilot_profile_username ON pilot_profile(lower(username)) WHERE username IS NOT NULL;
@@ -84,12 +85,62 @@ export function createStore(db) {
     profile(id) {
       write("INSERT INTO pilot_profile (userId,code) VALUES (?,?) ON CONFLICT(userId) DO NOTHING",
         id, randomBytes(8).toString("hex").toUpperCase());
-      const row = get(`SELECT moderator,organizerStatus,organizerName,code,username,address,addressLinkedAt,shareToken
+      const row = get(`SELECT moderator,recruiter,organizerStatus,organizerName,code,username,address,addressLinkedAt,shareToken
         FROM pilot_profile WHERE userId=?`, id);
-      const { moderator, ...profile } = row;
+      const { moderator, recruiter, ...profile } = row;
       return {
         ...profile,
+        recruiter: recruiter === 1,
         role: moderator ? "moderator" : profile.organizerStatus === "approved" ? "organizer" : "learner",
+      };
+    },
+    setRecruiter(id, enabled) {
+      write("UPDATE pilot_profile SET recruiter=? WHERE userId=? AND moderator=0", Number(enabled), id);
+      return store.profile(id);
+    },
+    // Read-only views for agents. None of them ever returns an email or a private profile.
+    searchPublic(text, kind, limit) {
+      const like = text ? `%${text.replace(/[\\%_]/g, "\\$&")}%` : null;
+      return all(`SELECT u.name,p.username,p.address AS wallet,
+          (SELECT COUNT(*) FROM pilot_credential c WHERE c.learnerId=p.userId) AS marks,
+          (SELECT COUNT(*) FROM pilot_credential c WHERE c.learnerId=p.userId AND c.hash IS NOT NULL) AS onChain
+        FROM pilot_profile p JOIN "user" u ON u.id=p.userId
+        WHERE p.shareToken IS NOT NULL AND p.moderator=0
+          AND (? IS NULL OR u.name LIKE ? ESCAPE '\\' OR p.username LIKE ? ESCAPE '\\')
+          AND (? IS NULL OR EXISTS (SELECT 1 FROM pilot_credential c WHERE c.learnerId=p.userId AND c.kind=?))
+        ORDER BY marks DESC,u.name LIMIT ?`, like, like, like, kind, kind, limit);
+    },
+    /** Events with how many marks each holds; one organizer's, or everyone's when ownerId is null. */
+    eventSummaries(ownerId) {
+      return all(`SELECT e.id,e.title,e.eventDate,p.organizerName AS organizer,
+          (SELECT COUNT(*) FROM pilot_credential c WHERE c.eventId=e.id) AS marks,
+          (SELECT COUNT(*) FROM pilot_credential c WHERE c.eventId=e.id AND c.hash IS NOT NULL) AS onChain
+        FROM pilot_event e JOIN pilot_profile p ON p.userId=e.ownerId
+        WHERE (? IS NULL OR e.ownerId=?) ORDER BY e.eventDate DESC,e.id`, ownerId, ownerId);
+    },
+    eventOwner(id) {
+      return get("SELECT ownerId FROM pilot_event WHERE id=?", id)?.ownerId ?? null;
+    },
+    eventMarks(eventId) {
+      return all(`SELECT kind,learnerName,issuedAt,hash FROM pilot_credential WHERE eventId=? ORDER BY issuedAt,id`, eventId)
+        .map(({ hash, ...row }) => ({ ...row, status: hash ? "confirmed" : "unanchored", transactionHash: hash }));
+    },
+    organizers() {
+      return all(`SELECT p.organizerName AS name,p.organizerStatus AS status,p.organizerLink AS link,p.requestedAt,u.name AS person,u.email
+        FROM pilot_profile p JOIN "user" u ON u.id=p.userId WHERE p.organizerStatus!='none' ORDER BY p.requestedAt`);
+    },
+    stats() {
+      const n = (sql) => get(sql).n;
+      return {
+        accounts: n("SELECT COUNT(*) AS n FROM pilot_profile WHERE moderator=0"),
+        publicProfiles: n("SELECT COUNT(*) AS n FROM pilot_profile WHERE shareToken IS NOT NULL AND moderator=0"),
+        walletsLinked: n("SELECT COUNT(*) AS n FROM pilot_profile WHERE address IS NOT NULL"),
+        organizers: n("SELECT COUNT(*) AS n FROM pilot_profile WHERE organizerStatus='approved'"),
+        pendingOrganizers: n("SELECT COUNT(*) AS n FROM pilot_profile WHERE organizerStatus='pending'"),
+        recruiters: n("SELECT COUNT(*) AS n FROM pilot_profile WHERE recruiter=1"),
+        events: n("SELECT COUNT(*) AS n FROM pilot_event"),
+        marks: n("SELECT COUNT(*) AS n FROM pilot_credential"),
+        marksOnChain: n("SELECT COUNT(*) AS n FROM pilot_credential WHERE hash IS NOT NULL"),
       };
     },
     grantModerator(id) {

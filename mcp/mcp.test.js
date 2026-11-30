@@ -88,3 +88,22 @@ test("helpers", () => {
   assert.equal(summarize([]).total, 0);
   assert.equal(verdictFor({ results: [], onChainOnly: 0 }), "nothing_anchored");
 });
+
+test("each role only gets its own tools and sends its key", async () => {
+  const names = async (role) => {
+    const seen = [];
+    const fetchImpl = async (url, init) => { seen.push(init.headers.authorization); return new Response("{}", { status: 200 }); };
+    const server = createGenomapMcp({ baseUrl: "http://genomap.test", fetchImpl, token: "gmk_test", role });
+    const client = new Client({ name: "t", version: "1" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(a), client.connect(b)]);
+    const { tools } = await client.listTools();
+    if (tools.some((tool) => tool.name === "platform_stats")) await client.callTool({ name: "platform_stats", arguments: {} });
+    return { list: tools.map((tool) => tool.name).sort(), seen };
+  };
+  assert.deepEqual((await names("organizer")).list, ["event_marks", "list_events"]);
+  assert.deepEqual((await names("recruiter")).list, ["search_builders", "validate_builder", "verify_builder"]);
+  const moderator = await names("moderator");
+  assert.deepEqual(moderator.list, ["event_marks", "list_events", "list_organizers", "platform_stats", "search_builders", "validate_builder", "verify_builder"]);
+  assert.deepEqual(moderator.seen, ["Bearer gmk_test"]);
+});

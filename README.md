@@ -75,7 +75,7 @@ Have the proxy preserve the public `Host` header. Do not expose the internal HTT
 
 Accounts and marks live in the `genomap-data` volume, so they survive redeploys. Back it up, and do not remove it with `docker compose down -v`.
 
-Notes: the MCP service has no authentication or rate limit of its own. Behind a proxy, the sign-in rate limit (100 requests per minute) is shared by all visitors because the app sees the proxy's address.
+Notes: the MCP service authenticates every request against the app (keys or OAuth). Behind a proxy, the sign-in rate limit (100 requests per minute) is shared by all visitors because the app sees the proxy's address.
 
 ## Try the roles
 
@@ -115,34 +115,47 @@ No key is needed for the public lookup. Only profiles whose owners turned on the
 
 ## MCP server for agents
 
-A read-only [MCP](https://modelcontextprotocol.io) server lets an AI agent validate builders. It only calls the public API above, so it can only see public profiles and can never write anything.
+A read-only [MCP](https://modelcontextprotocol.io) server lets an AI agent read Genomap. It can never sign or change anything. Every agent connects **as a Genomap account**, and the account's role decides what it can read:
 
-| Tool | What it does |
-| --- | --- |
-| `validate_builder` | Looks up a username or wallet and returns the name, anchor wallet, a summary and the marks. |
-| `verify_builder` | Compares the marks with the Stellar contract and returns a verdict: `match`, `mismatch`, `nothing_anchored` or `no_wallet`. Makes a live network call. |
+| Role | How to get access | Tools |
+| --- | --- | --- |
+| Recruiter | Account → *Connect an AI agent* → "I'm a recruiter" | `search_builders`, `validate_builder`, `verify_builder` (public profiles only) |
+| Organizer | Approved organizer | `list_events`, `event_marks` (only their own events) |
+| Moderator | Moderator account | Everything: all of the above for every event, plus `list_organizers`, `platform_stats` |
 
-```powershell
-# stdio, for agent hosts that launch the server themselves (Claude Desktop, IDEs, ...)
-$env:GENOMAP_URL = 'http://127.0.0.1:4173'; npm.cmd run mcp
+Two ways to connect, both from **Account → Connect an AI agent**:
 
-# HTTP service (Streamable HTTP at /mcp, health check at /health), for Docker Compose or a separate host
-$env:GENOMAP_URL = 'http://127.0.0.1:4173'; node mcp/index.js --http
-```
+1. **Personal key** (`gmk_…`) for terminals and IDEs: one per account, shown once, replaced when rotated, revocable. Only its hash is stored.
+   ```bash
+   claude mcp add --transport http genomap https://mcp.example.com/mcp --header "Authorization: Bearer gmk_..."
+   ```
+   For Codex use `bearer_token_env_var = "GENOMAP_API_KEY"` under `[mcp_servers.genomap]` in `~/.codex/config.toml`.
+2. **OAuth** (authorization code + PKCE, dynamic client registration) for Claude on the web or desktop: **Settings → Connectors → Add custom connector**, paste the MCP address and sign in. No key, no terminal. Revoking in Account signs these apps out too.
+
+Each account is limited to 120 requests per minute.
+
+### Deploying the MCP service
+
+The HTTP service needs a **public address of its own** so connectors can discover the sign-in. Give the `mcp` service its own domain (for example `mcp.example.com`) and set:
 
 | Variable | Setting |
 | --- | --- |
-| `GENOMAP_URL` | The Genomap app to read from. Default `http://127.0.0.1:4173`. |
-| `GENOMAP_MCP_HOST` | HTTP bind address. Default `127.0.0.1`; use `0.0.0.0` inside a container. |
-| `GENOMAP_MCP_PORT` | HTTP port. Default `4174`. |
+| `GENOMAP_MCP_PUBLIC_URL` | Full MCP address, for example `https://mcp.example.com/mcp`. Set it on `app` (shown to people in Account) and on `mcp`. |
+| `GENOMAP_PUBLIC_ORIGIN` | The app's origin. The `mcp` service points connectors here to sign in. |
+| `GENOMAP_URL` | The app as the `mcp` service reaches it. Default `http://127.0.0.1:4173` (`http://app:4173` in Compose). |
+| `GENOMAP_MCP_HOST` / `GENOMAP_MCP_PORT` | HTTP bind address (default `127.0.0.1`; `0.0.0.0` in a container) and port (default `4174`). |
 
-Agent host configuration (stdio), using the absolute path of this repository:
+Requests to `/mcp` without a valid key or token get `401` with a `WWW-Authenticate` header pointing at `/.well-known/oauth-protected-resource`; the app serves the matching `/.well-known/oauth-authorization-server`. Behind a proxy, keep both services on HTTPS.
+
+### Local (stdio)
+
+For agent hosts that launch the server themselves. Without a key only the public lookups (`validate_builder`, `verify_builder`) exist; with `GENOMAP_API_KEY` you get your role's tools.
 
 ```json
-{ "mcpServers": { "genomap": { "command": "node", "args": ["/path/to/genomap/mcp/index.js"], "env": { "GENOMAP_URL": "https://genomap.example.com" } } } }
+{ "mcpServers": { "genomap": { "command": "node", "args": ["/path/to/genomap/mcp/index.js"], "env": { "GENOMAP_URL": "https://genomap.example.com", "GENOMAP_API_KEY": "gmk_..." } } } }
 ```
 
-The HTTP service has no authentication of its own: keep it on a private network or behind your reverse proxy. Like the REST API, `verify_builder` calls Stellar on every request, so rate-limit it before exposing it to the public Internet. Avoid ports blocked by `fetch` (for example 4190) for the Genomap app.
+`verify_builder` calls Stellar on every request. Avoid ports blocked by `fetch` (for example 4190) for the Genomap app.
 
 ## Build the contract natively on Windows
 

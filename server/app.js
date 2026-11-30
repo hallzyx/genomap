@@ -7,6 +7,7 @@ import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { Account, BASE_FEE, Keypair, Networks, Operation, StrKey, TransactionBuilder } from "@stellar/stellar-sdk";
 import { openIdentity } from "./auth.js";
 import { KIND_LIST, createStore, sha256Hex } from "./store.js";
+import { allowedRedirect, createAgentAccess } from "./agent.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const recordId = /^[0-9a-f-]{36}$/i;
@@ -75,16 +76,17 @@ function dateOnly(value) {
   return value;
 }
 
-export async function createPilot({ databasePath, origin, authSecret, chain = null, internalHost = null, walletConnectProjectId = null }) {
+export async function createPilot({ databasePath, origin, authSecret, chain = null, internalHost = null, walletConnectProjectId = null, mcpUrl = null }) {
   const { db, auth } = await openIdentity({ databasePath, origin, authSecret });
   const store = createStore(db);
+  const agents = createAgentAccess(db);
   const app = express();
   const inFlight = new Map();
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     // Accept only the configured host, including when accessed through a reverse proxy.
     const internalRead = internalHost && req.headers.host === internalHost &&
-      req.method === "GET" && req.path.startsWith("/api/validate/");
+      req.method === "GET" && (req.path.startsWith("/api/validate/") || req.path.startsWith("/api/agent/"));
     if (req.headers.host !== new URL(origin).host && !internalRead) {
       return res.status(421).end();
     }
@@ -119,11 +121,133 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
   };
 
   app.get("/api/me", signedIn(null, (_req, res, user, profile) => {
-    res.json({ user, profile, chainEnabled: Boolean(chain), chainNetwork: chain?.network ?? null, walletConnectProjectId });
+    res.json({ user, profile, chainEnabled: Boolean(chain), chainNetwork: chain?.network ?? null, walletConnectProjectId, mcpUrl });
   }));
   app.get("/api/me/qr.svg", signedIn(null, async (_req, res, _user, profile) => {
     const svg = await QRCode.toString(profile.code, { type: "svg", margin: 2 });
     res.type("image/svg+xml").send(svg);
+  }));
+
+  // ---- Agents (MCP): personal keys and OAuth, read-only, scoped by role ----------------------
+  // moderator: everything. recruiter: public builders. organizer: only their own events.
+  const agentRole = (profile) => profile.role === "moderator" ? "moderator"
+    : profile.role === "organizer" ? "organizer" : profile.recruiter ? "recruiter" : null;
+  const usage = new Map();
+  const agentOnly = (roles, action) => async (req, res) => {
+    const bearer = /^Bearer (\S+)$/.exec(req.get("authorization") ?? "")?.[1];
+    const userId = agents.resolve(bearer);
+    if (!userId) refuse(401, "invalid_token", "Use a valid Genomap key or reconnect the app.");
+    const profile = store.profile(userId);
+    const role = agentRole(profile);
+    if (!role || (roles && !roles.includes(role))) refuse(403, "role_required", "This account's role cannot use this.");
+    // A simple ceiling per account so a runaway agent cannot hammer the server.
+    const minute = Math.floor(Date.now() / 60_000);
+    const slot = usage.get(userId);
+    const count = slot?.minute === minute ? slot.count + 1 : 1;
+    usage.set(userId, { minute, count });
+    if (count > 120) refuse(429, "rate_limited", "Too many requests. Wait a minute.");
+    await action(req, res, { id: userId, role, profile });
+  };
+  app.get("/api/agent/whoami", agentOnly(null, (_req, res, who) => {
+    res.json({ role: who.role, name: store.profile(who.id).organizerName ?? null });
+  }));
+  const limitOf = (value, fallback = 20) => Math.min(Math.max(Number.parseInt(value, 10) || fallback, 1), 50);
+  app.get("/api/agent/search", agentOnly(["recruiter", "moderator"], (req, res) => {
+    const text = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 60) : "";
+    const kind = KIND_LIST.includes(req.query.kind) ? req.query.kind : null;
+    res.json({ builders: store.searchPublic(text || null, kind, limitOf(req.query.limit)) });
+  }));
+  app.get("/api/agent/events", agentOnly(["organizer", "moderator"], (_req, res, who) => {
+    res.json({ events: store.eventSummaries(who.role === "organizer" ? who.id : null) });
+  }));
+  app.get("/api/agent/events/:id/marks", agentOnly(["organizer", "moderator"], (req, res, who) => {
+    const owner = recordId.test(req.params.id) ? store.eventOwner(req.params.id) : null;
+    // An organizer asking for someone else's event gets the same answer as for a missing one.
+    if (!owner || (who.role === "organizer" && owner !== who.id)) refuse(404, "event_missing", "No such event.");
+    res.json({ marks: store.eventMarks(req.params.id) });
+  }));
+  app.get("/api/agent/organizers", agentOnly(["moderator"], (_req, res) => res.json({ organizers: store.organizers() })));
+  app.get("/api/agent/stats", agentOnly(["moderator"], (_req, res) => res.json({ stats: store.stats() })));
+
+  app.get("/api/me/agent", signedIn(null, (_req, res, user, profile) => {
+    res.json({ role: agentRole(profile), recruiter: profile.recruiter, key: agents.keyInfo(user.id), mcpUrl });
+  }));
+  app.post("/api/me/agent/key", signedIn(null, (_req, res, user, profile) => {
+    if (!agentRole(profile)) refuse(403, "role_required", "Turn on the recruiter option or become an organizer first.");
+    res.json({ key: agents.rotateKey(user.id) });
+  }));
+  app.post("/api/me/agent/revoke", signedIn(null, (_req, res, user) => {
+    agents.revokeAll(user.id);
+    res.json({ ok: true });
+  }));
+  app.post("/api/profile/recruiter", signedIn(null, (req, res, user, profile) => {
+    if (typeof req.body?.enabled !== "boolean") refuse(400, "invalid_input", "Specify whether the recruiter option is on.");
+    if (profile.role === "moderator") refuse(403, "role_required", "Moderators already have full access.");
+    if (!req.body.enabled && !agentRole({ ...profile, recruiter: false })) agents.revokeAll(user.id);
+    res.json({ profile: store.setRecruiter(user.id, req.body.enabled) });
+  }));
+
+  // OAuth 2.1 for connectors (Claude on the web). The consent screen is the app's own page at
+  // /oauth/authorize; these endpoints do the rest.
+  const oauthError = (res, status, error, description) => res.status(status).set("Cache-Control", "no-store").json({ error, error_description: description });
+  app.get("/.well-known/oauth-authorization-server", (_req, res) => res.json({
+    issuer: origin,
+    authorization_endpoint: `${origin}/oauth/authorize`,
+    token_endpoint: `${origin}/oauth/token`,
+    registration_endpoint: `${origin}/oauth/register`,
+    response_types_supported: ["code"],
+    grant_types_supported: ["authorization_code", "refresh_token"],
+    code_challenge_methods_supported: ["S256"],
+    token_endpoint_auth_methods_supported: ["none"],
+    scopes_supported: ["genomap.read"],
+  }));
+  app.post("/oauth/register", express.json({ limit: "8kb" }), (req, res) => {
+    const uris = Array.isArray(req.body?.redirect_uris) ? req.body.redirect_uris : [];
+    if (!uris.length || uris.length > 10 || !uris.every(allowedRedirect)) {
+      return oauthError(res, 400, "invalid_redirect_uri", "Use https redirect URIs (or http on localhost).");
+    }
+    const name = (typeof req.body?.client_name === "string" ? req.body.client_name.trim() : "").slice(0, 80) || "AI app";
+    const id = agents.registerClient(name, uris);
+    if (!id) return oauthError(res, 503, "temporarily_unavailable", "Registration is full.");
+    res.status(201).json({
+      client_id: id, client_name: name, redirect_uris: uris, token_endpoint_auth_method: "none",
+      grant_types: ["authorization_code", "refresh_token"], response_types: ["code"],
+    });
+  });
+  app.post("/oauth/token", express.urlencoded({ extended: false, limit: "8kb" }), express.json({ limit: "8kb" }), (req, res) => {
+    const body = req.body ?? {};
+    let tokens = null;
+    if (body.grant_type === "authorization_code") {
+      tokens = agents.exchangeCode({ code: body.code, clientId: body.client_id, redirectUri: body.redirect_uri, verifier: body.code_verifier });
+    } else if (body.grant_type === "refresh_token") {
+      tokens = agents.refresh({ token: body.refresh_token, clientId: body.client_id });
+    } else return oauthError(res, 400, "unsupported_grant_type", "Use authorization_code or refresh_token.");
+    if (!tokens) return oauthError(res, 400, "invalid_grant", "The code or token is invalid or expired.");
+    res.set("Cache-Control", "no-store").json(tokens);
+  });
+  // The consent screen asks which app is connecting, then approves or refuses.
+  const checkedClient = (clientId, redirectUri) => {
+    const client = agents.client(clientId);
+    if (!client || !client.redirectUris.includes(redirectUri)) refuse(400, "invalid_client", "This app is not registered.");
+    return client;
+  };
+  app.get("/api/oauth/client", signedIn(null, (req, res, _user, profile) => {
+    const client = checkedClient(req.query.client_id, req.query.redirect_uri);
+    res.json({ name: client.name, role: agentRole(profile) });
+  }));
+  app.post("/api/oauth/approve", signedIn(null, (req, res, user, profile) => {
+    const { client_id: clientId, redirect_uri: redirectUri, state, code_challenge: challenge, approve } = req.body ?? {};
+    checkedClient(clientId, redirectUri);
+    const target = new URL(redirectUri);
+    if (typeof state === "string" && state.length <= 500) target.searchParams.set("state", state);
+    if (approve !== true) {
+      target.searchParams.set("error", "access_denied");
+      return res.json({ redirect: target.toString() });
+    }
+    if (!agentRole(profile)) refuse(403, "role_required", "Turn on the recruiter option or become an organizer first.");
+    if (typeof challenge !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) refuse(400, "invalid_input", "A PKCE S256 challenge is required.");
+    target.searchParams.set("code", agents.makeCode({ clientId, userId: user.id, redirectUri, challenge }));
+    res.json({ redirect: target.toString() });
   }));
 
   app.post("/api/organizer/request", signedIn("learner", (req, res, user) => {
