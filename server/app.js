@@ -10,6 +10,7 @@ import { KIND_LIST, createStore, sha256Hex } from "./store.js";
 import { allowedRedirect, createAgentAccess } from "./agent.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const EVENT_FORMATS = ["in_person", "online"];
 const recordId = /^[0-9a-f-]{36}$/i;
 const shareId = /^[A-Za-z0-9_-]{32}$/;
 const queryText = /^[A-Za-z0-9_]{3,56}$/;
@@ -256,6 +257,65 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     res.json({ redirect: target.toString() });
   }));
 
+  // ---- Perks: benefits an organizer offers to builders whose trail meets the rules -------------
+  // Everything is computed from marks already in Genomap. Nothing here reads or writes the chain.
+  function cleanRules(value) {
+    if (!Array.isArray(value) || !value.length || value.length > 3) refuse(400, "invalid_input", "Add one to three requirements.");
+    return value.map((rule) => {
+      const count = Number(rule?.count);
+      if (!Number.isInteger(count) || count < 1 || count > 100) refuse(400, "invalid_input", "Each requirement needs a count from 1 to 100.");
+      if (rule.kind != null && !KIND_LIST.includes(rule.kind)) refuse(400, "invalid_kind", "Choose attendance, winner, staff or speaker.");
+      if (rule.format != null && !EVENT_FORMATS.includes(rule.format)) refuse(400, "invalid_input", "Choose in person or online.");
+      return { count, ...(rule.kind ? { kind: rule.kind } : {}), ...(rule.format ? { format: rule.format } : {}), ...(rule.onChain ? { onChain: true } : {}) };
+    });
+  }
+  const progressFor = (userId, perk) => {
+    const progress = perk.rules.map((rule) => ({ ...rule, have: store.ruleProgress(userId, rule) }));
+    return { progress, eligible: progress.every((rule) => rule.have >= rule.count) };
+  };
+  const shownPerk = (perk, userId) => {
+    const { ownerId, claimLimit, claimed, ...rest } = perk;
+    const mine = store.perkClaim(perk.id, userId);
+    return {
+      ...rest, limit: claimLimit, remaining: claimLimit == null ? null : Math.max(claimLimit - claimed, 0),
+      ...progressFor(userId, perk), claim: mine, mine: ownerId === userId,
+    };
+  };
+  app.get("/api/perks", signedIn(null, (_req, res, user) => {
+    res.json({ perks: store.perks().map((perk) => shownPerk(perk, user.id)) });
+  }));
+  app.post("/api/perks", signedIn("organizer", (req, res, user) => {
+    const claimLimit = req.body?.limit == null || req.body.limit === "" ? null : Number(req.body.limit);
+    if (claimLimit !== null && (!Number.isInteger(claimLimit) || claimLimit < 1 || claimLimit > 100000)) refuse(400, "invalid_input", "Use a whole number of spots.");
+    const perk = store.createPerk(user.id, {
+      title: requiredText(req.body?.title, 80, "perk title"), description: requiredText(req.body?.description, 400, "description"),
+      rules: cleanRules(req.body?.rules), claimLimit,
+    });
+    res.status(201).json({ perk: shownPerk(store.perk(perk.id), user.id) });
+  }));
+  // The organizer's own view: their perks (archived too) and who claimed each.
+  app.get("/api/organizer/perks", signedIn("organizer", (_req, res, user) => {
+    res.json({ perks: store.perks({ ownerId: user.id, all: true }).map((perk) => ({
+      ...shownPerk(perk, user.id), claims: store.perkClaims(perk.id),
+    })) });
+  }));
+  app.post("/api/perks/:id/archive", signedIn(null, (req, res, user, profile) => {
+    if (!["organizer", "moderator"].includes(profile.role)) refuse(403, "role_required", "You do not have permission for this action.");
+    const done = recordId.test(req.params.id) && store.archivePerk(req.params.id, profile.role === "moderator" ? null : user.id);
+    if (!done) refuse(404, "perk_missing", "No perk was found.");
+    res.json({ ok: true });
+  }));
+  app.post("/api/perks/:id/claim", signedIn(null, (req, res, user, profile) => {
+    if (profile.role === "moderator") refuse(403, "role_required", "Moderators cannot claim perks.");
+    const perk = recordId.test(req.params.id) ? store.perks().find((item) => item.id === req.params.id) : null;
+    if (!perk) refuse(404, "perk_missing", "No perk was found.");
+    if (store.perkClaim(perk.id, user.id)) refuse(409, "already_claimed", "You already claimed this perk.");
+    if (!progressFor(user.id, perk).eligible) refuse(403, "not_eligible", "Your trail doesn't meet the requirements yet.");
+    if (perk.claimLimit != null && perk.claimed >= perk.claimLimit) refuse(409, "perk_full", "No spots are left.");
+    if (!store.claimPerk(perk.id, user.id)) refuse(409, "already_claimed", "You already claimed this perk.");
+    res.status(201).json({ perk: shownPerk(store.perk(perk.id), user.id) });
+  }));
+
   app.post("/api/organizer/request", signedIn("learner", (req, res, user) => {
     const name = requiredText(req.body?.name, 100, "organizer name");
     const optional = (value, max) => (typeof value === "string" && value.trim() ? requiredText(value, max, "text") : null);
@@ -276,7 +336,9 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     res.json({ events: store.listEvents(user.id) });
   }));
   app.post("/api/events", signedIn("organizer", (req, res, user) => {
-    const event = store.createEvent(user.id, requiredText(req.body?.title, 120, "event title"), dateOnly(req.body?.eventDate));
+    const format = req.body?.format ?? null;
+    if (format !== null && !EVENT_FORMATS.includes(format)) refuse(400, "invalid_input", "Choose in person or online.");
+    const event = store.createEvent(user.id, requiredText(req.body?.title, 120, "event title"), dateOnly(req.body?.eventDate), format);
     res.status(201).json({ event });
   }));
   app.post("/api/events/:id/attendance", signedIn("organizer", (req, res, user, profile) => {

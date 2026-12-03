@@ -58,6 +58,26 @@ export function createStore(db) {
       contractId TEXT
     );
   `);
+  // Perks are perks Genomap only computes from marks you already hold. Nothing here touches the chain.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS pilot_perk (
+      id TEXT PRIMARY KEY,
+      ownerId TEXT NOT NULL REFERENCES pilot_profile(userId),
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      rules TEXT NOT NULL,
+      claimLimit INTEGER,
+      active INTEGER NOT NULL DEFAULT 1,
+      createdAt TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS pilot_perk_claim (
+      perkId TEXT NOT NULL REFERENCES pilot_perk(id),
+      userId TEXT NOT NULL REFERENCES pilot_profile(userId),
+      code TEXT NOT NULL,
+      claimedAt TEXT NOT NULL,
+      PRIMARY KEY (perkId, userId)
+    );
+  `);
   // Columns added after the first pilot database shipped.
   addColumn(db, "pilot_profile", "username", "TEXT");
   addColumn(db, "pilot_profile", "addressLinkedAt", "TEXT");
@@ -65,6 +85,7 @@ export function createStore(db) {
   addColumn(db, "pilot_profile", "organizerLink", "TEXT");
   addColumn(db, "pilot_profile", "organizerNote", "TEXT");
   addColumn(db, "pilot_profile", "recruiter", "INTEGER NOT NULL DEFAULT 0");
+  addColumn(db, "pilot_event", "format", "TEXT");
   addColumn(db, "pilot_credential", "kind", "TEXT NOT NULL DEFAULT 'attendance'");
   db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS pilot_profile_username ON pilot_profile(lower(username)) WHERE username IS NOT NULL;
@@ -143,6 +164,48 @@ export function createStore(db) {
         marksOnChain: n("SELECT COUNT(*) AS n FROM pilot_credential WHERE hash IS NOT NULL"),
       };
     },
+    // ---- Perks ------------------------------------------------------------------------------
+    /** How many of a person's marks satisfy one rule {count, kind?, format?, onChain?}. */
+    ruleProgress(userId, rule) {
+      return get(`SELECT COUNT(*) AS n FROM pilot_credential c JOIN pilot_event e ON e.id=c.eventId
+        WHERE c.learnerId=? AND (? IS NULL OR c.kind=?) AND (? IS NULL OR e.format=?)
+          AND (? = 0 OR c.hash IS NOT NULL)`,
+      userId, rule.kind ?? null, rule.kind ?? null, rule.format ?? null, rule.format ?? null, Number(Boolean(rule.onChain))).n;
+    },
+    createPerk(ownerId, { title, description, rules, claimLimit }) {
+      const row = { id: randomUUID(), title, description, rules, claimLimit: claimLimit ?? null, active: true, createdAt: timestamp() };
+      write("INSERT INTO pilot_perk (id,ownerId,title,description,rules,claimLimit,createdAt) VALUES (?,?,?,?,?,?,?)",
+        row.id, ownerId, title, description, JSON.stringify(rules), row.claimLimit, row.createdAt);
+      return row;
+    },
+    /** Active perks with who offers them and how many are left; optionally one owner's, archived included. */
+    perks({ ownerId = null, all: includeArchived = false } = {}) {
+      return all(`SELECT k.id,k.title,k.description,k.rules,k.claimLimit,k.active,k.createdAt,k.ownerId,p.organizerName AS organizer,
+          (SELECT COUNT(*) FROM pilot_perk_claim q WHERE q.perkId=k.id) AS claimed
+        FROM pilot_perk k JOIN pilot_profile p ON p.userId=k.ownerId
+        WHERE (? IS NULL OR k.ownerId=?) AND (? = 1 OR k.active=1) ORDER BY k.createdAt DESC,k.id`,
+      ownerId, ownerId, Number(includeArchived))
+        .map(({ rules, active, ...row }) => ({ ...row, rules: JSON.parse(rules), active: active === 1 }));
+    },
+    perk(id) {
+      return store.perks({ all: true }).find((perk) => perk.id === id) ?? null;
+    },
+    archivePerk(id, ownerId) {
+      return write("UPDATE pilot_perk SET active=0 WHERE id=? AND (? IS NULL OR ownerId=?)", id, ownerId, ownerId).changes === 1;
+    },
+    perkClaim(perkId, userId) {
+      return get("SELECT code,claimedAt FROM pilot_perk_claim WHERE perkId=? AND userId=?", perkId, userId) ?? null;
+    },
+    claimPerk(perkId, userId) {
+      const code = randomBytes(5).toString("hex").toUpperCase();
+      const inserted = write("INSERT INTO pilot_perk_claim (perkId,userId,code,claimedAt) VALUES (?,?,?,?) ON CONFLICT DO NOTHING",
+        perkId, userId, code, timestamp()).changes === 1;
+      return inserted ? { code } : null;
+    },
+    perkClaims(perkId) {
+      return all(`SELECT u.name,q.code,q.claimedAt FROM pilot_perk_claim q JOIN "user" u ON u.id=q.userId
+        WHERE q.perkId=? ORDER BY q.claimedAt`, perkId);
+    },
     grantModerator(id) {
       store.profile(id);
       write("UPDATE pilot_profile SET moderator=1 WHERE userId=?", id);
@@ -168,12 +231,12 @@ export function createStore(db) {
       write("UPDATE pilot_profile SET chainOrganizer=1 WHERE userId=?", id);
     },
     listEvents(ownerId) {
-      return all("SELECT id,title,eventDate,createdAt FROM pilot_event WHERE ownerId=? ORDER BY eventDate DESC,id", ownerId);
+      return all("SELECT id,title,eventDate,format,createdAt FROM pilot_event WHERE ownerId=? ORDER BY eventDate DESC,id", ownerId);
     },
-    createEvent(ownerId, title, eventDate) {
-      const row = { id: randomUUID(), title, eventDate, createdAt: timestamp() };
-      write("INSERT INTO pilot_event (id,ownerId,title,eventDate,createdAt) VALUES (?,?,?,?,?)",
-        row.id, ownerId, title, eventDate, row.createdAt);
+    createEvent(ownerId, title, eventDate, format = null) {
+      const row = { id: randomUUID(), title, eventDate, format, createdAt: timestamp() };
+      write("INSERT INTO pilot_event (id,ownerId,title,eventDate,format,createdAt) VALUES (?,?,?,?,?,?)",
+        row.id, ownerId, title, eventDate, format, row.createdAt);
       return row;
     },
     ownedEvent(ownerId, id) {
