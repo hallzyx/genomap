@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { CopyButton, Empty, ErrorNote, Icon, KIND_ICON, PageHeader, Segmented, Skeleton, Stat, StatRow } from "../ui.jsx";
+import { CopyButton, Empty, ErrorNote, Icon, KIND_ICON, PageHeader, Segmented, Skeleton } from "../ui.jsx";
+import { BackLink, ListGroup, ListRow, SectionCard, Sheet, Stepper, useConfirm, useToast } from "../kit.jsx";
 import { KINDS } from "../marks.jsx";
-import { Link } from "../lib/router.jsx";
+import { Link, navigate } from "../lib/router.jsx";
 import { api } from "../lib/api.js";
 import { useI18n } from "../lib/i18n.jsx";
 import { useSession } from "../lib/session.jsx";
@@ -26,9 +27,9 @@ export const perkState = (perk) => perk.claim ? "claimed"
   : perk.remaining === 0 ? "soldout"
     : perk.eligible ? "unlocked" : "locked";
 
-const ratio = (perk) => perk.progress.reduce((sum, rule) => sum + Math.min(1, rule.have / rule.count), 0) / Math.max(1, perk.progress.length);
+export const ratio = (perk) => perk.progress.reduce((sum, rule) => sum + Math.min(1, rule.have / rule.count), 0) / Math.max(1, perk.progress.length);
 
-function usePerks(path) {
+export function usePerks(path) {
   const [state, setState] = useState({ loading: true, perks: [], error: null });
   const load = () => api(path)
     .then(({ perks }) => setState({ loading: false, perks, error: null }))
@@ -76,108 +77,6 @@ function ClaimStub({ claim, fresh }) {
   </div>;
 }
 
-export function PerkCard({ perk, onClaimed }) {
-  const { t } = useI18n();
-  const state = perkState(perk);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  const [fresh, setFresh] = useState(false);
-  async function claim() {
-    setBusy(true);
-    setError(null);
-    try {
-      const { perk: updated } = await api(`/api/perks/${perk.id}/claim`, { body: {} });
-      setFresh(true);
-      onClaimed?.(updated);
-    } catch (failure) { setError(failure.code ?? "unknown"); }
-    setBusy(false);
-  }
-  return <article className={`perk perk--${state}`} aria-labelledby={`perk-${perk.id}`}>
-    <div className="perk__head">
-      <span className="perk__org"><Icon name="gift" />{perk.organizer}</span>
-      <StateChip state={state} />
-    </div>
-    <div className="perk__body">
-      <h3 id={`perk-${perk.id}`} className="perk__title">{perk.title}</h3>
-      <p className="perk__desc">{perk.description}</p>
-    </div>
-    <div className="perk__rules">
-      <span className="gm-label">{t("perks.requires")}</span>
-      <ul>{perk.progress.map((rule, index) => <RuleRow key={index} rule={rule} />)}</ul>
-    </div>
-    <div className="perk__foot">
-      {perk.claim ? <ClaimStub claim={perk.claim} fresh={fresh} /> : <>
-        <Spots perk={perk} />
-        {perk.mine ? <span className="gm-small">{t("perks.yours")}</span>
-          : state === "unlocked" ? <button type="button" className="gm-btn gm-btn--primary gm-btn--sm" disabled={busy} onClick={claim}><Icon name="sparkle" />{busy ? t("auth.working") : t("perks.claim")}</button>
-            : state === "soldout" ? <span className="gm-small">{t("perks.soldOutD")}</span>
-              : <span className="gm-small">{t("perks.keepGoing")}</span>}
-      </>}
-    </div>
-    <ErrorNote code={error} />
-  </article>;
-}
-
-/** Builder: every active perk, what it asks for, and how close you are. */
-export function BuilderPerks({ embedded = false }) {
-  const { t } = useI18n();
-  const [{ loading, perks, error }, , replace] = usePerks("/api/perks");
-  const [filter, setFilter] = useState("all");
-  const counts = useMemo(() => ({
-    unlocked: perks.filter((perk) => perkState(perk) === "unlocked").length,
-    claimed: perks.filter((perk) => perk.claim).length,
-  }), [perks]);
-  const sorted = useMemo(() => {
-    const order = { unlocked: 0, claimed: 1, locked: 2, soldout: 3 };
-    return [...perks].sort((a, b) => order[perkState(a)] - order[perkState(b)] || ratio(b) - ratio(a));
-  }, [perks]);
-  const shown = filter === "all" ? sorted : sorted.filter((perk) => (filter === "claimed" ? perk.claim : perkState(perk) === "unlocked"));
-  const body = loading ? <div className="perk-grid"><Skeleton card lines={5} /><Skeleton card lines={5} /></div>
-    : error ? <ErrorNote code={error} />
-      : !perks.length ? <Empty icon="gift" title={t("perks.noneTitle")}>{t("perks.noneD")}</Empty>
-        : <>
-          <div className="toolbar">
-            <Segmented label={t("perks.filter")} value={filter} onChange={setFilter} size="sm"
-              options={[["all", `${t("perks.all")} · ${perks.length}`], ["unlocked", `${t("perks.state.unlocked")} · ${counts.unlocked}`], ["claimed", `${t("perks.state.claimed")} · ${counts.claimed}`]]} />
-          </div>
-          {shown.length ? <ul className="perk-grid">{shown.map((perk, index) => <li key={perk.id} style={{ "--i": index }}><PerkCard perk={perk} onClaimed={replace} /></li>)}</ul>
-            : <Empty quiet>{t("perks.filterEmpty")}</Empty>}
-        </>;
-  if (embedded) return <section className="view-section" aria-labelledby="claim-title"><h2 id="claim-title" className="section-title">{t("perks.forYou")}</h2>{body}</section>;
-  return <div className="view">
-    <PageHeader id="perks-title" kicker={t("app.tabs.perks")} title={t("perks.title")} lead={t("perks.lead")} />
-    {!loading && !error && perks.length ? <StatRow label={t("perks.title")}>
-      <Stat label={t("perks.state.unlocked")} value={counts.unlocked} icon="sparkle" tone={counts.unlocked ? "blaze" : ""} />
-      <Stat label={t("perks.state.claimed")} value={counts.claimed} icon="check" />
-      <Stat label={t("perks.available")} value={perks.length} icon="gift" />
-    </StatRow> : null}
-    {body}
-  </div>;
-}
-
-/** Dashboard teaser: how many are unlocked and the closest ones. */
-export function PerksTeaser() {
-  const { t } = useI18n();
-  const [{ loading, perks, error }] = usePerks("/api/perks");
-  if (error) return null;
-  const open = perks.filter((perk) => !perk.claim && perk.remaining !== 0).sort((a, b) => ratio(b) - ratio(a)).slice(0, 3);
-  const unlocked = perks.filter((perk) => perkState(perk) === "unlocked").length;
-  return <section className="panel perks-teaser" aria-labelledby="teaser-title">
-    <div className="section-head">
-      <h2 id="teaser-title" className="card-title"><Icon name="gift" />{t("app.tabs.perks")}</h2>
-      {unlocked ? <span className="perk-state perk-state--unlocked"><Icon name="sparkle" className="icon" />{t("perks.unlockedN", { n: unlocked })}</span> : null}
-    </div>
-    {loading ? <Skeleton lines={3} /> : !open.length ? <p className="gm-small">{perks.length ? t("perks.allClaimed") : t("perks.noneD")}</p>
-      : <ul className="teaser-list">{open.map((perk) => <li key={perk.id}>
-        <span className="teaser-list__text"><b>{perk.title}</b><span className="gm-small">{perk.organizer}</span></span>
-        <span className="teaser-list__bar" aria-label={t("perks.percent", { n: Math.round(ratio(perk) * 100) })}><span style={{ width: `${Math.round(ratio(perk) * 100)}%` }} className={perk.eligible ? "is-full" : ""} /></span>
-      </li>)}</ul>}
-    <Link className="gm-link gm-small" to="/app/perks">{t("perks.seeAll")} →</Link>
-  </section>;
-}
-
-/* ---------- Organizer: compose a perk ---------- */
-
 const blankRule = () => ({ count: 1, kind: "", format: "", onChain: false });
 
 function RuleEditor({ rule, index, onChange, onRemove, canRemove }) {
@@ -210,9 +109,96 @@ function RuleEditor({ rule, index, onChange, onRemove, canRemove }) {
   </fieldset>;
 }
 
-function PerkComposer({ onCreated }) {
+/** One perk in a list: what it is, who offers it, how close you are. Opens the details sheet. */
+function PerkRow({ perk, onOpen }) {
   const { t } = useI18n();
+  const state = perkState(perk);
+  const met = perk.progress.filter((rule) => rule.have >= rule.count).length;
+  return <ListRow onClick={() => onOpen(perk)} tone={state === "unlocked" ? "spot" : ""}
+    lead={<span className={`perk-icon perk-icon--${state}`} aria-hidden="true"><Icon name={state === "claimed" ? "ticket" : "gift"} /></span>}
+    title={perk.title}
+    meta={<span className="perk-meta">{perk.organizer}{state === "locked" ? <> · {t("perks.metN", { have: met, n: perk.progress.length })}</> : null}</span>}
+    trailing={<StateChip state={state} />} />;
+}
+
+/** Everything about one perk, and the claim. */
+function PerkSheet({ perk, onClose, onClaimed }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => { setError(null); setFresh(false); }, [perk?.id]);
+  const state = perk ? perkState(perk) : "locked";
+  async function claim() {
+    setBusy(true);
+    setError(null);
+    try {
+      const { perk: updated } = await api(`/api/perks/${perk.id}/claim`, { body: {} });
+      setFresh(true);
+      onClaimed?.(updated);
+      toast(t("perks.claimedToast"), updated.title);
+    } catch (failure) { setError(failure.code ?? "unknown"); }
+    setBusy(false);
+  }
+  return <Sheet open={Boolean(perk)} onClose={onClose} title={perk?.title ?? ""} kicker={perk?.organizer}
+    footer={perk && !perk.claim && state === "unlocked" && !perk.mine ? <button type="button" className="gm-btn gm-btn--primary gm-btn--block" disabled={busy} onClick={claim} data-autofocus>
+      <Icon name="sparkle" />{busy ? t("auth.working") : t("perks.claim")}</button> : null}>
+    {perk ? <div className="sheet-stack">
+      <div className="perk-sheet__state"><StateChip state={state} /><Spots perk={perk} /></div>
+      <p className="sheet__text">{perk.description}</p>
+      {perk.claim ? <ClaimStub claim={perk.claim} fresh={fresh} /> : null}
+      <section className="block" aria-labelledby="req-title">
+        <h3 id="req-title" className="block__title">{t("perks.requires")}</h3>
+        <ul className="rules">{perk.progress.map((rule, index) => <RuleRow key={index} rule={rule} />)}</ul>
+        {!perk.claim ? <p className="gm-small">{perk.mine ? t("perks.yours") : state === "soldout" ? t("perks.soldOutD") : state === "locked" ? t("perks.keepGoing") : t("perks.readyD")}</p> : null}
+      </section>
+      <ErrorNote code={error} />
+    </div> : null}
+  </Sheet>;
+}
+
+/** Builder: every active perk, unlocked first. Details and the claim live in a sheet. */
+export function BuilderPerks({ back = false }) {
+  const { t } = useI18n();
+  const [{ loading, perks, error }, , replace] = usePerks("/api/perks");
+  const [filter, setFilter] = useState("all");
+  const [openId, setOpenId] = useState(() => new URLSearchParams(location.search).get("open"));
+  const counts = useMemo(() => ({
+    unlocked: perks.filter((perk) => perkState(perk) === "unlocked").length,
+    claimed: perks.filter((perk) => perk.claim).length,
+  }), [perks]);
+  const sorted = useMemo(() => {
+    const order = { unlocked: 0, claimed: 1, locked: 2, soldout: 3 };
+    return [...perks].sort((a, b) => order[perkState(a)] - order[perkState(b)] || ratio(b) - ratio(a));
+  }, [perks]);
+  const shown = filter === "all" ? sorted : sorted.filter((perk) => (filter === "claimed" ? perk.claim : perkState(perk) === "unlocked"));
+  const open = perks.find((perk) => perk.id === openId) ?? null;
+  const close = () => { setOpenId(null); if (location.search) history.replaceState(null, "", location.pathname); };
+  return <div className="view view--narrow">
+    {back ? <BackLink to="/app/perks">{t("perks.orgTitle")}</BackLink> : null}
+    <PageHeader id="perks-title" title={t("perks.title")} lead={t("perks.lead")} />
+    {loading ? <Skeleton card lines={4} />
+      : error ? <ErrorNote code={error} />
+        : !perks.length ? <Empty icon="gift" title={t("perks.noneTitle")}>{t("perks.noneD")}</Empty>
+          : <>
+            {counts.unlocked || counts.claimed ? <Segmented label={t("perks.filter")} value={filter} onChange={setFilter} size="sm"
+              options={[["all", t("perks.all")], ["unlocked", `${t("perks.state.unlocked")} · ${counts.unlocked}`], ["claimed", `${t("perks.state.claimed")} · ${counts.claimed}`]]} /> : null}
+            {shown.length ? <ListGroup label={t("perks.title")}>{shown.map((perk) => <PerkRow key={perk.id} perk={perk} onOpen={(item) => setOpenId(item.id)} />)}</ListGroup>
+              : <Empty quiet>{t("perks.filterEmpty")}</Empty>}
+          </>}
+    <PerkSheet perk={open} onClose={close} onClaimed={replace} />
+  </div>;
+}
+
+/* ---------- Organizer: offer a perk, step by step ---------- */
+
+/** Offer a perk in three short steps: what it is, who can unlock it, how many spots. */
+export function PerkComposer() {
+  const { t } = useI18n();
+  const toast = useToast();
   const text = useRuleText();
+  const [step, setStep] = useState(0);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [rules, setRules] = useState([blankRule()]);
@@ -220,136 +206,128 @@ function PerkComposer({ onCreated }) {
   const [limit, setLimit] = useState(10);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [done, setDone] = useState(null);
   const clean = rules.map((rule) => ({ count: Number(rule.count) || 1, ...(rule.kind ? { kind: rule.kind } : {}), ...(rule.format ? { format: rule.format } : {}), ...(rule.onChain ? { onChain: true } : {}) }));
-  async function submit(event) {
-    event.preventDefault();
+  async function publish() {
     setBusy(true);
     setError(null);
-    setDone(null);
     try {
       const { perk } = await api("/api/perks", { body: { title: title.trim(), description: description.trim(), rules: clean, limit: limited ? Number(limit) : null } });
-      setDone(perk.title);
-      setTitle(""); setDescription(""); setRules([blankRule()]); setLimited(false);
-      onCreated?.();
-    } catch (failure) { setError(failure.code ?? "unknown"); }
-    setBusy(false);
+      toast(t("perks.created", { title: perk.title }));
+      navigate("/app/perks");
+    } catch (failure) { setError(failure.code ?? "unknown"); setBusy(false); }
   }
-  return <form className="gm-card composer" onSubmit={submit} aria-labelledby="composer-title">
-    <div className="settings-head">
-      <span className="setup-card__icon"><Icon name="plus" /></span>
-      <div className="stack stack--tight"><h2 id="composer-title" className="card-title">{t("perks.newTitle")}</h2><p className="gm-small">{t("perks.newLead")}</p></div>
-    </div>
-    <label className="gm-field"><span className="gm-field__label">{t("perks.fTitle")}</span>
-      <input className="gm-input" required maxLength={80} value={title} onChange={(change) => setTitle(change.target.value)} placeholder={t("perks.fTitlePh")} />
-      <span className="gm-field__hint counter">{title.length}/80</span></label>
-    <label className="gm-field"><span className="gm-field__label">{t("perks.fDesc")}</span>
-      <textarea className="gm-textarea" required maxLength={400} value={description} onChange={(change) => setDescription(change.target.value)} placeholder={t("perks.fDescPh")} />
-      <span className="gm-field__hint counter">{description.length}/400</span></label>
-    <div className="gm-field">
-      <span className="gm-field__label">{t("perks.fRules")}</span>
-      <span className="gm-field__hint">{t("perks.fRulesHint")}</span>
-      <div className="rule-list">{rules.map((rule, index) => <RuleEditor key={index} index={index} rule={rule} canRemove={rules.length > 1}
-        onChange={(next) => setRules(rules.map((item, i) => (i === index ? next : item)))} onRemove={() => setRules(rules.filter((_, i) => i !== index))} />)}</div>
-      {rules.length < MAX_RULES ? <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm add-rule" onClick={() => setRules([...rules, blankRule()])}><Icon name="plus" />{t("perks.addRule")}</button> : null}
-    </div>
-    <div className="gm-field">
-      <label className="gm-switch switch-row"><span className="gm-switch__text">{t("perks.fLimit")}<small>{limited ? t("perks.fLimitOn") : t("perks.unlimited")}</small></span>
-        <input type="checkbox" checked={limited} onChange={(change) => setLimited(change.target.checked)} /></label>
-      {limited ? <label className="gm-field"><span className="gm-field__label">{t("perks.fSpots")}</span>
-        <input className="gm-input gm-input--mono limit-input" type="number" min={1} max={100000} required value={limit} onChange={(change) => setLimit(change.target.value)} /></label> : null}
-    </div>
-    <div className="composer__preview" aria-live="polite">
-      <span className="gm-label">{t("perks.preview")}</span>
-      <p><b>{title.trim() || t("perks.fTitlePh")}</b></p>
-      <ul>{clean.map((rule, index) => <li key={index}><Icon name={KIND_ICON[rule.kind] ?? "trail"} />{text(rule)}</li>)}</ul>
-      <span className="gm-small">{limited ? t("perks.spotsLeft", { n: Number(limit) || 0, total: Number(limit) || 0 }) : t("perks.unlimited")}</span>
-    </div>
-    <ErrorNote code={error} />
-    {done ? <div className="gm-banner gm-banner--onchain" role="status"><Icon name="check" /><span>{t("perks.created", { title: done })}</span></div> : null}
-    <button className="gm-btn gm-btn--primary" disabled={busy}><Icon name="gift" />{busy ? t("auth.working") : t("perks.publish")}</button>
-  </form>;
+  function next(event) {
+    event.preventDefault();
+    if (!event.currentTarget.reportValidity()) return;
+    if (step < 2) setStep(step + 1); else publish();
+  }
+  const labels = [t("perks.stepWhat"), t("perks.stepWho"), t("perks.stepSpots")];
+  return <div className="view view--narrow">
+    <BackLink to="/app/perks">{t("perks.orgTitle")}</BackLink>
+    <PageHeader id="composer-title" title={t("perks.newTitle")} lead={t("perks.newLead")} />
+    <Stepper label={t("perks.newTitle")} current={step} steps={labels} />
+    <form className="section-card form" onSubmit={next} aria-labelledby="step-title" noValidate={false}>
+      <h2 id="step-title" className="section-card__title">{labels[step]}</h2>
+      {step === 0 ? <>
+        <label className="gm-field"><span className="gm-field__label">{t("perks.fTitle")}</span>
+          <input className="gm-input" required maxLength={80} value={title} onChange={(change) => setTitle(change.target.value)} placeholder={t("perks.fTitlePh")} />
+          <span className="gm-field__hint counter">{title.length}/80</span></label>
+        <label className="gm-field"><span className="gm-field__label">{t("perks.fDesc")}</span>
+          <textarea className="gm-textarea" required maxLength={400} value={description} onChange={(change) => setDescription(change.target.value)} placeholder={t("perks.fDescPh")} />
+          <span className="gm-field__hint counter">{description.length}/400</span></label>
+      </> : step === 1 ? <>
+        <p className="gm-small">{t("perks.fRulesHint")}</p>
+        <div className="rule-list">{rules.map((rule, index) => <RuleEditor key={index} index={index} rule={rule} canRemove={rules.length > 1}
+          onChange={(nextRule) => setRules(rules.map((item, i) => (i === index ? nextRule : item)))} onRemove={() => setRules(rules.filter((_, i) => i !== index))} />)}</div>
+        {rules.length < MAX_RULES ? <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm add-rule" onClick={() => setRules([...rules, blankRule()])}><Icon name="plus" />{t("perks.addRule")}</button> : null}
+      </> : <>
+        <label className="gm-switch switch-row"><span className="gm-switch__text">{t("perks.fLimit")}<small>{limited ? t("perks.fLimitOn") : t("perks.unlimited")}</small></span>
+          <input type="checkbox" checked={limited} onChange={(change) => setLimited(change.target.checked)} /></label>
+        {limited ? <label className="gm-field"><span className="gm-field__label">{t("perks.fSpots")}</span>
+          <input className="gm-input gm-input--mono limit-input" type="number" min={1} max={100000} required value={limit} onChange={(change) => setLimit(change.target.value)} /></label> : null}
+        <div className="composer__preview" aria-live="polite">
+          <span className="gm-label">{t("perks.preview")}</span>
+          <p><b>{title.trim()}</b></p>
+          <p className="gm-small">{description.trim()}</p>
+          <ul>{clean.map((rule, index) => <li key={index}><Icon name={KIND_ICON[rule.kind] ?? "trail"} />{text(rule)}</li>)}</ul>
+          <span className="gm-small">{limited ? t("perks.spotsTotal", { n: Number(limit) || 0 }) : t("perks.unlimited")}</span>
+        </div>
+      </>}
+      <ErrorNote code={error} />
+      <div className="form__actions form__actions--split">
+        {step > 0 ? <button type="button" className="gm-btn gm-btn--soft" onClick={() => setStep(step - 1)}>{t("common.back")}</button> : <Link className="gm-btn gm-btn--soft" to="/app/perks">{t("common.cancel")}</Link>}
+        <button className="gm-btn gm-btn--primary" disabled={busy}>{step < 2 ? t("common.next") : busy ? t("auth.working") : <><Icon name="gift" />{t("perks.publish")}</>}</button>
+      </div>
+    </form>
+  </div>;
 }
 
-function ArchiveButton({ perk, onDone }) {
-  const { t } = useI18n();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  async function archive() {
-    if (!confirm(t("perks.archiveConfirm", { title: perk.title }))) return;
-    setBusy(true);
-    setError(null);
-    try { await api(`/api/perks/${perk.id}/archive`, { body: {} }); await onDone(); }
-    catch (failure) { setError(failure.code ?? "unknown"); setBusy(false); }
-  }
-  return <>
-    <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm" disabled={busy} onClick={archive}><Icon name="archive" />{t("perks.archive")}</button>
-    <ErrorNote code={error} />
-  </>;
-}
-
-function OrgPerkRow({ perk, onChanged, moderator = false }) {
+/** A perk the organizer offers (or, for moderators, any perk): rules, claims, archive. */
+function OrgPerkSheet({ perk, onClose, onChanged, moderator }) {
   const { t, date } = useI18n();
   const text = useRuleText();
-  const active = perk.active !== 0 && perk.active !== false;
-  const claims = perk.claims ?? null;
-  const used = perk.limit == null ? null : perk.limit - (perk.remaining ?? 0);
-  return <article className={`org-perk${active ? "" : " is-archived"}`}>
-    <div className="org-perk__main">
-      <div className="org-perk__title">
-        <h3 className="card-title">{perk.title}</h3>
-        {active ? <span className="perk-state perk-state--live"><span className="live-dot" />{t("perks.live")}</span> : <span className="perk-state perk-state--archived"><Icon name="archive" className="icon" />{t("perks.archived")}</span>}
-      </div>
-      <p className="gm-small">{moderator ? `${perk.organizer} · ` : ""}{t("perks.createdOn", { when: date(perk.createdAt) })}</p>
-      <ul className="org-perk__rules">{perk.rules.map((rule, index) => <li key={index}><Icon name={KIND_ICON[rule.kind] ?? "trail"} />{text(rule)}</li>)}</ul>
-    </div>
-    <div className="org-perk__side">
-      <div className="org-perk__count">
-        <b>{claims ? claims.length : used ?? "—"}</b>
-        <span className="gm-small">{perk.limit == null ? t("perks.claimsUnlimited") : t("perks.claimsOf", { total: perk.limit })}</span>
-        {perk.limit != null ? <span className="rule__bar" aria-hidden="true"><span style={{ width: `${Math.min(100, ((claims ? claims.length : used) / perk.limit) * 100)}%` }} /></span> : null}
-      </div>
-      {active ? <ArchiveButton perk={perk} onDone={onChanged} /> : null}
-    </div>
-    {claims ? <details className="claimers">
-      <summary><Icon name="chevron" />{t("perks.claimers", { n: claims.length })}</summary>
-      {claims.length ? <table className="table">
-        <thead><tr><th scope="col">{t("perks.colName")}</th><th scope="col">{t("perks.code")}</th><th scope="col">{t("perks.colWhen")}</th></tr></thead>
-        <tbody>{claims.map((claim) => <tr key={claim.code}><td>{claim.name}</td><td className="pass__mono">{claim.code}</td><td>{date(claim.claimedAt)}</td></tr>)}</tbody>
-      </table> : <p className="gm-small">{t("perks.noClaims")}</p>}
-    </details> : null}
-  </article>;
+  const toast = useToast();
+  const [confirmEl, confirm] = useConfirm();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const active = perk ? perk.active !== 0 && perk.active !== false : false;
+  const claims = perk?.claims ?? null;
+  const used = perk ? (claims ? claims.length : perk.limit == null ? null : perk.limit - (perk.remaining ?? 0)) : 0;
+  async function archive() {
+    if (!(await confirm({ title: t("perks.archiveTitle"), body: t("perks.archiveConfirm", { title: perk.title }), confirm: t("perks.archive"), danger: true }))) return;
+    setBusy(true);
+    setError(null);
+    try { await api(`/api/perks/${perk.id}/archive`, { body: {} }); await onChanged(); toast(t("perks.archivedToast"), perk.title); onClose(); }
+    catch (failure) { setError(failure.code ?? "unknown"); }
+    setBusy(false);
+  }
+  return <Sheet open={Boolean(perk)} onClose={onClose} title={perk?.title ?? ""} kicker={moderator ? perk?.organizer : t("perks.createdOn", { when: perk ? date(perk.createdAt) : "" })}
+    footer={perk && active ? <button type="button" className="gm-btn gm-btn--soft" disabled={busy} onClick={archive}><Icon name="archive" />{t("perks.archive")}</button> : null}>
+    {perk ? <div className="sheet-stack">
+      <div className="perk-sheet__state">{active ? <span className="perk-state perk-state--live"><span className="live-dot" />{t("perks.live")}</span> : <span className="perk-state perk-state--archived"><Icon name="archive" className="icon" />{t("perks.archived")}</span>}</div>
+      {perk.description ? <p className="sheet__text">{perk.description}</p> : null}
+      <section className="block" aria-labelledby="org-req">
+        <h3 id="org-req" className="block__title">{t("perks.requires")}</h3>
+        <ul className="plain-list">{perk.rules.map((rule, index) => <li key={index}><Icon name={KIND_ICON[rule.kind] ?? "trail"} />{text(rule)}</li>)}</ul>
+      </section>
+      <section className="block" aria-labelledby="org-claims">
+        <h3 id="org-claims" className="block__title">{t("perks.claimsTitle")}</h3>
+        <p className="claims-count"><b>{used ?? "—"}</b> {perk.limit == null ? t("perks.claimsUnlimited") : t("perks.claimsOf", { total: perk.limit })}</p>
+        {perk.limit != null ? <span className="rule__bar" aria-hidden="true"><span style={{ width: `${Math.min(100, ((used ?? 0) / perk.limit) * 100)}%` }} /></span> : null}
+        {claims ? (claims.length ? <table className="table">
+          <thead><tr><th scope="col">{t("perks.colName")}</th><th scope="col">{t("perks.code")}</th><th scope="col">{t("perks.colWhen")}</th></tr></thead>
+          <tbody>{claims.map((claim) => <tr key={claim.code}><td>{claim.name}</td><td className="pass__mono">{claim.code}</td><td>{date(claim.claimedAt)}</td></tr>)}</tbody>
+        </table> : <p className="gm-small">{t("perks.noClaims")}</p>) : null}
+      </section>
+      <ErrorNote code={error} />
+      {confirmEl}
+    </div> : null}
+  </Sheet>;
 }
 
-/** Organizer: build perks and follow their claims. Moderator: every active perk, read-only, with archive. */
+/** Organizer: the perks you offer. Moderator: every active perk. One list; details in a sheet. */
 export function ManagePerks({ moderator = false }) {
   const { t } = useI18n();
-  const { data } = useSession();
   const [{ loading, perks, error }, load] = usePerks(moderator ? "/api/perks" : "/api/organizer/perks");
-  const [tab, setTab] = useState("offer");
-  const live = perks.filter((perk) => perk.active !== 0 && perk.active !== false);
-  const claimsTotal = perks.reduce((sum, perk) => sum + (perk.claims?.length ?? 0), 0);
-  const list = loading ? <div className="stack"><Skeleton card lines={4} /><Skeleton card lines={4} /></div>
-    : error ? <ErrorNote code={error} />
-      : !perks.length ? <Empty icon="gift" title={moderator ? t("perks.modNone") : t("perks.orgNoneTitle")}>{moderator ? t("perks.modNoneD") : t("perks.orgNoneD")}</Empty>
-        : <div className="org-perk-list">{perks.map((perk) => <OrgPerkRow key={perk.id} perk={perk} onChanged={load} moderator={moderator} />)}</div>;
-  return <div className="view">
-    <PageHeader id="perks-title" kicker={moderator ? t("mod.kicker") : data.profile.organizerName} title={moderator ? t("perks.modTitle") : t("perks.orgTitle")}
-      lead={moderator ? t("perks.modLead") : t("perks.orgLead")}
-      actions={moderator ? null : <Segmented label={t("app.tabs.perks")} value={tab} onChange={setTab} size="sm" options={[["offer", t("perks.tabOffer"), "gift"], ["claim", t("perks.tabClaim"), "sparkle"]]} />} />
-    {tab === "claim" && !moderator ? <BuilderPerks embedded /> : <>
-      {!loading && !error && perks.length ? <StatRow label={t("perks.title")}>
-        <Stat label={t("perks.live")} value={live.length} icon="gift" />
-        {moderator ? null : <Stat label={t("perks.claimsTotal")} value={claimsTotal} icon="ticket" tone={claimsTotal ? "blaze" : ""} />}
-        {moderator ? <Stat label={t("perks.organizers")} value={new Set(perks.map((perk) => perk.organizer)).size} icon="calendar" /> : <Stat label={t("perks.archived")} value={perks.length - live.length} icon="archive" />}
-      </StatRow> : null}
-      <div className={moderator ? "" : "split"}>
-        <section className="view-section" aria-labelledby="perk-list-title">
-          <h2 id="perk-list-title" className="section-title">{moderator ? t("perks.modList") : t("perks.yourPerks")}</h2>
-          {list}
-        </section>
-        {moderator ? null : <PerkComposer onCreated={load} />}
-      </div>
-    </>}
+  const [openId, setOpenId] = useState(null);
+  const open = perks.find((perk) => perk.id === openId) ?? null;
+  return <div className="view view--narrow">
+    <PageHeader id="perks-title" title={moderator ? t("perks.modTitle") : t("perks.orgTitle")} lead={moderator ? t("perks.modLead") : t("perks.orgLead")}
+      actions={moderator ? null : <Link className="gm-btn gm-btn--primary gm-btn--sm" to="/app/perks/new"><Icon name="plus" />{t("perks.newTitle")}</Link>} />
+    {loading ? <Skeleton card lines={4} />
+      : error ? <ErrorNote code={error} />
+        : !perks.length ? <Empty icon="gift" title={moderator ? t("perks.modNone") : t("perks.orgNoneTitle")}
+          action={moderator ? null : <Link className="gm-btn gm-btn--primary" to="/app/perks/new"><Icon name="plus" />{t("perks.newTitle")}</Link>}>{moderator ? t("perks.modNoneD") : t("perks.orgNoneD")}</Empty>
+          : <ListGroup label={t("perks.yourPerks")}>{perks.map((perk) => {
+            const active = perk.active !== 0 && perk.active !== false;
+            const used = perk.claims ? perk.claims.length : perk.limit == null ? null : perk.limit - (perk.remaining ?? 0);
+            const claimsText = perk.limit == null ? `${used ?? "—"} ${t("perks.claimsUnlimited")}` : `${used ?? 0} ${t("perks.claimsOf", { total: perk.limit })}`;
+            return <ListRow key={perk.id} onClick={() => setOpenId(perk.id)} title={perk.title}
+              lead={<span className={`perk-icon${active ? "" : " perk-icon--archived"}`} aria-hidden="true"><Icon name={active ? "gift" : "archive"} /></span>}
+              meta={moderator ? `${perk.organizer} · ${claimsText}` : claimsText}
+              trailing={active ? null : <span className="perk-state perk-state--archived">{t("perks.archived")}</span>} />;
+          })}</ListGroup>}
+    {moderator ? null : <Link className="gm-link gm-small" to="/app/perks/available">{t("perks.forYouLink")}</Link>}
+    <OrgPerkSheet perk={open} onClose={() => setOpenId(null)} onChanged={load} moderator={moderator} />
   </div>;
 }

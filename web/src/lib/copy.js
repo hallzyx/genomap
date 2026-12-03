@@ -39,7 +39,12 @@ export const copy = {
       name: "Your name", nameHint: "This is what people see on your profile.", email: "Email", password: "Password", passwordHint: "At least 12 characters.",
       join: "Create my account", signin: "Sign in", haveAccount: "Already have an account?", noAccount: "New here?", working: "One moment…",
     },
-    home: {
+    home: { walletStepTitle: "Link your anchor wallet", continueSetup: "Continue", atEvent: "At an event right now? Show your code", latest: "Latest mark", more: "More",
+      usernameWhy: "Your public name is how recruiters and judges find your trail. It takes a minute.", walletWhy: "Your marks get written on Stellar under this wallet. It's free and it moves no money.",
+      perkKicker: "You unlocked a perk", perkSee: "See the perk", perkBy: "Offered by {org}. Your trail already qualifies.",
+      nextKicker: "Next", nextTitle: "Heading to an event?", nextBody: "Show your check-in code at the door. The organizer scans it and your next mark lands here.",
+      allSet: "You're all set", allSetD: "Your trail is ready. Every event you attend adds a mark.", toHome: "Go to Home", verifyShort: "Check on Stellar",
+     
       usernamePlaceholder: "yourname", step1d: "Your public name, chosen once.", step2d: "The Stellar wallet your marks are tied to.", step3d: "Show your code at an event.",
       state: { done: "Done", current: "Current step", todo: "Not started" }, firstTitle: "Get your first mark", recent: "Recent marks", seeTrail: "See your full trail", side: "Shortcuts",
       privacyLead: "Choose whether recruiters and judges can look you up.", privacyLabel: "Public profile",
@@ -76,7 +81,14 @@ export const copy = {
       qr: "Connect with QR (phone wallet)", qrTitle: "Scan with your wallet app", qrAlt: "QR code to connect your phone wallet",
       qrHelp: "Open your Stellar wallet app (Freighter Mobile, LOBSTR…), choose WalletConnect and scan this code. Then approve the connection.", qrCopy: "Copy link",
     },
-    mark: {
+    mark: { details: "Open details", sheetKicker: "Mark", signedBy: "Signed by", person: "Builder", anchorShort: "Anchor",
+      explain: {
+        verified: { title: "Verified by the organizer", body: "An approved organizer signed this mark and Genomap keeps it. It isn't on the Stellar network yet." },
+        onchain: { title: "On Stellar: anyone can check it", body: "This mark is also written on the Stellar network, so nobody can quietly change or fake it." },
+        pending: { title: "Going to Stellar now", body: "It's signed and safe. Writing it on the network usually takes under a minute." },
+        failed: { title: "Not on Stellar yet", body: "The record is safe in Genomap. Anchoring can be tried again." },
+      },
+     
       date: "Date", proof: "Proof", notYet: "Not on Stellar yet",
       attendance: "Attended", winner: "Won", staff: "Staff", speaker: "Speaker",
       onchain: "On-chain", verified: "Verified", pending: "Anchoring…", failed: "Didn't anchor",
@@ -91,8 +103,9 @@ export const copy = {
       local: "Not anchored yet", again: "Check again", checking: "Asking Stellar…", missing: "Not on Stellar", onlyChain: "{n} mark(s) on Stellar aren't in Genomap.",
       noChain: "Stellar checks aren't switched on for this server.", fail: "Stellar couldn't be reached. Try again in a moment.",
     },
-    organizer: {
-      who: "Who is it?", scanHint: "Fastest: point at the QR in their app", orType: "or type the code", kpiEvents: "Events", allEvents: "All events",
+    organizer: { signedN: { one: "signed", other: "signed" }, waitingN: { one: "waiting for Stellar", other: "waiting for Stellar" }, change: "Change event", formLabel: "Sign a mark", justSigned: "Just signed", seeAll: "See all {n}",
+     
+      who: "Who is it?", scanHint: "Fastest: point at the QR in their app", orType: "Or type their code", kpiEvents: "Events", allEvents: "All events",
       formatLabel: "Format", formatHint: "Perks can ask for in-person or online events.", format: { in_person: "In person", online: "Online", none: "Not set" },
       title: "Your events", newEvent: "New event", eventTitle: "Event name", eventDate: "Date", create: "Create event", none: "No events yet. Create your first one.",
       checkin: "Give a mark", pick: "Pick an event", code: "Learner's check-in code", codeHint: "16 characters, like A1B2-C3D4-E5F6-7788. Typing or pasting works.", kind: "What did they do?",
@@ -109,12 +122,14 @@ export const copy = {
       title: "Sign the marks of your community.", lead: "Tell us who you are. We review every organizer by hand, outside the app, and write to you by email.",
       org: "Organization or community", link: "Website or social link (optional)", note: "Tell us about an event you ran (optional)", send: "Send request", sent: "Request sent. We'll write to you by email.",
     },
-    mod: {
+    mod: { position: "Request {n} of {total}", oldestLine: "The oldest has waited since {when}. Review them one at a time.", start: "Start reviewing", noneTitle: "All caught up", approvedToast: "{name} can now sign marks",
+     
       kicker: "Moderation", lead: "Approve only after you have verified the organizer outside the app.", email: "Email", noLink: "No link given", noNote: "No note", waiting: "Waiting", oldest: "Oldest request",
       title: "Organizer requests", count: { one: "{n} organizer waiting.", other: "{n} organizers waiting." }, none: "No requests waiting. All caught up.",
       noneD: "New organizer requests will show up here. Approve only after you have verified them outside the app.", verified: "I verified this organizer outside the app", approve: "Approve", person: "Requested by", when: "Requested", link: "Link", note: "Their note",
     },
-    validate: {
+    validate: { seeDetails: "See mark by mark", someoneElse: "Validate someone else",
+     
       p1: "Look up by @username or wallet", p2: "Compare with Stellar in one click", p3: "Only profiles their owners made public",
       latest: "latest", signedBy: { one: "Signed by {n} approved organizer.", other: "Signed by {n} approved organizers." }, publicTrail: "Public trail · Genomap",
       verifyTitle: "Don't take our word for it", verifyLead: "Compare every mark with what the Stellar network holds for this wallet.",
@@ -137,6 +152,7 @@ export const copy = {
       lead: "Every technical word in Genomap, in one sentence each.",
       tag: "Glossary", title: "Odd words, explained in human.",
       terms: {
+        proof: ["Proof", "A fingerprint of the mark (its exact words and date). If anyone changed a single letter, the fingerprint would no longer match."],
         mark: ["Mark", "One event someone vouched for: you attended, won, helped run it or spoke at it."],
         trail: ["Trail", "All your marks, in order. It's the story of where you've shown up."],
         verified: ["Verified", "An approved organizer signed this mark and Genomap stores it."],
@@ -170,10 +186,13 @@ export const copy = {
       not_eligible: "Your trail doesn't meet every requirement yet. Nothing was claimed.", already_claimed: "You already claimed this perk. Your code is on the card.", perk_full: "All spots for this perk are taken. Nothing was claimed.", perk_missing: "This perk is no longer available.",
     },
     app: { role: { learner: "Builder", organizer: "Organizer", moderator: "Moderator", recruiter: "Recruiter" }, nav: "Your space", publicProfile: "Public profile",
-      tabs: { home: "Home", trail: "My trail", perks: "Perks", code: "My code", settings: "Account", checkin: "Check-in", events: "Events", requests: "Requests" },
-      short: { home: "Home", trail: "Trail", perks: "Perks", code: "Code", settings: "Account", checkin: "Check-in", events: "Events", requests: "Requests" } },
+      tabs: { home: "Home", trail: "My trail", perks: "Perks", code: "My code", settings: "Account", account: "Account", checkin: "Check-in", events: "Events", requests: "Requests" },
+      short: { home: "Home", trail: "Trail", perks: "Perks", code: "Code", settings: "Account", account: "Account", checkin: "Check-in", events: "Events", requests: "Requests" } },
     scanner: { open: "Scan their QR", label: "Camera", help: "Point the camera at the QR in the builder's \"My code\" tab.", denied: "Camera access was blocked. Allow it in your browser settings, or type the code.", unavailable: "We couldn't open the camera on this device. Type the code instead." },
-    agent: {
+    agent: { guideKicker: "Set up", replaceKey: "Replace gmk_… with your key. Create one in step 1 if you don't have it.", optinTitle: "Turn on agent access", enabled: "Recruiter access is on",
+      disableShort: "Turn off", clientD: { web: "Recommended · no key needed", code: "In your terminal · uses a personal key", codex: "In your terminal · uses a personal key" },
+      guide: { web1: "Open Claude's connector settings", web2: "Paste the Genomap address", web3: "Sign in and allow", key: "Create your personal key", code2: "Add Genomap to Claude Code", try: "Try it", codex2: "Add Genomap to Codex", codex3: "Give Codex your key" },
+     
       pick: "Pick your AI app", tabs: { web: "Claude Web", code: "Claude Code", codex: "Codex" }, keyManage: "Personal key for other apps",
       b1: "Search public builders by skill, event or kind of mark.", b2: "Every answer comes with the same on-chain check people see.", b3: "Read-only, and you can switch it off any time.",
       steps: {
@@ -200,13 +219,18 @@ export const copy = {
       readOnly: "It can only read. It can't sign marks or change anything.", allow: "Allow", deny: "Cancel",
       noRole: "Your account has no agent access yet. Turn on the recruiter option, or become an organizer, then try again.", goSettings: "Go to Account",
     },
-    passport: {
+    passport: { marksN: { one: "mark", other: "marks" }, winsN: { one: "win", other: "wins" }, onchainN: { one: "on Stellar", other: "on Stellar" },
+     
       kicker: "Your passport", public: "Public", private: "Private", copyLink: "Copy public link", viewPublic: "View public profile",
       stats: "Trail summary", total: "Marks", wins: "Wins", onchain: "On-chain", events: "Events",
       filter: "Filter by kind", all: "All", kinds: { attendance: "Attended", winner: "Won", staff: "Staff", speaker: "Speaker" }, view: "View", grid: "Grid", timeline: "Timeline",
     },
-    recruiter: { title: "Recruiter tools", lead: "Look up any public builder, or let your AI agent do it for you.", connect: "Connect your AI agent", api: "API and MCP" },
-    perks: {
+    recruiter: { kicker: "Validate", homeTitle: "Who are you checking today?", connectD: "Let Claude or Codex search verified trails for you", ownTrail: "Your own trail",
+      title: "Recruiter tools", lead: "Look up any public builder, or let your AI agent do it for you.", connect: "Connect your AI agent", api: "API and MCP" },
+    perks: { metN: "{have} of {n} requirements met", claimedToast: "Perk claimed. Your code is ready.", readyD: "Your trail meets every requirement. Claim it to get your code.",
+      stepWhat: "What it is", stepWho: "Who can unlock it", stepSpots: "Spots and review", spotsTotal: { one: "{n} spot", other: "{n} spots" },
+      archiveTitle: "Archive this perk?", archivedToast: "Perk archived", claimsTitle: "Claims", forYouLink: "Perks you can claim with your own trail →",
+     
       title: "Perks you can unlock", lead: "Organizers reward builders who keep showing up. Your marks unlock them; nothing is spent.",
       atLeast: "At least", marksWord: "marks", wordFirst: false,
       count: { any: { one: "{n} mark", other: "{n} marks" }, attendance: { one: "{n} attendance mark", other: "{n} attendance marks" }, winner: { one: "{n} win", other: "{n} wins" }, staff: { one: "{n} staff mark", other: "{n} staff marks" }, speaker: { one: "{n} speaker mark", other: "{n} speaker marks" } },
@@ -230,7 +254,15 @@ export const copy = {
       yourPerks: "Perks you offer", claimsTotal: "Claims", tabOffer: "Offer", tabClaim: "Claim",
       modTitle: "All active perks", modLead: "Every perk organizers offer right now. Archive anything misleading.", modList: "Active perks", modNone: "No active perks", modNoneD: "Perks organizers publish will appear here.", organizers: "Organizers",
     },
-    common: { loading: "Loading…", retry: "Try again", cancel: "Cancel", back: "Back", close: "Close", ago: "ago", you: "You" },
+    share: { title: "Share your trail", cta: "Share", needsName: "Pick your public name first. Your link is built from it.", privateD: "Your profile is private. Turn it on above to get a link anyone can open." },
+    account: {
+      profile: "Public profile", profileNone: "Pick a username first", profilePublic: "@{name} · public", profilePrivate: "Private · only you see your trail",
+      walletLinked: "Linked · {address}", walletLead: "The Stellar wallet your marks are written under. It's linked for good.",
+      agentsOn: "On · {role} access", agentsOff: "Off", organizerD: "Run events? Ask to sign marks",
+      linkLead: "Anyone with this link can see your verified trail.", usernameFixed: "Your username can't be changed. That keeps links people saved working.",
+    },
+    common: { whatsThis: "What's this?", continue: "Continue", next: "Next", done: "Done",
+      loading: "Loading…", retry: "Try again", cancel: "Cancel", back: "Back", close: "Close", ago: "ago", you: "You" },
   },
   es: {
     nav: { validate: "Validar", glossary: "Glosario", developers: "Para reclutadores", signin: "Entrar", join: "Empieza tu rastro", app: "Mi espacio", signout: "Salir", language: "Idioma", theme: "Tema", light: "Claro", dark: "Oscuro", skip: "Saltar al contenido", menu: "Menú" },
@@ -270,7 +302,12 @@ export const copy = {
       name: "Tu nombre", nameHint: "Es lo que la gente ve en tu perfil.", email: "Correo", password: "Contraseña", passwordHint: "Mínimo 12 caracteres.",
       join: "Crear mi cuenta", signin: "Entrar", haveAccount: "¿Ya tienes cuenta?", noAccount: "¿Primera vez?", working: "Un momento…",
     },
-    home: {
+    home: { walletStepTitle: "Une tu wallet ancla", continueSetup: "Continuar", atEvent: "¿Estás en un evento ahora? Muestra tu código", latest: "Última huella", more: "Más",
+      usernameWhy: "Tu nombre público es cómo reclutadores y jurados encuentran tu rastro. Toma un minuto.", walletWhy: "Tus huellas se escriben en Stellar bajo esta wallet. Es gratis y no mueve dinero.",
+      perkKicker: "Desbloqueaste un beneficio", perkSee: "Ver el beneficio", perkBy: "Lo ofrece {org}. Tu rastro ya cumple.",
+      nextKicker: "Lo siguiente", nextTitle: "¿Vas a un evento?", nextBody: "Muestra tu código de check-in en la entrada. Quien organiza lo escanea y tu próxima huella llega aquí.",
+      allSet: "Todo listo", allSetD: "Tu rastro está listo. Cada evento al que vayas suma una huella.", toHome: "Ir a Inicio", verifyShort: "Comprobar en Stellar",
+     
       usernamePlaceholder: "tunombre", step1d: "Tu nombre público, se elige una vez.", step2d: "La wallet de Stellar a la que se unen tus huellas.", step3d: "Muestra tu código en un evento.",
       state: { done: "Hecho", current: "Paso actual", todo: "Sin empezar" }, firstTitle: "Consigue tu primera huella", recent: "Huellas recientes", seeTrail: "Ver todo tu rastro", side: "Accesos rápidos",
       privacyLead: "Elige si reclutadores y jurados pueden buscarte.", privacyLabel: "Perfil público",
@@ -307,7 +344,14 @@ export const copy = {
       qr: "Conectar con QR (wallet del celular)", qrTitle: "Escanea con tu app de wallet", qrAlt: "Código QR para conectar la wallet de tu celular",
       qrHelp: "Abre tu app de wallet de Stellar (Freighter Mobile, LOBSTR…), elige WalletConnect y escanea este código. Luego aprueba la conexión.", qrCopy: "Copiar enlace",
     },
-    mark: {
+    mark: { details: "Ver detalles", sheetKicker: "Huella", signedBy: "Firmada por", person: "Builder", anchorShort: "Anclar",
+      explain: {
+        verified: { title: "Verificada por quien organiza", body: "Un organizador aprobado firmó esta huella y Genomap la guarda. Aún no está en la red Stellar." },
+        onchain: { title: "En Stellar: cualquiera puede comprobarla", body: "Esta huella también está escrita en la red Stellar, así que nadie puede cambiarla ni falsificarla en silencio." },
+        pending: { title: "Yendo a Stellar ahora", body: "Está firmada y a salvo. Escribirla en la red suele tardar menos de un minuto." },
+        failed: { title: "Aún no está en Stellar", body: "El registro está a salvo en Genomap. Se puede volver a intentar el anclaje." },
+      },
+     
       date: "Fecha", proof: "Prueba", notYet: "Aún no está en Stellar",
       attendance: "Asistió", winner: "Ganó", staff: "Staff", speaker: "Ponente",
       onchain: "En Stellar", verified: "Verificado", pending: "Anclando…", failed: "No se ancló",
@@ -322,8 +366,9 @@ export const copy = {
       local: "Aún sin anclar", again: "Comprobar de nuevo", checking: "Preguntando a Stellar…", missing: "No está en Stellar", onlyChain: "{n} huella(s) en Stellar no están en Genomap.",
       noChain: "Este servidor no tiene activada la comprobación en Stellar.", fail: "No pudimos llegar a Stellar. Intenta de nuevo en un momento.",
     },
-    organizer: {
-      who: "¿Quién es?", scanHint: "Lo más rápido: apunta al QR de su app", orType: "o escribe el código", kpiEvents: "Eventos", allEvents: "Todos los eventos",
+    organizer: { signedN: { one: "firmada", other: "firmadas" }, waitingN: { one: "esperando a Stellar", other: "esperando a Stellar" }, change: "Cambiar evento", formLabel: "Firmar una huella", justSigned: "Recién firmadas", seeAll: "Ver las {n}",
+     
+      who: "¿Quién es?", scanHint: "Lo más rápido: apunta al QR de su app", orType: "O escribe su código", kpiEvents: "Eventos", allEvents: "Todos los eventos",
       formatLabel: "Formato", formatHint: "Los beneficios pueden pedir eventos presenciales u online.", format: { in_person: "Presencial", online: "Online", none: "Sin definir" },
       title: "Tus eventos", newEvent: "Nuevo evento", eventTitle: "Nombre del evento", eventDate: "Fecha", create: "Crear evento", none: "Aún no tienes eventos. Crea el primero.",
       checkin: "Dar una huella", pick: "Elige un evento", code: "Código de check-in de la persona", codeHint: "16 caracteres, como A1B2-C3D4-E5F6-7788. Puedes escribirlo o pegarlo.", kind: "¿Qué hizo?",
@@ -340,12 +385,14 @@ export const copy = {
       title: "Firma las huellas de tu comunidad.", lead: "Cuéntanos quién eres. Revisamos a cada organizador a mano, fuera de la app, y te escribimos por correo.",
       org: "Organización o comunidad", link: "Web o red social (opcional)", note: "Cuéntanos de un evento que organizaste (opcional)", send: "Enviar solicitud", sent: "Solicitud enviada. Te escribiremos por correo.",
     },
-    mod: {
+    mod: { position: "Solicitud {n} de {total}", oldestLine: "La más antigua espera desde {when}. Revísalas de una en una.", start: "Empezar a revisar", noneTitle: "Todo al día", approvedToast: "{name} ya puede firmar huellas",
+     
       kicker: "Moderación", lead: "Aprueba solo después de verificar al organizador fuera de la app.", email: "Correo", noLink: "Sin enlace", noNote: "Sin nota", waiting: "En espera", oldest: "Solicitud más antigua",
       title: "Solicitudes de organizadores", count: { one: "{n} organizador espera.", other: "{n} organizadores esperan." }, none: "No hay solicitudes esperando. Todo al día.",
       noneD: "Las nuevas solicitudes de organizadores aparecerán aquí. Aprueba solo después de verificarlas fuera de la app.", verified: "Verifiqué a este organizador fuera de la app", approve: "Aprobar", person: "Solicitada por", when: "Solicitada", link: "Enlace", note: "Su nota",
     },
-    validate: {
+    validate: { seeDetails: "Ver huella por huella", someoneElse: "Validar a otra persona",
+     
       p1: "Busca por @usuario o wallet", p2: "Compara con Stellar en un clic", p3: "Solo perfiles que sus dueños hicieron públicos",
       latest: "la última", signedBy: { one: "Firmado por {n} organizador aprobado.", other: "Firmado por {n} organizadores aprobados." }, publicTrail: "Rastro público · Genomap",
       verifyTitle: "No te quedes con nuestra palabra", verifyLead: "Compara cada huella con lo que guarda la red Stellar para esta wallet.",
@@ -368,6 +415,7 @@ export const copy = {
       lead: "Cada palabra técnica de Genomap, en una frase.",
       tag: "Glosario", title: "Palabras raras, explicadas en humano.",
       terms: {
+        proof: ["Prueba", "Una huella digital de la huella (sus palabras y fecha exactas). Si alguien cambiara una sola letra, ya no coincidiría."],
         mark: ["Huella", "Un evento que alguien confirmó: asististe, ganaste, ayudaste a organizarlo o fuiste ponente."],
         trail: ["Rastro", "Todas tus huellas, en orden. Es la historia de dónde has estado."],
         verified: ["Verificado", "Un organizador aprobado firmó esta huella y Genomap la guarda."],
@@ -401,10 +449,13 @@ export const copy = {
       not_eligible: "Tu rastro aún no cumple todos los requisitos. No se reclamó nada.", already_claimed: "Ya reclamaste este beneficio. Tu código está en la tarjeta.", perk_full: "Ya no quedan cupos para este beneficio. No se reclamó nada.", perk_missing: "Este beneficio ya no está disponible.",
     },
     app: { role: { learner: "Builder", organizer: "Organizador", moderator: "Moderador", recruiter: "Reclutador" }, nav: "Tu espacio", publicProfile: "Perfil público",
-      tabs: { home: "Inicio", trail: "Mi rastro", perks: "Beneficios", code: "Mi código", settings: "Cuenta", checkin: "Check-in", events: "Eventos", requests: "Solicitudes" },
-      short: { home: "Inicio", trail: "Rastro", perks: "Beneficios", code: "Código", settings: "Cuenta", checkin: "Check-in", events: "Eventos", requests: "Solicitudes" } },
+      tabs: { home: "Inicio", trail: "Mi rastro", perks: "Beneficios", code: "Mi código", settings: "Cuenta", account: "Cuenta", checkin: "Check-in", events: "Eventos", requests: "Solicitudes" },
+      short: { home: "Inicio", trail: "Rastro", perks: "Beneficios", code: "Código", settings: "Cuenta", account: "Cuenta", checkin: "Check-in", events: "Eventos", requests: "Solicitudes" } },
     scanner: { open: "Escanear su QR", label: "Cámara", help: "Apunta la cámara al QR de la pestaña «Mi código» de la persona.", denied: "Se bloqueó el acceso a la cámara. Permítelo en la configuración del navegador, o escribe el código.", unavailable: "No pudimos abrir la cámara en este dispositivo. Escribe el código." },
-    agent: {
+    agent: { guideKicker: "Configurar", replaceKey: "Reemplaza gmk_… por tu clave. Créala en el paso 1 si aún no la tienes.", optinTitle: "Activa el acceso para agentes", enabled: "El acceso de reclutador está activo",
+      disableShort: "Desactivar", clientD: { web: "Recomendado · sin clave", code: "En tu terminal · usa una clave personal", codex: "En tu terminal · usa una clave personal" },
+      guide: { web1: "Abre los conectores de Claude", web2: "Pega la dirección de Genomap", web3: "Entra y permite", key: "Crea tu clave personal", code2: "Agrega Genomap a Claude Code", try: "Pruébalo", codex2: "Agrega Genomap a Codex", codex3: "Dale tu clave a Codex" },
+     
       pick: "Elige tu app de IA", tabs: { web: "Claude Web", code: "Claude Code", codex: "Codex" }, keyManage: "Clave personal para otras apps",
       b1: "Busca builders públicos por habilidad, evento o tipo de huella.", b2: "Cada respuesta trae la misma comprobación en Stellar que ven las personas.", b3: "Solo lectura, y puedes apagarlo cuando quieras.",
       steps: {
@@ -431,13 +482,18 @@ export const copy = {
       readOnly: "Solo puede leer. No puede firmar huellas ni cambiar nada.", allow: "Permitir", deny: "Cancelar",
       noRole: "Tu cuenta aún no tiene acceso para agentes. Activa la opción de reclutador, o conviértete en organizador, y vuelve a intentar.", goSettings: "Ir a Cuenta",
     },
-    passport: {
+    passport: { marksN: { one: "huella", other: "huellas" }, winsN: { one: "victoria", other: "victorias" }, onchainN: { one: "en Stellar", other: "en Stellar" },
+     
       kicker: "Tu pasaporte", public: "Público", private: "Privado", copyLink: "Copiar enlace público", viewPublic: "Ver perfil público",
       stats: "Resumen del rastro", total: "Huellas", wins: "Victorias", onchain: "En Stellar", events: "Eventos",
       filter: "Filtrar por tipo", all: "Todas", kinds: { attendance: "Asistió", winner: "Ganó", staff: "Staff", speaker: "Ponente" }, view: "Vista", grid: "Cuadrícula", timeline: "Línea de tiempo",
     },
-    recruiter: { title: "Herramientas de reclutador", lead: "Busca a cualquier builder público, o deja que tu agente de IA lo haga por ti.", connect: "Conectar tu agente de IA", api: "API y MCP" },
-    perks: {
+    recruiter: { kicker: "Validar", homeTitle: "¿A quién revisas hoy?", connectD: "Deja que Claude o Codex busquen rastros verificados por ti", ownTrail: "Tu propio rastro",
+      title: "Herramientas de reclutador", lead: "Busca a cualquier builder público, o deja que tu agente de IA lo haga por ti.", connect: "Conectar tu agente de IA", api: "API y MCP" },
+    perks: { metN: "{have} de {n} requisitos cumplidos", claimedToast: "Beneficio reclamado. Tu código está listo.", readyD: "Tu rastro cumple todos los requisitos. Reclámalo para recibir tu código.",
+      stepWhat: "Qué es", stepWho: "Quién puede desbloquearlo", stepSpots: "Cupos y revisión", spotsTotal: { one: "{n} cupo", other: "{n} cupos" },
+      archiveTitle: "¿Archivar este beneficio?", archivedToast: "Beneficio archivado", claimsTitle: "Reclamos", forYouLink: "Beneficios que puedes reclamar con tu propio rastro →",
+     
       title: "Beneficios que puedes desbloquear", lead: "Quienes organizan premian a quien sigue llegando. Tus huellas los desbloquean; no se gasta nada.",
       atLeast: "Al menos", marksWord: "huellas", wordFirst: true,
       count: { any: { one: "{n} huella", other: "{n} huellas" }, attendance: { one: "{n} huella de asistencia", other: "{n} huellas de asistencia" }, winner: { one: "{n} victoria", other: "{n} victorias" }, staff: { one: "{n} huella de staff", other: "{n} huellas de staff" }, speaker: { one: "{n} huella de ponente", other: "{n} huellas de ponente" } },
@@ -461,6 +517,14 @@ export const copy = {
       yourPerks: "Beneficios que ofreces", claimsTotal: "Reclamos", tabOffer: "Ofrecer", tabClaim: "Reclamar",
       modTitle: "Todos los beneficios activos", modLead: "Cada beneficio que ofrecen hoy los organizadores. Archiva lo que sea engañoso.", modList: "Beneficios activos", modNone: "No hay beneficios activos", modNoneD: "Aquí aparecerán los beneficios que publiquen los organizadores.", organizers: "Organizadores",
     },
-    common: { loading: "Cargando…", retry: "Intentar de nuevo", cancel: "Cancelar", back: "Volver", close: "Cerrar", ago: "", you: "Tú" },
+    share: { title: "Comparte tu rastro", cta: "Compartir", needsName: "Primero elige tu nombre público. Tu enlace se arma con él.", privateD: "Tu perfil es privado. Actívalo arriba para tener un enlace que cualquiera pueda abrir." },
+    account: {
+      profile: "Perfil público", profileNone: "Primero elige un usuario", profilePublic: "@{name} · público", profilePrivate: "Privado · solo tú ves tu rastro",
+      walletLinked: "Unida · {address}", walletLead: "La wallet de Stellar bajo la que se escriben tus huellas. Está unida para siempre.",
+      agentsOn: "Activo · acceso de {role}", agentsOff: "Apagado", organizerD: "¿Organizas eventos? Pide firmar huellas",
+      linkLead: "Cualquiera con este enlace puede ver tu rastro verificado.", usernameFixed: "Tu usuario no se puede cambiar. Así siguen funcionando los enlaces que la gente guardó.",
+    },
+    common: { whatsThis: "¿Qué es esto?", continue: "Continuar", next: "Siguiente", done: "Listo",
+      loading: "Cargando…", retry: "Intentar de nuevo", cancel: "Cancelar", back: "Volver", close: "Cerrar", ago: "", you: "Tú" },
   },
 };

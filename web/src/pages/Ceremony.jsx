@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ErrorNote, Gloss, Icon, useCopy } from "../ui.jsx";
+import { Help } from "../kit.jsx";
 import { api } from "../lib/api.js";
 import { connectWallet, signProof } from "../lib/freighter.js";
 import { startQrPairing } from "../lib/walletconnect.js";
@@ -142,7 +143,7 @@ export function WalletCeremony() {
     } catch (failure) { setError(failure.code ?? "unknown"); }
   }
 
-  return <section className="gm-card gm-card--raised gm-topo gm-ceremony" aria-labelledby="ceremony-title">
+  return <section className="section-card gm-ceremony" aria-labelledby="ceremony-title">
     <svg className="gm-knot" viewBox="0 0 160 160" aria-hidden="true">
       <circle className="k-ring" cx="80" cy="80" r="70" />
       <path className="k-you" d="M20 30C60 30 60 80 80 80S100 130 140 130" />
@@ -152,6 +153,7 @@ export function WalletCeremony() {
     <div className="stack">
       <h2 id="ceremony-title" className="ceremony__title">{t("ceremony.title")}</h2>
       <p className="gm-body">{t("ceremony.lead")}</p>
+      <Help term="wallet" />
     </div>
 
     {phase === "done" ? <p className="gm-banner gm-banner--onchain" role="status"><Icon name="knot" /><span>{t("ceremony.linked")}</span></p> : <>
@@ -171,7 +173,7 @@ export function WalletCeremony() {
         <button type="button" className="gm-btn gm-btn--primary gm-btn--lg gm-btn--block" onClick={connect} disabled={phase === "connecting"}>
           <Icon name="lock" />{phase === "connecting" ? t("ceremony.connecting") : t("ceremony.connect")}
         </button>
-        {projectId ? <button type="button" className="gm-btn gm-btn--secondary gm-btn--block" onClick={connectByQr} disabled={phase === "connecting"}>
+        {projectId ? <button type="button" className="gm-btn gm-btn--soft gm-btn--block" onClick={connectByQr} disabled={phase === "connecting"}>
           {t("ceremony.qr")}
         </button> : null}
       </>}
@@ -202,7 +204,7 @@ export function WalletCeremony() {
           {!message ? <form className="stack" onSubmit={manualMessage}>
             <label className="gm-field"><span className="gm-field__label">{t("ceremony.otherAddr")}</span>
               <input className="gm-input gm-input--mono" name="address" required pattern="G[A-Z2-7]{55}" /></label>
-            <button className="gm-btn gm-btn--secondary gm-btn--sm">{t("ceremony.otherGet")}</button>
+            <button className="gm-btn gm-btn--soft gm-btn--sm">{t("ceremony.otherGet")}</button>
           </form> : <form className="stack" onSubmit={manualLink}>
             <pre className="gm-code">{message}</pre>
             <label className="gm-field"><span className="gm-field__label">{t("ceremony.otherSig")}</span>

@@ -41,6 +41,10 @@
   --blaze-soft: #FFE2D3;
   --gold: #F2B84B;            /* winners: a fill with ink text, analogous to blaze */
   --gold-soft: #FBEBC8;
+  /* Supporting tints (flow pass): a wash of blaze for the one "next step" surface per screen,
+     and "dusk", a lifted tint of the violet ink for help and neutral info. Never for status. */
+  --blaze-wash: #FFF3EA;
+  --dusk: #5B5A8A;  --dusk-ink: #3F3D66;  --dusk-soft: #ECEAF4;
   --on-blaze: #14121F;        /* text on blaze fills */
   --edge: #14121F;            /* stamp edge of primary buttons */
   --strand: #14121F;          /* second helix strand */
@@ -153,6 +157,8 @@
     --blaze-ink: #FF9A6A;
     --blaze-soft: rgba(255, 122, 61, .14);
     --gold-soft: rgba(242, 184, 75, .14);
+    --blaze-wash: #2A1E24;
+    --dusk: #9C9BD0;  --dusk-ink: #C7C5EE;  --dusk-soft: #2C2A3E;
     --on-blaze: #14121F;
     --edge: #F5F0E6;
     --strand: #F5F0E6;
@@ -187,6 +193,8 @@
   --blaze-ink: #FF9A6A;
   --blaze-soft: rgba(255, 122, 61, .14);
     --gold-soft: rgba(242, 184, 75, .14);
+  --blaze-wash: #2A1E24;
+  --dusk: #9C9BD0;  --dusk-ink: #C7C5EE;  --dusk-soft: #2C2A3E;
   --on-blaze: #14121F;
   --edge: #F5F0E6;
   --strand: #F5F0E6;
@@ -208,7 +216,7 @@
   --bg: #F5F0E6; --surface: #FFFDF8; --surface-2: #EDE6D8; --surface-inverse: #14121F;
   --line: #DCD3C2; --line-strong: #8A7E69; --contour: rgba(20, 18, 31, .075); --scrim: rgba(20, 18, 31, .55);
   --text: #14121F; --text-2: #46424F; --text-3: #6A6575; --text-inverse: #F5F0E6;
-  --blaze: #FF6A2B; --blaze-ink: #AE3A0A; --blaze-soft: #FFE2D3; --gold-soft: #FBEBC8; --on-blaze: #14121F; --edge: #14121F; --strand: #14121F; --focus: #14121F;
+  --blaze: #FF6A2B; --blaze-ink: #AE3A0A; --blaze-soft: #FFE2D3; --gold-soft: #FBEBC8; --blaze-wash: #FFF3EA; --dusk: #5B5A8A; --dusk-ink: #3F3D66; --dusk-soft: #ECEAF4; --on-blaze: #14121F; --edge: #14121F; --strand: #14121F; --focus: #14121F;
   --signed: #6B5F4E;   --signed-ink: #3D3428;   --signed-soft: #EEE6D6;
   --anchored: #14121F; --anchored-ink: #14121F; --anchored-soft: #EDE6D8; --on-anchored: #F5F0E6;
   --weaving: #B87500;  --weaving-ink: #8A5600;  --weaving-soft: #FBEBC8;

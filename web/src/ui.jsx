@@ -81,12 +81,6 @@ export function Pill({ state, large = false, children }) {
   </span>;
 }
 
-export function Role({ kind }) {
-  const { t } = useI18n();
-  const cls = { winner: "gm-role--won", staff: "gm-role--staff", speaker: "gm-role--speaker" }[kind] ?? "";
-  return <span className={`gm-role ${cls}`}>{t(`mark.${kind}`)}</span>;
-}
-
 /** A word with a plain-language tooltip. Opens on hover and on keyboard focus. */
 export function Gloss({ term, children }) {
   const { raw } = useI18n();
@@ -107,19 +101,6 @@ export function ErrorNote({ code }) {
   return <div className="gm-banner gm-banner--failed error-note" role="alert">
     <span className="error-note__glyph"><Icon name="bang" className="" /></span>
     <span>{message === key ? t("errors.unknown") : message}</span>
-  </div>;
-}
-
-export function Toast({ title, detail, tone = "onchain", onClose }) {
-  const { t } = useI18n();
-  useEffect(() => {
-    const id = setTimeout(onClose, 7000);
-    return () => clearTimeout(id);
-  }, [onClose]);
-  return <div className={`gm-toast gm-toast--${tone} toast-dock`} role="status">
-    <i className="gm-toast__dot" />
-    <div><strong>{title}</strong>{detail ? <span>{detail}</span> : null}</div>
-    <button type="button" onClick={onClose} aria-label={t("common.close")}><Icon name="x" /></button>
   </div>;
 }
 
@@ -147,42 +128,12 @@ export function explorer(network, kind, id) {
 }
 
 export const shortHash = (hash = "") => (hash ? `${hash.slice(0, 6)}…${hash.slice(-4)}` : "");
-
-const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Counts from 0 to `value` once, on mount or when the value changes. Instant with reduced motion. */
-export function useCountUp(value, duration = 700) {
-  const [shown, setShown] = useState(() => (reduced() ? value : 0));
-  useEffect(() => {
-    if (reduced() || typeof value !== "number") { setShown(value); return undefined; }
-    let raf = 0;
-    const start = performance.now();
-    const step = (now) => {
-      const p = Math.min(1, (now - start) / duration);
-      setShown(Math.round(value * (1 - (1 - p) ** 3)));
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [value, duration]);
-  return shown;
-}
-
 /** Initials on a blaze stamp. Sizes: sm 32, md 44, lg 64, xl 88. */
 export function Avatar({ name, size = "md" }) {
   return <span className={`avatar avatar--${size}`} aria-hidden="true">{initials(name)}</span>;
 }
 
 /** A role is not a trust state, so it never borrows the trust pills. */
-export function RoleBadge({ role, recruiter = false }) {
-  const { t } = useI18n();
-  const icon = { learner: "trail", organizer: "calendar", moderator: "shield" }[role] ?? "user";
-  return <span className="role-badges">
-    <span className={`role-badge role-badge--${role}`}><Icon name={icon} />{t(`app.role.${role}`)}</span>
-    {recruiter && role === "learner" ? <span className="role-badge role-badge--recruiter"><Icon name="bot" />{t("app.role.recruiter")}</span> : null}
-  </span>;
-}
-
 export function CopyButton({ text, label, className = "gm-btn gm-btn--secondary gm-btn--sm", icon = "copy" }) {
   const { t } = useI18n();
   const [copied, copy] = useCopy();
@@ -195,25 +146,12 @@ export function CopyButton({ text, label, className = "gm-btn gm-btn--secondary 
 export function PageHeader({ kicker, title, lead, actions, id }) {
   return <header className="page-head">
     <div className="page-head__text">
-      {kicker ? <span className="gm-label page-head__kicker">{kicker}</span> : null}
+      {kicker ? <span className="page-head__kicker">{kicker}</span> : null}
       <h1 id={id} className="page-head__title">{title}</h1>
-      {lead ? <p className="page-head__lead">{lead}</p> : null}
+      {lead ? (typeof lead === "string" ? <p className="page-head__lead">{lead}</p> : <div className="page-head__lead">{lead}</div>) : null}
     </div>
     {actions ? <div className="page-head__actions">{actions}</div> : null}
   </header>;
-}
-
-export function Stat({ label, value, icon, tone = "", hint }) {
-  const shown = useCountUp(value);
-  return <div className={`stat${tone ? ` stat--${tone}` : ""}`}>
-    <span className="stat__label">{icon ? <Icon name={icon} /> : null}{label}</span>
-    <b className="stat__value">{typeof value === "number" ? shown : value}</b>
-    {hint ? <span className="stat__hint">{hint}</span> : null}
-  </div>;
-}
-
-export function StatRow({ children, label }) {
-  return <div className="stat-row" role="group" aria-label={label}>{children}</div>;
 }
 
 /** One empty state: a dashed path that leads to a future node. */

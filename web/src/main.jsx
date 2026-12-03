@@ -4,10 +4,12 @@ import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/app.css";
 import "./styles/product.css";
+import "./styles/flow.css";
 import { Footer, Header } from "./Shell.jsx";
 import { Sprite } from "./ui.jsx";
 import { I18nProvider, useI18n } from "./lib/i18n.jsx";
 import { SessionProvider } from "./lib/session.jsx";
+import { ToastProvider } from "./kit.jsx";
 import { usePath } from "./lib/router.jsx";
 import { Landing } from "./pages/Landing.jsx";
 import { Auth } from "./pages/Auth.jsx";
@@ -39,10 +41,12 @@ function Routes() {
 createRoot(document.getElementById("root")).render(
   <I18nProvider>
     <SessionProvider>
-      <Sprite />
-      <Header />
-      <Routes />
-      <Footer />
+      <ToastProvider>
+        <Sprite />
+        <Header />
+        <Routes />
+        <Footer />
+      </ToastProvider>
     </SessionProvider>
   </I18nProvider>,
 );
