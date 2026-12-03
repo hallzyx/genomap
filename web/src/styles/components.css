@@ -140,7 +140,7 @@
 .gm-input--mono { font-family: var(--font-mono); font-size: var(--fs-sm); }
 .gm-field--error .gm-input { border-color: var(--snag); }
 .gm-field--error .gm-field__hint { color: var(--snag-ink); }
-.gm-field--ok .gm-input { border-color: var(--anchored); }
+.gm-field--ok .gm-input { border-color: var(--text); }
 .gm-select {
   appearance: none; padding-right: 2.5rem; cursor: pointer;
   background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
@@ -191,9 +191,10 @@
 .gm-pill__glyph svg { width: 9px; height: 9px; }
 .gm-pill--verified { --c: var(--signed); --c-ink: var(--signed-ink); --c-soft: var(--signed-soft); }
 .gm-pill--onchain {
-  --c: var(--anchored); --c-ink: var(--anchored-ink); --c-soft: var(--anchored-soft);
-  border-style: double; border-width: 3.5px; height: 28px;
+  /* The strongest proof is the solid one: the ink strand filled in, with the blaze knot inside. */
+  --c: var(--anchored); --c-ink: var(--on-anchored); --c-soft: var(--anchored);
 }
+.gm-pill--onchain .gm-pill__glyph { background: var(--blaze); color: #14121F; }
 .gm-pill--pending {
   --c: var(--weaving); --c-ink: var(--weaving-ink); --c-soft: var(--weaving-soft);
   border-color: transparent;
@@ -250,7 +251,7 @@
 .gm-compare__row.is-mismatch { background: var(--snag-soft); box-shadow: inset 3px 0 0 var(--snag); }
 .gm-tick { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
 .gm-tick svg { width: 11px; height: 11px; }
-.gm-tick--ok { background: var(--anchored); color: var(--surface); }
+.gm-tick--ok { background: var(--anchored); color: var(--on-anchored); }
 .gm-tick--wait { border: 2px dashed var(--weaving); }
 .gm-tick--miss { border: 2px dashed var(--snag); color: var(--snag); }
 
@@ -287,7 +288,7 @@
 .gm-toast strong { display: block; font-weight: 700; }
 .gm-toast span { opacity: .78; font-size: var(--fs-xs); }
 .gm-toast__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--blaze); box-shadow: 0 0 0 4px rgba(255,106,43,.3); }
-.gm-toast--onchain .gm-toast__dot { background: #2FD49A; box-shadow: 0 0 0 4px rgba(47,212,154,.3); }
+.gm-toast--onchain .gm-toast__dot { background: var(--blaze); box-shadow: 0 0 0 4px rgba(255,106,43,.3); }
 .gm-toast--failed .gm-toast__dot { background: #FF5C7F; box-shadow: 0 0 0 4px rgba(255,92,127,.3); }
 .gm-toast button { background: none; border: 0; color: inherit; font: 600 var(--fs-xs)/1 var(--font-body); text-decoration: underline; cursor: pointer; }
 

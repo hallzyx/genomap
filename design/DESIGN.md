@@ -106,18 +106,21 @@ A second, grounded metaphor sits underneath: **trail blazes**, the paint marks h
 - **Survey Ink `#14121F`**: a violet-black. It's the proof strand, the text and the stamp edge on buttons.
 - **Trail Blaze `#FF6A2B`**: the one warm voice. It's used for the trail, primary actions, the "you are here" node and what's new. Never decoration.
 - **Night Survey `#0F0E17`**: the dark theme, a topographic map read by headlamp. Blaze lifts to `#FF7A3D`.
-- **Trust is its own four-color language**, kept clear of blaze so a status never reads as branding.
+- **One family, not a rainbow.** The palette is **blaze orange (the voice) + survey ink and field paper (the neutrals) + a gold accent** (analogous to blaze, used for winners and for "in progress"). Errors alone use a warm red. There are no greens, blues or purples. Rough proportions: ~70% paper/ink neutrals, ~20% blaze, ~10% gold and red combined.
+- **Status is weight, not hue.** The strongest proof, *on-chain*, is the **solid ink strand** filled in, with a blaze knot inside (cream fill in the dark theme). *Verified* is a quieter warm-gray outline. *Pending* is amber with moving dashes. *Failed* is red with broken dashes. A status therefore reads from its fill weight, edge pattern and glyph, never from color alone.
 
 Each status also has its **own shape and glyph**, so color is never the only signal (WCAG 1.4.1):
 
 | State | Light fill / ink / soft | Dark fill / ink | Edge | Glyph | EN / ES label |
 |---|---|---|---|---|---|
-| **Verified** (signed) | `#2F5BFF` / `#1F43CC` / `#E3E8FF` | `#7D98FF` / `#A3B6FF` | solid | check | Verified / Verificado |
-| **On-chain** (anchored) | `#0E9F6E` / `#08694A` / `#D6F3E7` | `#2FD49A` / `#62E2B4` | **double line (two strands)** | knot | On-chain / En Stellar |
-| **Pending** (weaving) | `#7C4DFF` / `#5A2FD6` / `#ECE5FF` | `#A88BFF` / `#BFA8FF` | marching dashes | spinner | Anchoring… / Anclando… |
+| **Verified** (signed) | `#6B5F4E` / `#3D3428` / `#EEE6D6` | `#D8CDB9` / `#EADFCB` | solid outline | check | Verified / Verificado |
+| **On-chain** (anchored) | `#14121F` fill, cream text, blaze knot | `#F5F0E6` fill, ink text, blaze knot | **solid fill** (double line on large banners) | knot | On-chain / En Stellar |
+| **Pending** (weaving) | `#B87500` / `#8A5600` / `#FBEBC8` | `#F2B84B` / `#F7CB73` | marching dashes | spinner | Anchoring… / Anclando… |
 | **Failed** (snag) | `#E0244F` / `#B0163B` / `#FDE2E8` | `#FF5C7F` / `#FF8BA3` | broken dashes | ! | Didn't anchor / No se ancló |
 
-Token names: `--signed*`, `--anchored*`, `--weaving*`, `--snag*` (each with `-ink` and `-soft`). Surfaces: `--bg`, `--surface`, `--surface-2`, `--surface-inverse`; text: `--text`, `--text-2`, `--text-3`; lines: `--line`, `--line-strong`, `--contour`.
+Winners use **gold** (`--gold` `#F2B84B` fill with ink text, `--gold-soft` for the pass band), so a win is never confused with the on-chain proof.
+
+Token names: `--signed*`, `--anchored*` (plus `--on-anchored`, the text on the solid fill), `--weaving*`, `--snag*` (each with `-ink` and `-soft`), and `--gold`, `--gold-soft`. Surfaces: `--bg`, `--surface`, `--surface-2`, `--surface-inverse`; text: `--text`, `--text-2`, `--text-3`; lines: `--line`, `--line-strong`, `--contour`.
 
 ### Theme resolution
 `:root` is light. `prefers-color-scheme: dark` switches to dark unless `<html data-theme="light">`. `[data-theme="dark"]` always means dark, and `[data-theme="light"]` always means light. Both also work on any element, so a page can hold light and dark "islands".
@@ -134,23 +137,25 @@ Token names: `--signed*`, `--anchored*`, `--weaving*`, `--snag*` (each with `-in
 | ink label on blaze button | #14121F on #FF6A2B | 6.47:1 | AA |
 | blaze-ink on blaze-soft | #AE3A0A on #FFE2D3 | 5.01:1 | AA |
 | input border (line-strong) / surface | #8A7E69 on #FFFDF8 | 3.92:1 | UI ≥ 3:1 |
-| verified pill text | #1F43CC on #E3E8FF | 6.31:1 | AA |
-| on-chain pill text | #08694A on #D6F3E7 | 5.70:1 | AA |
-| pending pill text | #5A2FD6 on #ECE5FF | 6.12:1 | AA |
+| verified pill text | #3D3428 on #EEE6D6 | 9.84:1 | AAA |
+| on-chain pill text (cream on ink) | #F5F0E6 on #14121F | 16.27:1 | AAA |
+| blaze knot in on-chain pill | #14121F on #FF6A2B | 6.47:1 | AA |
+| pending pill text | #8A5600 on #FBEBC8 | 5.22:1 | AA |
+| pending dashes / bg | #B87500 on #F5F0E6 | 3.31:1 | UI ≥ 3:1 |
+| winner tag (ink on gold) | #14121F on #F2B84B | 10.33:1 | AAA |
 | failed pill text | #B0163B on #FDE2E8 | 5.69:1 | AA |
-| on-chain icon fill / surface | #0E9F6E on #FFFDF8 | 3.33:1 | UI ≥ 3:1 |
-| focus ring / bg | #2F5BFF on #F5F0E6 | 4.55:1 | UI ≥ 3:1 |
+| focus ring / bg | #14121F on #F5F0E6 | 16.27:1 | AAA |
 | Dark: text / bg | #F5F0E6 on #0F0E17 | 16.88:1 | AAA |
 | text-2 / bg | #CBC5D6 on #0F0E17 | 11.41:1 | AAA |
 | text-3 / surface | #9C96AC on #1A1826 | 6.13:1 | AA |
 | blaze-ink / surface | #FF9A6A on #1A1826 | 8.38:1 | AAA |
 | ink label on blaze button | #14121F on #FF7A3D | 7.13:1 | AAA |
 | input border / surface | #6A6480 on #1A1826 | 3.12:1 | UI ≥ 3:1 |
-| verified pill (soft composited) | #A3B6FF on #282A44 | 7.11:1 | AAA |
-| on-chain pill | #62E2B4 on #1D3035 | 8.55:1 | AAA |
-| pending pill | #BFA8FF on #2E2844 | 6.83:1 | AA |
+| verified pill (soft composited) | #EADFCB on #312E38 | 10.08:1 | AAA |
+| on-chain pill (ink on cream) | #14121F on #F5F0E6 | 16.27:1 | AAA |
+| pending pill | #F7CB73 on #382E2B | 8.62:1 | AAA |
 | failed pill | #FF8BA3 on #3A2232 | 6.51:1 | AA |
-| focus ring / bg | #8FA6FF on #0F0E17 | 8.28:1 | AAA |
+| focus ring / bg | #F5F0E6 on #0F0E17 | 16.88:1 | AAA |
 | Code block: comment / ink | #9C96AC on #14121F | 6.49:1 | AA |
 
 **Known limit:** raw blaze `#FF6A2B` on paper is **2.52:1**. That's why blaze is **never used for text in light mode** (use `--blaze-ink`) and why every blaze fill that carries meaning has an ink edge: primary buttons have an ink border, the "you" node has an ink ring, and the won tag uses ink text.
@@ -227,7 +232,7 @@ Every record shows map coordinates in mono (`−33.4489, −70.6693 · SANTIAGO 
 
 1. **Hero: the trail becomes a genome.** A single blaze path draws across a topographic map (JS-generated contours). At about a fifth of the way along it splits into two strands. Amplitude grows, base-pair rungs appear, and each event node lands on a strand crossing with a map label ("Hack Pacífico · Santiago · won"). It ends on a ringed "You, today" node with a slow ripple. On desktop the trail runs along the bottom and climbs the right edge, away from the headline. On mobile it switchbacks up the screen like a mountain trail. Reduced motion shows the finished trail with no animation.
 2. **A mark lights up.** When a record is anchored, its node pops in with a spring scale (`gm-ignite`), sends out three ripple rings (`gm-ripple`), the card gets a blaze glow, and an ink toast says *New mark on your trail · Anchored on Stellar just now*.
-3. **Wallet-link ceremony.** It slows down on purpose. Two strands (you, wallet) draw toward each other and tie into a node inside a slowly turning green dashed ring. The heading is "This wallet becomes your anchor. For good." The full public key shows in mono, the user ticks two plain-language acknowledgements, then **presses and holds** for about 1.6 s to link (no single accidental click). Next comes a free Freighter signature to prove ownership, then a "linked" state. Reassurance is built in: "It's free and moves no money. Genomap will never ask for your secret phrase."
+3. **Wallet-link ceremony.** It slows down on purpose. Two strands (you, wallet) draw toward each other and tie into a node inside a slowly turning ink dashed ring. The heading is "This wallet becomes your anchor. For good." The full public key shows in mono, the user ticks two plain-language acknowledgements, then **presses and holds** for about 1.6 s to link (no single accidental click). Next comes a free Freighter signature to prove ownership, then a "linked" state. Reassurance is built in: "It's free and moves no money. Genomap will never ask for your secret phrase."
 4. **Validator reveal.** The search bar is stamped like a button. The result card arrives with a single blaze scan line, then its rows rise in one by one: identity, bio, plain-language facts ("Won a hackathon · 1 month ago"), mini trail, and the double-edged "Matches the Stellar network" banner.
 
 ---

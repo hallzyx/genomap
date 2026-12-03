@@ -39,19 +39,21 @@
   --blaze: #FF6A2B;           /* fills, the trail, primary button bg */
   --blaze-ink: #AE3A0A;       /* blaze as text/links on paper (AA) */
   --blaze-soft: #FFE2D3;
+  --gold: #F2B84B;            /* winners: a fill with ink text, analogous to blaze */
+  --gold-soft: #FBEBC8;
   --on-blaze: #14121F;        /* text on blaze fills */
   --edge: #14121F;            /* stamp edge of primary buttons */
   --strand: #14121F;          /* second helix strand */
-  --focus: #2F5BFF;
+  --focus: #14121F;
 
   /* ---- Trust states (each has fill / ink / soft) ------------------------
      signed   = issued by a verified organizer, stored in Genomap
      anchored = written on the Stellar network (Soroban), the strongest proof
      weaving  = pending: waiting to be anchored
      snag     = failed: anchoring or verification did not go through        */
-  --signed: #4A4560;   --signed-ink: #2E2A40;   --signed-soft: #E9E4EC;
-  --anchored: #0F8A63; --anchored-ink: #0A5C43; --anchored-soft: #DCEDE2;
-  --weaving: #7652E0;  --weaving-ink: #5531C2;  --weaving-soft: #ECE6FA;
+  --signed: #6B5F4E;   --signed-ink: #3D3428;   --signed-soft: #EEE6D6;
+  --anchored: #14121F; --anchored-ink: #14121F; --anchored-soft: #EDE6D8; --on-anchored: #F5F0E6;
+  --weaving: #B87500;  --weaving-ink: #8A5600;  --weaving-soft: #FBEBC8;
   --snag: #E0244F;     --snag-ink: #B0163B;     --snag-soft: #FDE2E8;
 
   /* ---- Typography ------------------------------------------------------- */
@@ -109,7 +111,7 @@
   --shadow-3: 0 4px 8px rgba(20,18,31,.06), 0 28px 56px -20px rgba(20,18,31,.35);
   --shadow-stamp: 0 3px 0 0 var(--text);
   --glow-blaze: 0 0 0 6px rgba(255,106,43,.18), 0 0 28px 4px rgba(255,106,43,.35);
-  --glow-anchored: 0 0 0 6px rgba(15,138,99,.16), 0 0 24px 2px rgba(15,138,99,.3);
+  --glow-anchored: 0 0 0 6px rgba(20,18,31,.12), 0 0 24px 2px rgba(255,106,43,.28);
 
   /* ---- Strokes (the trail) ---------------------------------------------- */
   --stroke-trail: 4px;
@@ -150,19 +152,20 @@
     --blaze: #FF7A3D;
     --blaze-ink: #FF9A6A;
     --blaze-soft: rgba(255, 122, 61, .14);
+    --gold-soft: rgba(242, 184, 75, .14);
     --on-blaze: #14121F;
     --edge: #F5F0E6;
     --strand: #F5F0E6;
-    --focus: #8FA6FF;
-    --signed: #CFC8E0;   --signed-ink: #E4DEF0;   --signed-soft: rgba(207,200,224,.12);
-    --anchored: #34C994; --anchored-ink: #6ADDB5; --anchored-soft: rgba(52,201,148,.13);
-    --weaving: #A88BFF;  --weaving-ink: #BFA8FF;  --weaving-soft: rgba(168,139,255,.14);
+    --focus: #F5F0E6;
+    --signed: #D8CDB9;   --signed-ink: #EADFCB;   --signed-soft: rgba(216,205,185,.12);
+    --anchored: #F5F0E6; --anchored-ink: #F5F0E6; --anchored-soft: rgba(245,240,230,.10); --on-anchored: #14121F;
+    --weaving: #F2B84B;  --weaving-ink: #F7CB73;  --weaving-soft: rgba(242,184,75,.14);
     --snag: #FF5C7F;     --snag-ink: #FF8BA3;     --snag-soft: rgba(255,92,127,.14);
     --shadow-1: 0 1px 0 rgba(0,0,0,.4);
     --shadow-2: 0 10px 24px -8px rgba(0,0,0,.6);
     --shadow-3: 0 28px 56px -20px rgba(0,0,0,.8);
     --glow-blaze: 0 0 0 6px rgba(255,122,61,.18), 0 0 32px 6px rgba(255,122,61,.4);
-    --glow-anchored: 0 0 0 6px rgba(47,212,154,.15), 0 0 28px 4px rgba(47,212,154,.35);
+    --glow-anchored: 0 0 0 6px rgba(245,240,230,.12), 0 0 28px 4px rgba(255,122,61,.32);
   }
 }
 
@@ -183,19 +186,20 @@
   --blaze: #FF7A3D;
   --blaze-ink: #FF9A6A;
   --blaze-soft: rgba(255, 122, 61, .14);
+    --gold-soft: rgba(242, 184, 75, .14);
   --on-blaze: #14121F;
   --edge: #F5F0E6;
   --strand: #F5F0E6;
-  --focus: #8FA6FF;
-  --signed: #CFC8E0;   --signed-ink: #E4DEF0;   --signed-soft: rgba(207,200,224,.12);
-  --anchored: #34C994; --anchored-ink: #6ADDB5; --anchored-soft: rgba(52,201,148,.13);
-  --weaving: #A88BFF;  --weaving-ink: #BFA8FF;  --weaving-soft: rgba(168,139,255,.14);
+  --focus: #F5F0E6;
+  --signed: #D8CDB9;   --signed-ink: #EADFCB;   --signed-soft: rgba(216,205,185,.12);
+  --anchored: #F5F0E6; --anchored-ink: #F5F0E6; --anchored-soft: rgba(245,240,230,.10); --on-anchored: #14121F;
+  --weaving: #F2B84B;  --weaving-ink: #F7CB73;  --weaving-soft: rgba(242,184,75,.14);
   --snag: #FF5C7F;     --snag-ink: #FF8BA3;     --snag-soft: rgba(255,92,127,.14);
   --shadow-1: 0 1px 0 rgba(0,0,0,.4);
   --shadow-2: 0 10px 24px -8px rgba(0,0,0,.6);
   --shadow-3: 0 28px 56px -20px rgba(0,0,0,.8);
   --glow-blaze: 0 0 0 6px rgba(255,122,61,.18), 0 0 32px 6px rgba(255,122,61,.4);
-  --glow-anchored: 0 0 0 6px rgba(47,212,154,.15), 0 0 28px 4px rgba(47,212,154,.35);
+  --glow-anchored: 0 0 0 6px rgba(245,240,230,.12), 0 0 28px 4px rgba(255,122,61,.32);
 }
 
 /* Light island: forces field-paper values on any element (e.g. a light card inside a dark page) */
@@ -204,16 +208,16 @@
   --bg: #F5F0E6; --surface: #FFFDF8; --surface-2: #EDE6D8; --surface-inverse: #14121F;
   --line: #DCD3C2; --line-strong: #8A7E69; --contour: rgba(20, 18, 31, .075); --scrim: rgba(20, 18, 31, .55);
   --text: #14121F; --text-2: #46424F; --text-3: #6A6575; --text-inverse: #F5F0E6;
-  --blaze: #FF6A2B; --blaze-ink: #AE3A0A; --blaze-soft: #FFE2D3; --on-blaze: #14121F; --edge: #14121F; --strand: #14121F; --focus: #2F5BFF;
-  --signed: #4A4560;   --signed-ink: #2E2A40;   --signed-soft: #E9E4EC;
-  --anchored: #0F8A63; --anchored-ink: #0A5C43; --anchored-soft: #DCEDE2;
-  --weaving: #7652E0;  --weaving-ink: #5531C2;  --weaving-soft: #ECE6FA;
+  --blaze: #FF6A2B; --blaze-ink: #AE3A0A; --blaze-soft: #FFE2D3; --gold-soft: #FBEBC8; --on-blaze: #14121F; --edge: #14121F; --strand: #14121F; --focus: #14121F;
+  --signed: #6B5F4E;   --signed-ink: #3D3428;   --signed-soft: #EEE6D6;
+  --anchored: #14121F; --anchored-ink: #14121F; --anchored-soft: #EDE6D8; --on-anchored: #F5F0E6;
+  --weaving: #B87500;  --weaving-ink: #8A5600;  --weaving-soft: #FBEBC8;
   --snag: #E0244F;     --snag-ink: #B0163B;     --snag-soft: #FDE2E8;
   --shadow-1: 0 1px 0 rgba(20,18,31,.06), 0 1px 3px rgba(20,18,31,.08);
   --shadow-2: 0 2px 4px rgba(20,18,31,.06), 0 10px 24px -8px rgba(20,18,31,.18);
   --shadow-3: 0 4px 8px rgba(20,18,31,.06), 0 28px 56px -20px rgba(20,18,31,.35);
   --glow-blaze: 0 0 0 6px rgba(255,106,43,.18), 0 0 28px 4px rgba(255,106,43,.35);
-  --glow-anchored: 0 0 0 6px rgba(15,138,99,.16), 0 0 24px 2px rgba(15,138,99,.3);
+  --glow-anchored: 0 0 0 6px rgba(20,18,31,.12), 0 0 24px 2px rgba(255,106,43,.28);
 }
 
 @media (min-width: 48rem) { :root { --gutter: 2rem; } }

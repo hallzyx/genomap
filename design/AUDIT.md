@@ -56,3 +56,9 @@ Contrast (WCAG 2.x, computed with the same formula as `contrast.cjs`):
 | Dark on-chain ink on soft (composited) | 8.37 | AAA |
 | Dark on-chain fill on surface | 8.26 | AAA |
 | Unlocked perk: blaze-ink on blaze-soft (light) | 5.01 | AA (unchanged brand pair) |
+
+---
+
+## Update: one-family palette (supersedes the chip verdict above)
+
+The first retune kept green/violet/ink as separate status hues. In review that read as "which is the main color?" next to the orange brand. The palette is now **blaze orange + ink/paper neutrals + gold**, with red only for errors (see `DESIGN.md` §3). On-chain became the solid ink pill with a blaze knot, verified a warm-gray outline, pending amber, winners gold. Contrast for every new pair is recorded in `DESIGN.md`.
