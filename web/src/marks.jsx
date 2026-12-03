@@ -1,32 +1,45 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
-import { ErrorNote, Icon, Pill, Role, explorer } from "./ui.jsx";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Empty, ErrorNote, Icon, KindTag, Pill, Segmented, Stat, StatRow, explorer, shortHash } from "./ui.jsx";
 import { useI18n } from "./lib/i18n.jsx";
 
 export const markState = (mark, flags = {}) =>
   flags.failed ? "failed" : flags.pending ? "pending" : mark.status === "confirmed" ? "onchain" : "verified";
 
-/** One record: an event "stamp". Coordinates are replaced by the date and a short id. */
-export function MarkCard({ mark, network, flags, action, showPerson = false, fresh = false }) {
+export const KINDS = ["attendance", "winner", "staff", "speaker"];
+
+/**
+ * One mark as a collectible pass: a kind band, the event, who signed it, then a perforated stub
+ * with date, proof (commitment) and the Stellar transaction. Hover tilts it a little (CSS only).
+ */
+export function Pass({ mark, network, flags, action, showPerson = false, fresh = false }) {
   const { t, date } = useI18n();
   const state = markState(mark, flags);
-  return <article className={`gm-record${fresh ? " is-new" : ""}`}>
-    <div className="gm-record__top">
-      <Role kind={mark.kind} />
+  const proof = mark.commitment.slice(0, 8).toUpperCase();
+  return <article className={`pass pass--${mark.kind} pass--${state}${fresh ? " is-new" : ""}`}>
+    <div className="pass__band">
+      <KindTag kind={mark.kind} />
       <Pill state={state} />
     </div>
-    <h3 className="gm-record__title">{mark.title}</h3>
-    <div className="gm-record__meta">
-      {showPerson ? <span>{mark.learnerName}</span> : <span>{t("mark.by", { org: mark.organizer })}</span>}
-      <span>{date(mark.eventDate)}</span>
+    <div className="pass__body">
+      <h3 className="pass__title">{mark.title}</h3>
+      <p className="pass__org">{showPerson ? <><Icon name="user" />{mark.learnerName}</> : t("mark.by", { org: mark.organizer })}</p>
     </div>
-    <p className="gm-record__coord">{mark.eventDate} · #{mark.commitment.slice(0, 6).toUpperCase()}</p>
-    {state === "failed" ? <p className="gm-small" role="alert">{flags?.needsWallet ? t("mark.needsWallet") : t("mark.failedD")}</p> : null}
-    <div className="gm-record__actions">
-      {mark.hash ? <a className="gm-link gm-small" href={explorer(network, "tx", mark.hash)} target="_blank" rel="noreferrer noopener">{t("mark.tx")} ↗</a> : null}
-      {action}
-    </div>
+    <div className="pass__perf" aria-hidden="true" />
+    <dl className="pass__stub">
+      <div><dt>{t("mark.date")}</dt><dd><time dateTime={mark.eventDate}>{date(mark.eventDate)}</time></dd></div>
+      <div><dt>{t("mark.proof")}</dt><dd className="pass__mono" title={mark.commitment}>#{proof}</dd></div>
+      <div className="pass__tx"><dt>Stellar</dt><dd>{mark.hash
+        ? <a className="pass__link" href={explorer(network, "tx", mark.hash)} target="_blank" rel="noreferrer noopener" title={t("mark.tx")}>
+          <span className="pass__mono">{shortHash(mark.hash)}</span><Icon name="external" /><span className="gm-sr">{t("mark.tx")}</span></a>
+        : <span className="pass__muted">{t("mark.notYet")}</span>}</dd></div>
+    </dl>
+    {state === "failed" ? <p className="pass__note" role="alert">{flags?.needsWallet ? t("mark.needsWallet") : t("mark.failedD")}</p> : null}
+    {action ? <div className="pass__actions">{action}</div> : null}
   </article>;
 }
+
+/** Kept for callers that still say MarkCard. */
+export const MarkCard = Pass;
 
 const SPINE_X = 18; // centre of the spine column (see .gm-trail padding)
 const SPINE_AMP = 8;
@@ -77,20 +90,11 @@ function Spine({ listRef, count }) {
   </svg>;
 }
 
-/** The helix trail: newest first, each record sits on a node where the strands cross. */
+/** The helix trail: newest first, each pass sits on a node where the strands cross. */
 export function TrailList({ marks, network, flagsFor = () => ({}), actionFor, showPerson, freshId, empty }) {
   const { t } = useI18n();
   const listRef = useRef(null);
-  if (!marks.length) {
-    return empty ?? <div className="gm-empty">
-      <svg className="gm-empty__art" viewBox="0 0 120 90" fill="none" aria-hidden="true">
-        <path d="M6 76c26 0 24-30 50-30s20-30 46-30" stroke="currentColor" strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round" />
-        <circle cx="106" cy="16" r="7" stroke="currentColor" strokeWidth="2.5" strokeDasharray="3 4" />
-      </svg>
-      <h3>{t("home.empty")}</h3>
-      <p>{t("home.emptyD")}</p>
-    </div>;
-  }
+  if (!marks.length) return empty ?? <Empty title={t("home.empty")}>{t("home.emptyD")}</Empty>;
   return <div className="gm-trail-wrap">
     <ol className="gm-trail" ref={listRef}>
     {marks.map((mark) => {
@@ -98,7 +102,7 @@ export function TrailList({ marks, network, flagsFor = () => ({}), actionFor, sh
       const state = markState(mark, flags);
       return <li key={mark.id}>
         <span className={`gm-node gm-node--${state}${mark.id === freshId ? " gm-node--new" : ""}`} />
-        <MarkCard mark={mark} network={network} flags={flags} showPerson={showPerson} action={actionFor?.(mark, flags)} fresh={mark.id === freshId} />
+        <Pass mark={mark} network={network} flags={flags} showPerson={showPerson} action={actionFor?.(mark, flags)} fresh={mark.id === freshId} />
       </li>;
     })}
     </ol>
@@ -107,13 +111,64 @@ export function TrailList({ marks, network, flagsFor = () => ({}), actionFor, sh
   </div>;
 }
 
+/** Numbers that summarise a trail. Every value is counted from the marks themselves. */
+export function trailStats(marks) {
+  return {
+    total: marks.length,
+    wins: marks.filter((mark) => mark.kind === "winner").length,
+    onchain: marks.filter((mark) => mark.status === "confirmed").length,
+    events: new Set(marks.map((mark) => `${mark.title}·${mark.eventDate}`)).size,
+  };
+}
+
+export function TrailStats({ marks }) {
+  const { t } = useI18n();
+  const stats = trailStats(marks);
+  return <StatRow label={t("passport.stats")}>
+    <Stat label={t("passport.total")} value={stats.total} icon="trail" />
+    <Stat label={t("passport.wins")} value={stats.wins} icon="trophy" tone={stats.wins ? "blaze" : ""} />
+    <Stat label={t("passport.onchain")} value={stats.onchain} icon="knot" tone={stats.onchain ? "onchain" : ""} />
+    <Stat label={t("passport.events")} value={stats.events} icon="calendar" />
+  </StatRow>;
+}
+
+const VIEW_KEY = "gm-trail-view";
+
+/** The passport: filters by kind, a grid of passes or the helix timeline. Shared by builder and public views. */
+export function Passport({ marks, network, empty, title, titleId }) {
+  const { t, lang } = useI18n();
+  const [kind, setKind] = useState("all");
+  const [view, setViewState] = useState(() => { try { return localStorage.getItem(VIEW_KEY) === "timeline" ? "timeline" : "grid"; } catch { return "grid"; } });
+  const setView = (value) => { try { localStorage.setItem(VIEW_KEY, value); } catch { /* optional */ } setViewState(value); };
+  const counts = useMemo(() => Object.fromEntries(KINDS.map((key) => [key, marks.filter((mark) => mark.kind === key).length])), [marks]);
+  const shown = kind === "all" ? marks : marks.filter((mark) => mark.kind === kind);
+  if (!marks.length) return empty ?? <Empty title={t("home.empty")}>{t("home.emptyD")}</Empty>;
+  return <section className="passport" aria-labelledby={titleId}>
+    <div className="passport__bar">
+      {title ? <h2 id={titleId} className="section-title">{title}</h2> : null}
+      <div className="passport__tools">
+        <div className="gm-chips filter-chips" role="group" aria-label={t("passport.filter")}>
+          <button type="button" className="gm-chip" aria-pressed={kind === "all"} onClick={() => setKind("all")}>{t("passport.all")}<span className="gm-chip__count">{marks.length}</span></button>
+          {KINDS.filter((key) => counts[key]).map((key) => <button key={key} type="button" className="gm-chip" aria-pressed={kind === key} onClick={() => setKind(key)}>
+            {t(`passport.kinds.${key}`)}<span className="gm-chip__count">{counts[key]}</span></button>)}
+        </div>
+        <Segmented label={t("passport.view")} value={view} onChange={setView} size="sm"
+          options={[["grid", t("passport.grid"), "grid"], ["timeline", t("passport.timeline"), "list"]]} />
+      </div>
+    </div>
+    {view === "grid"
+      ? <ul className="pass-grid" key={kind}>{shown.map((mark, index) => <li key={mark.id} style={{ "--i": index }}><Pass mark={mark} network={network} /></li>)}</ul>
+      : <TrailList marks={shown} network={network} key={`${kind}-${lang}`} />}
+  </section>;
+}
+
 /** Genomap vs Stellar, row by row. "Stellar wins." */
 export function VerifyReport({ report, marks, error, busy, onAgain }) {
-  const { t } = useI18n();
+  const { t, date } = useI18n();
   if (error) {
-    return <div className="stack">
+    return <div className="verify">
       <ErrorNote code={error} />
-      {onAgain ? <button className="gm-btn gm-btn--secondary gm-btn--sm" type="button" onClick={onAgain} disabled={busy}>{t("common.retry")}</button> : null}
+      {onAgain ? <button className="gm-btn gm-btn--secondary gm-btn--sm" type="button" onClick={onAgain} disabled={busy}><Icon name="refresh" />{t("common.retry")}</button> : null}
     </div>;
   }
   if (!report) return null;
@@ -123,33 +178,43 @@ export function VerifyReport({ report, marks, error, busy, onAgain }) {
   const bad = checkable.length - ok;
   const clean = bad === 0 && report.onChainOnly === 0;
   const tick = (status) => status === "match"
-    ? <span className="gm-tick gm-tick--ok" title={t("verify.match")}><Icon name="check" className="" /></span>
-    : status === "local_only" ? <span className="gm-tick gm-tick--wait" title={t("verify.local")} />
-      : <span className="gm-tick gm-tick--miss" title={t("verify.missing")}><Icon name="bang" className="" /></span>;
-  return <div className="stack verify">
-    <div className={`gm-banner ${clean ? "gm-banner--onchain" : "gm-banner--failed"}`} role="status">
-      <Icon name={clean ? "knot" : "bang"} className="icon" />
-      <div>
+    ? <span className="gm-tick gm-tick--ok"><Icon name="check" className="" /><span className="gm-sr">{t("verify.match")}</span></span>
+    : status === "local_only" ? <span className="gm-tick gm-tick--wait"><span className="gm-sr">{t("verify.local")}</span></span>
+      : <span className="gm-tick gm-tick--miss"><Icon name="bang" className="" /><span className="gm-sr">{t("verify.missing")}</span></span>;
+  const time = report.checkedAt ? new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date(report.checkedAt)) : null;
+  return <div className="verify">
+    <div className={`verify__banner ${clean ? "is-match" : "is-mismatch"}`} role="status">
+      <span className="verify__seal" aria-hidden="true"><Icon name={clean ? "knot" : "bang"} className="" /></span>
+      <div className="verify__text">
         <strong>{clean ? t("verify.match") : t("verify.mismatch")}</strong>
-        {clean
+        <span>{clean
           ? t("verify.matchD", { ok, total: report.results.length, when: t("verify.justNow") })
-          : t("verify.mismatchD", { n: bad })}
-        {report.onChainOnly ? <><br />{t("verify.onlyChain", { n: report.onChainOnly })}</> : null}
+          : t("verify.mismatchD", { n: bad })}</span>
+        {report.onChainOnly ? <span>{t("verify.onlyChain", { n: report.onChainOnly })}</span> : null}
       </div>
+      {report.contractId ? <a className="verify__contract" href={explorer(report.network, "contract", report.contractId)} target="_blank" rel="noreferrer noopener">
+        <span className="gm-label">{t("verify.contract")}</span><span className="pass__mono">{shortHash(report.contractId)}</span><Icon name="external" /></a> : null}
     </div>
     <div className="gm-compare" role="table" aria-label={t("verify.title")}>
       <div className="gm-compare__head gm-label" role="row"><span role="columnheader">{t("verify.colMark")}</span><span role="columnheader">{t("verify.genomap")}</span><span role="columnheader">{t("verify.stellar")}</span></div>
       {marks.map((mark) => {
         const status = byId.get(mark.id) ?? "local_only";
         return <div key={mark.id} role="row" className={`gm-compare__row${status === "missing_on_chain" ? " is-mismatch" : ""}`}>
-          <span role="cell"><b>{mark.title}</b><br /><span className="gm-small">{mark.eventDate}</span></span>
-          <span role="cell"><span className="gm-tick gm-tick--ok"><Icon name="check" className="" /></span></span>
+          <span role="cell" className="compare__mark"><KindTag kind={mark.kind} plain /><b>{mark.title}</b><span className="gm-small">{date(mark.eventDate)}</span></span>
+          <span role="cell"><span className="gm-tick gm-tick--ok"><Icon name="check" className="" /><span className="gm-sr">{t("verify.inGenomap")}</span></span></span>
           <span role="cell">{tick(status)}</span>
         </div>;
       })}
     </div>
-    {onAgain ? <button className="gm-btn gm-btn--secondary gm-btn--sm" type="button" onClick={onAgain} disabled={busy}>
-      <Icon name="refresh" />{busy ? t("verify.checking") : t("verify.again")}
-    </button> : null}
+    <div className="verify__foot">
+      <ul className="verify__legend" aria-label={t("verify.legend")}>
+        <li><span className="gm-tick gm-tick--ok"><Icon name="check" className="" /></span>{t("verify.match")}</li>
+        <li><span className="gm-tick gm-tick--wait" />{t("verify.local")}</li>
+        <li><span className="gm-tick gm-tick--miss"><Icon name="bang" className="" /></span>{t("verify.missing")}</li>
+      </ul>
+      {onAgain ? <button className="gm-btn gm-btn--secondary gm-btn--sm" type="button" onClick={onAgain} disabled={busy}>
+        <Icon name="refresh" />{busy ? t("verify.checking") : t("verify.again")}{time && !busy ? <span className="verify__time">· {time}</span> : null}
+      </button> : null}
+    </div>
   </div>;
 }

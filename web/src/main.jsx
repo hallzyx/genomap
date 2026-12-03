@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/app.css";
+import "./styles/product.css";
 import { Footer, Header } from "./Shell.jsx";
 import { Sprite } from "./ui.jsx";
 import { I18nProvider, useI18n } from "./lib/i18n.jsx";

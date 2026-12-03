@@ -49,9 +49,9 @@
      anchored = written on the Stellar network (Soroban), the strongest proof
      weaving  = pending: waiting to be anchored
      snag     = failed: anchoring or verification did not go through        */
-  --signed: #2F5BFF;   --signed-ink: #1F43CC;   --signed-soft: #E3E8FF;
-  --anchored: #0E9F6E; --anchored-ink: #08694A; --anchored-soft: #D6F3E7;
-  --weaving: #7C4DFF;  --weaving-ink: #5A2FD6;  --weaving-soft: #ECE5FF;
+  --signed: #4A4560;   --signed-ink: #2E2A40;   --signed-soft: #E9E4EC;
+  --anchored: #0F8A63; --anchored-ink: #0A5C43; --anchored-soft: #DCEDE2;
+  --weaving: #7652E0;  --weaving-ink: #5531C2;  --weaving-soft: #ECE6FA;
   --snag: #E0244F;     --snag-ink: #B0163B;     --snag-soft: #FDE2E8;
 
   /* ---- Typography ------------------------------------------------------- */
@@ -90,11 +90,15 @@
   --space-tight: var(--sp-2);                            /* label + value, heading + kicker */
   --card-pad: clamp(1.25rem, 1rem + 1vw, 1.75rem);       /* inside cards */
   --content-narrow: 40rem;                               /* forms, settings, reading width */
+  --app-gap: clamp(1.5rem, 1.2rem + 1vw, 2rem);          /* between sections inside the app shell */
+  --sidebar: 15rem;
+  --tabbar-h: 64px;
 
   /* ---- Radii ------------------------------------------------------------ */
   --r-xs: 6px;
   --r-sm: 10px;
   --r-md: 14px;      /* buttons, inputs */
+  --r-panel: 18px;   /* passes, panels */
   --r-lg: 22px;      /* cards */
   --r-xl: 32px;      /* sheets, ceremony */
   --r-pill: 999px;
@@ -105,7 +109,7 @@
   --shadow-3: 0 4px 8px rgba(20,18,31,.06), 0 28px 56px -20px rgba(20,18,31,.35);
   --shadow-stamp: 0 3px 0 0 var(--text);
   --glow-blaze: 0 0 0 6px rgba(255,106,43,.18), 0 0 28px 4px rgba(255,106,43,.35);
-  --glow-anchored: 0 0 0 6px rgba(14,159,110,.16), 0 0 24px 2px rgba(14,159,110,.3);
+  --glow-anchored: 0 0 0 6px rgba(15,138,99,.16), 0 0 24px 2px rgba(15,138,99,.3);
 
   /* ---- Strokes (the trail) ---------------------------------------------- */
   --stroke-trail: 4px;
@@ -150,8 +154,8 @@
     --edge: #F5F0E6;
     --strand: #F5F0E6;
     --focus: #8FA6FF;
-    --signed: #7D98FF;   --signed-ink: #A3B6FF;   --signed-soft: rgba(125,152,255,.14);
-    --anchored: #2FD49A; --anchored-ink: #62E2B4; --anchored-soft: rgba(47,212,154,.13);
+    --signed: #CFC8E0;   --signed-ink: #E4DEF0;   --signed-soft: rgba(207,200,224,.12);
+    --anchored: #34C994; --anchored-ink: #6ADDB5; --anchored-soft: rgba(52,201,148,.13);
     --weaving: #A88BFF;  --weaving-ink: #BFA8FF;  --weaving-soft: rgba(168,139,255,.14);
     --snag: #FF5C7F;     --snag-ink: #FF8BA3;     --snag-soft: rgba(255,92,127,.14);
     --shadow-1: 0 1px 0 rgba(0,0,0,.4);
@@ -183,8 +187,8 @@
   --edge: #F5F0E6;
   --strand: #F5F0E6;
   --focus: #8FA6FF;
-  --signed: #7D98FF;   --signed-ink: #A3B6FF;   --signed-soft: rgba(125,152,255,.14);
-  --anchored: #2FD49A; --anchored-ink: #62E2B4; --anchored-soft: rgba(47,212,154,.13);
+  --signed: #CFC8E0;   --signed-ink: #E4DEF0;   --signed-soft: rgba(207,200,224,.12);
+  --anchored: #34C994; --anchored-ink: #6ADDB5; --anchored-soft: rgba(52,201,148,.13);
   --weaving: #A88BFF;  --weaving-ink: #BFA8FF;  --weaving-soft: rgba(168,139,255,.14);
   --snag: #FF5C7F;     --snag-ink: #FF8BA3;     --snag-soft: rgba(255,92,127,.14);
   --shadow-1: 0 1px 0 rgba(0,0,0,.4);
@@ -201,15 +205,15 @@
   --line: #DCD3C2; --line-strong: #8A7E69; --contour: rgba(20, 18, 31, .075); --scrim: rgba(20, 18, 31, .55);
   --text: #14121F; --text-2: #46424F; --text-3: #6A6575; --text-inverse: #F5F0E6;
   --blaze: #FF6A2B; --blaze-ink: #AE3A0A; --blaze-soft: #FFE2D3; --on-blaze: #14121F; --edge: #14121F; --strand: #14121F; --focus: #2F5BFF;
-  --signed: #2F5BFF;   --signed-ink: #1F43CC;   --signed-soft: #E3E8FF;
-  --anchored: #0E9F6E; --anchored-ink: #08694A; --anchored-soft: #D6F3E7;
-  --weaving: #7C4DFF;  --weaving-ink: #5A2FD6;  --weaving-soft: #ECE5FF;
+  --signed: #4A4560;   --signed-ink: #2E2A40;   --signed-soft: #E9E4EC;
+  --anchored: #0F8A63; --anchored-ink: #0A5C43; --anchored-soft: #DCEDE2;
+  --weaving: #7652E0;  --weaving-ink: #5531C2;  --weaving-soft: #ECE6FA;
   --snag: #E0244F;     --snag-ink: #B0163B;     --snag-soft: #FDE2E8;
   --shadow-1: 0 1px 0 rgba(20,18,31,.06), 0 1px 3px rgba(20,18,31,.08);
   --shadow-2: 0 2px 4px rgba(20,18,31,.06), 0 10px 24px -8px rgba(20,18,31,.18);
   --shadow-3: 0 4px 8px rgba(20,18,31,.06), 0 28px 56px -20px rgba(20,18,31,.35);
   --glow-blaze: 0 0 0 6px rgba(255,106,43,.18), 0 0 28px 4px rgba(255,106,43,.35);
-  --glow-anchored: 0 0 0 6px rgba(14,159,110,.16), 0 0 24px 2px rgba(14,159,110,.3);
+  --glow-anchored: 0 0 0 6px rgba(15,138,99,.16), 0 0 24px 2px rgba(15,138,99,.3);
 }
 
 @media (min-width: 48rem) { :root { --gutter: 2rem; } }

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { ErrorNote } from "../ui.jsx";
-import { Page } from "../Shell.jsx";
+import { ErrorNote, Icon } from "../ui.jsx";
 import { Link, navigate } from "../lib/router.jsx";
 import { api } from "../lib/api.js";
 import { useI18n } from "../lib/i18n.jsx";
@@ -34,11 +33,18 @@ export function Auth({ mode }) {
     }
   }
 
-  return <Page narrow>
-    <section className="auth gm-card gm-card--raised gm-topo">
+  return <main id="content" className="wrap page auth-page" tabIndex={-1}>
+    <aside className="auth-side gm-topo" aria-hidden="true">
+      <span className="gm-label hero__eyebrow"><span className="gm-node" /><span>{t("hero.eyebrow")}</span></span>
+      <p className="auth-side__quote">{t("hero.a")} <em>{t("hero.b")}</em></p>
+      <ul className="auth-side__list">
+        {["s1", "s2", "s3"].map((key, index) => <li key={key}><span className={`gm-node${index === 1 ? " gm-node--verified" : index === 2 ? " gm-node--onchain" : ""}`} /><span><b>{t(`how.${key}`)}</b>{t(`how.${key}d`)}</span></li>)}
+      </ul>
+    </aside>
+    <section className="auth gm-card gm-card--raised" aria-labelledby="auth-title">
       <div className="stack stack--tight">
-        <span className="gm-label">{joining ? "01 / 02" : "Genomap"}</span>
-        <h1 className="gm-h1 view-title">{t(joining ? "auth.joinTitle" : "auth.signinTitle")}</h1>
+        <span className="gm-label">{joining ? t("auth.joinKicker") : t("auth.signinKicker")}</span>
+        <h1 id="auth-title" className="auth__title">{t(joining ? "auth.joinTitle" : "auth.signinTitle")}</h1>
         <p className="gm-body">{t(joining ? "auth.joinLead" : "auth.signinLead")}</p>
       </div>
       <form onSubmit={submit} className="card-stack">
@@ -59,13 +65,13 @@ export function Auth({ mode }) {
         </label>
         <ErrorNote code={error} />
         <button className="gm-btn gm-btn--primary gm-btn--lg gm-btn--block" disabled={busy}>
-          {busy ? t("auth.working") : t(joining ? "auth.join" : "auth.signin")}
+          {busy ? t("auth.working") : t(joining ? "auth.join" : "auth.signin")}{busy ? null : <Icon name="arrow" className="icon gm-btn__arrow" />}
         </button>
       </form>
-      <p className="gm-small">
+      <p className="auth__switch gm-small">
         {t(joining ? "auth.haveAccount" : "auth.noAccount")}{" "}
         <Link className="gm-link" to={joining ? "/signin" : "/join"}>{t(joining ? "auth.signin" : "auth.join")}</Link>
       </p>
     </section>
-  </Page>;
+  </main>;
 }

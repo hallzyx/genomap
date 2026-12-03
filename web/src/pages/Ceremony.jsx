@@ -150,18 +150,18 @@ export function WalletCeremony() {
       <circle className="k-node" cx="80" cy="80" r="11" />
     </svg>
     <div className="stack">
-      <h2 id="ceremony-title" className="gm-h2" style={{ fontSize: "var(--fs-xl)" }}>{t("ceremony.title")}</h2>
+      <h2 id="ceremony-title" className="ceremony__title">{t("ceremony.title")}</h2>
       <p className="gm-body">{t("ceremony.lead")}</p>
     </div>
 
     {phase === "done" ? <p className="gm-banner gm-banner--onchain" role="status"><Icon name="knot" /><span>{t("ceremony.linked")}</span></p> : <>
-      {address ? <div className="gm-wallet-card">
-        <span className="gm-label">{t("ceremony.pick")} · <Gloss term="freighter" /></span>
+      {address ? <div className="gm-wallet-card ceremony__found">
+        <span className="gm-label"><Icon name="check" className="icon" />{t("ceremony.pick")} · <Gloss term="freighter" /></span>
         <span className="gm-addr">{address}</span>
         <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm" onClick={() => copy(address)}><Icon name="copy" />{copied ? t("home.copied") : t("home.copy")}</button>
-      </div> : phase === "qr" && qr ? <div className="gm-wallet-card" style={{ alignItems: "center", textAlign: "center" }}>
+      </div> : phase === "qr" && qr ? <div className="gm-wallet-card ceremony__qr">
         <span className="gm-label">{t("ceremony.qrTitle")}</span>
-        <img src={qr.image} width="280" height="280" alt={t("ceremony.qrAlt")} style={{ background: "#fff", borderRadius: 12 }} />
+        <img src={qr.image} width="280" height="280" alt={t("ceremony.qrAlt")} />
         <p className="gm-small">{t("ceremony.qrHelp")}</p>
         <div className="row">
           <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm" onClick={() => copy(qr.uri)}><Icon name="copy" />{copied ? t("home.copied") : t("ceremony.qrCopy")}</button>
@@ -177,7 +177,7 @@ export function WalletCeremony() {
       </>}
 
       {address && !message ? <>
-        <div className="stack" style={{ width: "100%" }}>
+        <div className="ceremony__acks">
           {[t("ceremony.ack1"), t("ceremony.ack2")].map((text, index) => (
             <label className="gm-check" key={text}>
               <input type="checkbox" checked={acks[index]} disabled={phase === "signing"}
@@ -190,13 +190,13 @@ export function WalletCeremony() {
           disabled={!ready} aria-label={t("ceremony.hold")} {...hold.handlers}>
           <Icon name="lock" />{phase === "signing" ? t("ceremony.sign") : hold.progress > 0.02 ? t("ceremony.holdKeys") : t("ceremony.hold")}
         </button>
-        <p className="gm-small">{phase === "signing" ? t("ceremony.signHelp") : t("ceremony.free")}</p>
+        <p className="gm-small ceremony__note"><Icon name="shield" />{phase === "signing" ? t("ceremony.signHelp") : t("ceremony.free")}</p>
       </> : null}
 
       <ErrorNote code={error} />
 
-      {!address || message ? <div className="stack" style={{ width: "100%", textAlign: "left" }}>
-        <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm" onClick={() => setManual(!manual)} aria-expanded={manual}>{t("ceremony.other")}</button>
+      {!address || message ? <div className="ceremony__other">
+        <button type="button" className="gm-btn gm-btn--ghost gm-btn--sm" onClick={() => setManual(!manual)} aria-expanded={manual}><Icon name="chevron" className={`icon chev${manual ? " is-open" : ""}`} />{t("ceremony.other")}</button>
         {manual ? <>
           <p className="gm-small">{t("ceremony.otherLead")}</p>
           {!message ? <form className="stack" onSubmit={manualMessage}>
