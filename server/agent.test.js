@@ -111,6 +111,11 @@ test("keys, role scopes and OAuth for agents", async (context) => {
   // OAuth: register, consent, PKCE exchange, refresh rotation.
   const metadata = (await anon("/.well-known/oauth-authorization-server")).body;
   assert.equal(metadata.token_endpoint, `${origin}/oauth/token`);
+  for (const path of ["/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"]) {
+    const resource = (await anon(path)).body;
+    assert.equal(resource.resource, "https://mcp.example.test/mcp");
+    assert.deepEqual(resource.authorization_servers, [origin]);
+  }
   assert.equal((await anon("/oauth/register", { body: { client_name: "Evil", redirect_uris: ["http://evil.test/cb"] } })).status, 400);
   const redirect = "https://claude.ai/api/mcp/auth_callback";
   const client = (await anon("/oauth/register", { body: { client_name: "Claude", redirect_uris: [redirect] } })).body.client_id;

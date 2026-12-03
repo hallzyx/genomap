@@ -201,6 +201,12 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     token_endpoint_auth_methods_supported: ["none"],
     scopes_supported: ["genomap.read"],
   }));
+  // When the MCP lives on this same domain (path /mcp), connectors look for its sign-in details here.
+  if (mcpUrl) {
+    app.get(/^\/\.well-known\/oauth-protected-resource(?:\/.*)?$/, (_req, res) => res.json({
+      resource: mcpUrl, authorization_servers: [origin], bearer_methods_supported: ["header"], scopes_supported: ["genomap.read"],
+    }));
+  }
   app.post("/oauth/register", express.json({ limit: "8kb" }), (req, res) => {
     const uris = Array.isArray(req.body?.redirect_uris) ? req.body.redirect_uris : [];
     if (!uris.length || uris.length > 10 || !uris.every(allowedRedirect)) {

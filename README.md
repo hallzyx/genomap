@@ -136,7 +136,7 @@ Each account is limited to 120 requests per minute.
 
 ### Deploying the MCP service
 
-The HTTP service needs a **public address of its own** so connectors can discover the sign-in. Give the `mcp` service its own domain (for example `mcp.example.com`) and set:
+Connectors discover the sign-in from the MCP address. Either give the `mcp` service its own domain (for example `mcp.example.com`; note that Cloudflare's free certificate does not cover two-level names such as `mcp.app.example.com`), or **share the app's domain**: route the path `/mcp` of the app's domain to the `mcp` service (port 4174, path `/`-prefix kept, no path stripping) and set `GENOMAP_MCP_PUBLIC_URL=https://app.example.com/mcp`. In that case the app itself serves `/.well-known/oauth-protected-resource`. Set:
 
 | Variable | Setting |
 | --- | --- |
