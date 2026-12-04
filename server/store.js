@@ -86,6 +86,7 @@ export function createStore(db) {
   addColumn(db, "pilot_profile", "organizerNote", "TEXT");
   addColumn(db, "pilot_profile", "recruiter", "INTEGER NOT NULL DEFAULT 0");
   addColumn(db, "pilot_event", "format", "TEXT");
+  addColumn(db, "pilot_event", "checkinOpen", "INTEGER NOT NULL DEFAULT 1");
   addColumn(db, "pilot_credential", "kind", "TEXT NOT NULL DEFAULT 'attendance'");
   db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS pilot_profile_username ON pilot_profile(lower(username)) WHERE username IS NOT NULL;
@@ -97,7 +98,9 @@ export function createStore(db) {
   const get = (sql, ...values) => db.prepare(sql).get(...values);
   const all = (sql, ...values) => db.prepare(sql).all(...values);
   const write = (sql, ...values) => db.prepare(sql).run(...values);
-  const credentialFields = "id,kind,title,eventDate,organizer,learnerName,issuedAt,nonce,commitment,hash,contractId";
+  // eventFormat is shown to every role (it is not part of the proof): it explains why a perk may not count a mark.
+  const credentialFields = `id,kind,title,eventDate,organizer,learnerName,issuedAt,nonce,commitment,hash,contractId,
+    (SELECT format FROM pilot_event WHERE pilot_event.id=pilot_credential.eventId) AS eventFormat`;
 
   const store = {
     findUser(email) {
@@ -231,16 +234,22 @@ export function createStore(db) {
       write("UPDATE pilot_profile SET chainOrganizer=1 WHERE userId=?", id);
     },
     listEvents(ownerId) {
-      return all("SELECT id,title,eventDate,format,createdAt FROM pilot_event WHERE ownerId=? ORDER BY eventDate DESC,id", ownerId);
+      return all("SELECT id,title,eventDate,format,checkinOpen,createdAt FROM pilot_event WHERE ownerId=? ORDER BY eventDate DESC,id", ownerId)
+        .map(({ checkinOpen, ...row }) => ({ ...row, checkinOpen: checkinOpen === 1 }));
     },
     createEvent(ownerId, title, eventDate, format = null) {
-      const row = { id: randomUUID(), title, eventDate, format, createdAt: timestamp() };
+      const row = { id: randomUUID(), title, eventDate, format, checkinOpen: true, createdAt: timestamp() };
       write("INSERT INTO pilot_event (id,ownerId,title,eventDate,format,createdAt) VALUES (?,?,?,?,?,?)",
         row.id, ownerId, title, eventDate, format, row.createdAt);
       return row;
     },
     ownedEvent(ownerId, id) {
-      return get("SELECT id,title,eventDate FROM pilot_event WHERE id=? AND ownerId=?", id, ownerId);
+      const row = get("SELECT id,title,eventDate,format,checkinOpen FROM pilot_event WHERE id=? AND ownerId=?", id, ownerId);
+      return row && { ...row, checkinOpen: row.checkinOpen === 1 };
+    },
+    /** Closed events refuse new marks. The owner can reopen them. */
+    setCheckin(ownerId, id, open) {
+      return write("UPDATE pilot_event SET checkinOpen=? WHERE id=? AND ownerId=?", Number(open), id, ownerId).changes === 1;
     },
     learnerForCode(code) {
       return get(`SELECT u.id,u.name FROM pilot_profile p JOIN "user" u ON p.userId=u.id
@@ -248,7 +257,7 @@ export function createStore(db) {
     },
     issue(issuerId, organizer, event, learner, kind = "attendance") {
       const row = {
-        id: randomUUID(), kind, title: event.title, eventDate: event.eventDate, organizer,
+        id: randomUUID(), kind, title: event.title, eventDate: event.eventDate, eventFormat: event.format ?? null, organizer,
         learnerName: learner.name, issuedAt: timestamp(), nonce: token(32),
         hash: null, contractId: null,
       };

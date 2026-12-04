@@ -29,6 +29,17 @@ export function FormatTag({ format }) {
   return <span className="format-tag"><Icon name={format === "online" ? "globe" : "pin"} />{t(`organizer.format.${format}`)}</span>;
 }
 
+/** Opens or closes an event's check-in on the server. */
+function useCheckinToggle() {
+  const { reload } = useSession();
+  const [error, setError] = useState(null);
+  async function setOpen(event, open) {
+    setError(null);
+    try { await api(`/api/events/${event.id}/checkin`, { body: { open } }); await reload(); } catch (failure) { setError(failure.code ?? "unknown"); }
+  }
+  return [setOpen, error];
+}
+
 /** Anchoring state per mark, shared by the check-in list and the event page. */
 function useAnchoring() {
   const { reload } = useSession();
@@ -86,7 +97,7 @@ function EventPicker({ open, onClose, events, current, onPick, countFor }) {
       <ListGroup label={t("organizer.pick")}>
         {events.map((item) => <ListRow key={item.id} current={item.id === current?.id} onClick={() => { onPick(item.id); onClose(); }}
           lead={<DateBlock iso={item.eventDate} />} title={item.title}
-          meta={`${date(item.eventDate)} · ${t("organizer.marksCount", { n: countFor(item.id) })}`}
+          meta={[date(item.eventDate), item.format ? t(`organizer.format.${item.format}`) : null, item.checkinOpen ? null : t("organizer.checkinClosed"), t("organizer.marksCount", { n: countFor(item.id) })].filter(Boolean).join(" · ")}
           trailing={item.id === current?.id ? <span className="open-flag"><span className="live-dot" />{t("organizer.current")}</span> : null} chevron={false} />)}
       </ListGroup>
       <Link className="gm-btn gm-btn--soft" to="/app/events?new=1" onClick={onClose}><Icon name="plus" />{t("organizer.newEvent")}</Link>
@@ -110,6 +121,7 @@ export function OrganizerCheckin() {
   const [picking, setPicking] = useState(false);
   const codeInput = useRef(null);
   const [flagsOf, anchor] = useAnchoring();
+  const [setOpen, toggleError] = useCheckinToggle();
   const forEvent = event ? issued.filter((credential) => credential.eventId === event.id) : [];
   const recent = [...forEvent].sort((a, b) => (a.issuedAt < b.issuedAt ? 1 : -1)).slice(0, RECENT);
   const waiting = forEvent.filter((credential) => credential.status !== "confirmed");
@@ -177,9 +189,11 @@ export function OrganizerCheckin() {
             <button type="button" key={value} className="kind-btn" aria-pressed={kind === value} onClick={() => setKind(value)}><Icon name={KIND_ICON[value]} />{t(`mark.${value}`)}</button>
           ))}</div>
         </fieldset>
-        <ErrorNote code={error} />
+        {!event.checkinOpen ? <p className="checkin__closed" role="status"><Icon name="bang" />{t("organizer.checkinClosed")}
+          <button type="button" className="gm-link" onClick={() => setOpen(event, true)}>{t("organizer.reopenCheckin")}</button></p> : null}
+        <ErrorNote code={error ?? toggleError} />
         {success ? <p className="checkin__ok" role="status"><Icon name="check" />{success}</p> : null}
-        <button className="gm-btn gm-btn--primary gm-btn--lg gm-btn--block" disabled={busy}><Icon name="check" />{busy ? t("auth.working") : t("organizer.issue")}</button>
+        <button className="gm-btn gm-btn--primary gm-btn--lg gm-btn--block" disabled={busy || !event.checkinOpen}><Icon name="check" />{busy ? t("auth.working") : t("organizer.issue")}</button>
       </form>
 
       <section className="block" aria-labelledby="recent-title">
@@ -267,7 +281,7 @@ export function OrganizerEvents() {
         const marks = issued.filter((credential) => credential.eventId === item.id);
         const isOpen = item.id === open?.id;
         return <ListRow key={item.id} to={`/app/events/${item.id}`} lead={<DateBlock iso={item.eventDate} />} title={item.title}
-          meta={[date(item.eventDate), item.format ? t(`organizer.format.${item.format}`) : null, t("organizer.marksCount", { n: marks.length })].filter(Boolean).join(" · ")}
+          meta={[date(item.eventDate), item.format ? t(`organizer.format.${item.format}`) : null, item.checkinOpen ? null : t("organizer.checkinClosed"), t("organizer.marksCount", { n: marks.length })].filter(Boolean).join(" · ")}
           trailing={isOpen ? <span className="open-flag"><span className="live-dot" />{t("organizer.current")}</span> : null} />;
       })}
     </ListGroup> : <Empty icon="calendar" title={t("organizer.noEventsTitle")}>{t("organizer.none")}</Empty>}
@@ -288,6 +302,7 @@ export function EventDetail({ id }) {
   const event = events.find((item) => item.id === id);
   const [, choose] = useOpenEvent(events);
   const [flagsOf, anchor] = useAnchoring();
+  const [setOpen, toggleError] = useCheckinToggle();
   if (!event) return <div className="view view--narrow"><BackLink to="/app/events">{t("organizer.title")}</BackLink><Empty title={t("errors.event_missing")} /></div>;
   const marks = credentials.filter((credential) => credential.canAnchor && credential.eventId === id).sort((a, b) => (a.issuedAt < b.issuedAt ? 1 : -1));
   const waiting = marks.filter((mark) => mark.status !== "confirmed");
@@ -295,6 +310,11 @@ export function EventDetail({ id }) {
     <BackLink to="/app/events">{t("organizer.title")}</BackLink>
     <PageHeader id="event-title" title={event.title} lead={<span className="head-meta">{date(event.eventDate)}<FormatTag format={event.format} /></span>}
       actions={<button type="button" className="gm-btn gm-btn--primary gm-btn--sm" onClick={() => { choose(event.id); navigate("/app"); }}><Icon name="scan" />{t("organizer.open")}</button>} />
+    <div className="checkin-state">
+      <span className={`format-tag${event.checkinOpen ? "" : " is-closed"}`}>{event.checkinOpen ? t("organizer.checkinOpen") : t("organizer.checkinClosed")}</span>
+      <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={() => setOpen(event, !event.checkinOpen)}>{event.checkinOpen ? t("organizer.closeCheckin") : t("organizer.reopenCheckin")}</button>
+    </div>
+    <ErrorNote code={toggleError} />
     {marks.length ? <section className="block" aria-labelledby="event-marks">
       <div className="block__head"><h2 id="event-marks" className="block__title">{t("organizer.forEvent")}</h2></div>
       <EventTally marks={marks} chainEnabled={chainEnabled} onAnchorAll={async () => { for (const mark of waiting) await anchor(mark.id); }} />

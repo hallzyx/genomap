@@ -238,3 +238,42 @@ test("role isolation and proof state require a successful publisher response", a
   assert.equal(issued[0].eventTitle, "Example");
   assert.equal(issued[0].eventDate, "2026-11-18");
 });
+
+test("builders see the event format on their marks, and check-in can be closed and reopened", async (context) => {
+  const pilot = await withPilot(context);
+  const organizer = pilot.browser(), learner = pilot.browser(), other = pilot.browser();
+  await register(learner, "Learner");
+  for (const person of [organizer, other]) {
+    await register(person, "Organizer");
+    const me = (await person("/api/me")).body;
+    await person("/api/organizer/request", { body: { name: "Test community" } });
+    assert.equal(pilot.store.approve(me.user.id), true);
+  }
+  const base = { title: "Online talk", eventDate: "2026-11-18", format: "online" };
+  const { body: { event } } = await organizer("/api/events", { body: base });
+  assert.equal(event.checkinOpen, true);
+  const { body: { event: undefinedFormat } } = await organizer("/api/events", { body: { title: "No format", eventDate: "2026-11-19" } });
+  assert.equal(undefinedFormat.format, null);
+
+  const { code } = (await learner("/api/me")).body.profile;
+  const attendance = `/api/events/${event.id}/attendance`;
+  const checkin = `/api/events/${event.id}/checkin`;
+  assert.equal((await learner(checkin, { body: { open: false } })).status, 403);
+  assert.equal((await other(checkin, { body: { open: false } })).status, 404, "only the owner can close it");
+  assert.equal((await organizer(checkin, { body: { open: "no" } })).status, 400);
+
+  assert.equal((await organizer(checkin, { body: { open: false } })).body.event.checkinOpen, false);
+  assert.equal((await organizer("/api/events")).body.events.find((item) => item.id === event.id).checkinOpen, false);
+  const refused = await organizer(attendance, { body: { code } });
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.error.code, "checkin_closed");
+
+  assert.equal((await organizer(checkin, { body: { open: true } })).body.event.checkinOpen, true);
+  const signed = await organizer(attendance, { body: { code } });
+  assert.equal(signed.status, 201);
+  assert.equal(signed.body.credential.eventFormat, "online");
+  // the builder sees the format on their own mark, so a missing perk is explainable
+  assert.equal((await learner("/api/credentials")).body.credentials[0].eventFormat, "online");
+  const noFormat = await organizer(`/api/events/${undefinedFormat.id}/attendance`, { body: { code } });
+  assert.equal(noFormat.body.credential.eventFormat, null);
+});

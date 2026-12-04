@@ -341,9 +341,15 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     const event = store.createEvent(user.id, requiredText(req.body?.title, 120, "event title"), dateOnly(req.body?.eventDate), format);
     res.status(201).json({ event });
   }));
+  app.post("/api/events/:id/checkin", signedIn("organizer", (req, res, user) => {
+    if (typeof req.body?.open !== "boolean") refuse(400, "invalid_input", "Say whether check-in is open.");
+    if (!recordId.test(req.params.id) || !store.setCheckin(user.id, req.params.id, req.body.open)) refuse(404, "event_missing", "No event was found.");
+    res.json({ event: store.ownedEvent(user.id, req.params.id) });
+  }));
   app.post("/api/events/:id/attendance", signedIn("organizer", (req, res, user, profile) => {
     const event = recordId.test(req.params.id) && store.ownedEvent(user.id, req.params.id);
     if (!event) refuse(404, "event_missing", "No event was found.");
+    if (!event.checkinOpen) refuse(409, "checkin_closed", "Check-in is closed for this event.");
     const code = typeof req.body?.code === "string" ? req.body.code.trim().toUpperCase() : "";
     if (!/^[0-9A-F]{16}$/.test(code)) refuse(400, "invalid_code", "Provide a valid check-in code.");
     const learner = store.learnerForCode(code);

@@ -85,6 +85,7 @@ export function Pass({ mark, network, flags, showPerson = false }) {
         <h3 className="admit__title">{mark.title}</h3>
         <dl className="admit__rows">
           <div><dt>{t("mark.date")}</dt><dd><time dateTime={mark.eventDate}>{date(mark.eventDate)}</time></dd></div>
+          <div><dt>{t("mark.format")}</dt><dd>{t(`organizer.format.${mark.eventFormat ?? "none"}`)}</dd></div>
           <div><dt>{t("mark.signedBy")}</dt><dd>{mark.organizer}</dd></div>
           {showPerson ? <div><dt>{t("mark.person")}</dt><dd>{mark.learnerName}</dd></div> : null}
           <div className="gm-sr"><dt>{t("mark.status")}</dt><dd>{t(`mark.${state}`)}</dd></div>
@@ -113,7 +114,7 @@ export function MarkRow({ mark, flags, onOpen, showPerson = false, fresh = false
     <span className={`mark-row__kind kind-dot kind-dot--${mark.kind}`} aria-hidden="true"><Icon name={KIND_ICON[mark.kind] ?? "pin"} /></span>
     <span className="mark-row__text">
       <span className="mark-row__title">{mark.title}</span>
-      <span className="mark-row__meta">{t(`mark.${mark.kind}`)} · {showPerson ? mark.learnerName : mark.organizer} · {date(mark.eventDate)}</span>
+      <span className="mark-row__meta">{t(`mark.${mark.kind}`)} · {showPerson ? mark.learnerName : mark.organizer} · {date(mark.eventDate)}{mark.eventFormat ? ` · ${t(`organizer.format.${mark.eventFormat}`)}` : ""}</span>
     </span>
     <span className="mark-row__state"><StateGlyph state={state} /></span>
   </button>;

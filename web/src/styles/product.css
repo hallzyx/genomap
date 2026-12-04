@@ -506,3 +506,9 @@ a.field-box__value:hover { text-decoration: underline; }
    as a black slab next to the form, so the auth illustration sits on the page itself, edged by a hairline. */
 :root[data-theme="dark"] .auth-side { background: transparent; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .auth-side { background: transparent; } }
+
+/* Check-in open / closed */
+.checkin-state { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.format-tag.is-closed { text-decoration: line-through; opacity: .75; }
+.checkin__closed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0; font-weight: 600; }
+.checkin__closed .icon { width: 16px; height: 16px; }
