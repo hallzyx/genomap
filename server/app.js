@@ -125,7 +125,8 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     res.json({ user, profile, chainEnabled: Boolean(chain), chainNetwork: chain?.network ?? null, walletConnectProjectId, mcpUrl });
   }));
   app.get("/api/me/qr.svg", signedIn(null, async (_req, res, _user, profile) => {
-    const svg = await QRCode.toString(profile.code, { type: "svg", margin: 2 });
+    // The QR carries "@username" when the person has one; the bare code is the fallback until they pick a username.
+    const svg = await QRCode.toString(profile.username ? `@${profile.username}` : profile.code, { type: "svg", margin: 2 });
     res.type("image/svg+xml").send(svg);
   }));
 
@@ -350,10 +351,18 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     const event = recordId.test(req.params.id) && store.ownedEvent(user.id, req.params.id);
     if (!event) refuse(404, "event_missing", "No event was found.");
     if (!event.checkinOpen) refuse(409, "checkin_closed", "Check-in is closed for this event.");
-    const code = typeof req.body?.code === "string" ? req.body.code.trim().toUpperCase() : "";
-    if (!/^[0-9A-F]{16}$/.test(code)) refuse(400, "invalid_code", "Provide a valid check-in code.");
-    const learner = store.learnerForCode(code);
-    if (!learner) refuse(404, "learner_missing", "No learner was found for this code.");
+    // Identify the person by username; the check-in code still works for people who have not picked one yet.
+    let learner;
+    if (typeof req.body?.username === "string" && req.body.username.trim()) {
+      const username = req.body.username.trim().replace(/^@/, "").toLowerCase();
+      if (!/^[a-z0-9_]{3,24}$/.test(username)) refuse(400, "invalid_username", "Use 3 to 24 letters, numbers or underscores.");
+      learner = store.learnerForUsername(username);
+    } else {
+      const code = typeof req.body?.code === "string" ? req.body.code.trim().toUpperCase() : "";
+      if (!/^[0-9A-F]{16}$/.test(code)) refuse(400, "invalid_code", "Provide a valid check-in code.");
+      learner = store.learnerForCode(code);
+    }
+    if (!learner) refuse(404, "learner_missing", "No learner was found.");
     if (learner.id === user.id) refuse(400, "self_check_in", "You cannot confirm your own attendance.");
     const kind = req.body?.kind ?? "attendance";
     if (!KIND_LIST.includes(kind)) refuse(400, "invalid_kind", "Choose attendance, winner, staff or speaker.");

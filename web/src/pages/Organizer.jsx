@@ -105,6 +105,19 @@ function EventPicker({ open, onClose, events, current, onPick, countFor }) {
   </Sheet>;
 }
 
+/** The ticket's fingerprint: concentric ridges that draw themselves in once the mark is signed. */
+function Fingerprint({ done }) {
+  const rings = [[12, 16, 40], [22, 29, 70], [32, 42, 90], [42, 55, 120], [52, 67, 150]];
+  return <div className={`tk__fp${done ? " is-done" : ""}`} aria-hidden="true">
+    <svg viewBox="0 0 130 150"><g transform="translate(65 80)">
+      {rings.map(([rx, ry, dash], index) => <ellipse key={rx} className="tk__ring" rx={rx} ry={ry} style={{ "--d": dash, animationDelay: `${index * 0.1}s` }} />)}
+    </g></svg>
+    <span className="tk__beam" />
+  </div>;
+}
+
+const cleanUsername = (value) => value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
+
 /** Check-in: a focused mode for the door. The event is chosen once; then scan or type, pick, sign. */
 export function OrganizerCheckin() {
   const { t, date } = useI18n();
@@ -120,6 +133,9 @@ export function OrganizerCheckin() {
   const [scanning, setScanning] = useState(false);
   const [picking, setPicking] = useState(false);
   const codeInput = useRef(null);
+  const [username, setUsername] = useState("");
+  const [scanned, setScanned] = useState(null); // a bare check-in code, for people without a username yet
+  const [signedAs, setSignedAs] = useState(null);
   const [flagsOf, anchor] = useAnchoring();
   const [setOpen, toggleError] = useCheckinToggle();
   const forEvent = event ? issued.filter((credential) => credential.eventId === event.id) : [];
@@ -133,14 +149,33 @@ export function OrganizerCheckin() {
     return () => clearTimeout(id);
   }, [success]);
 
-  async function sign(form) {
+  useEffect(() => {
+    const onKey = (key) => { if (key.altKey && key.key.toLowerCase() === "q") { key.preventDefault(); setScanning((on) => !on); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /** A QR carries "@username" (or a bare 16-character code for people who have not picked one). */
+  function readQr(text) {
+    const value = text.trim();
+    setScanning(false);
+    setError(null);
+    const handle = value.replace(/^@/, "").toLowerCase();
+    const code = value.replace(/[^0-9a-f]/gi, "").toUpperCase();
+    if (value.startsWith("@") && /^[a-z0-9_]{3,24}$/.test(handle)) { setScanned(null); setUsername(handle); }
+    else if (/^[0-9a-f-\s]{16,19}$/i.test(value) && code.length === 16) { setScanned(code); setUsername(""); }
+    else setError("invalid_username");
+  }
+
+  async function sign() {
     if (!event) return setError("event_missing");
     setBusy(true);
     setError(null);
     setSuccess(null);
     try {
-      const code = String(form.get("code")).replace(/[^0-9a-f]/gi, "");
-      const { credential } = await api(`/api/events/${event.id}/attendance`, { body: { code, kind } });
+      const who = scanned ? { code: scanned } : { username };
+      const { credential } = await api(`/api/events/${event.id}/attendance`, { body: { ...who, kind } });
+      setSignedAs(scanned ? credential.learnerName : `@${username}`);
       setFresh(credential.id);
       setSuccess(t("organizer.signedOk", { name: credential.learnerName }));
       await reload();
@@ -163,37 +198,53 @@ export function OrganizerCheckin() {
       lead={<span className="head-meta">{date(event.eventDate)}<FormatTag format={event.format} />
         <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={() => setPicking(true)}><Icon name="calendar" />{t("organizer.change")}</button></span>} />
 
-    <div className="checkin-layout">
-      <form className="checkin" aria-label={t("organizer.formLabel")} onSubmit={async (submit) => {
+    <div className="checkin-layout checkin-layout--ticket">
+      <form className={`tk tk--${kind}`} data-theme="light" aria-label={t("organizer.formLabel")} onSubmit={async (submit) => {
         submit.preventDefault();
-        const el = submit.currentTarget;
-        if (await sign(new FormData(el))) { el.reset(); codeInput.current?.focus(); }
+        if (await sign()) { setUsername(""); setScanned(null); codeInput.current?.focus(); }
       }}>
-        {scanning ? <QrScanner onClose={() => setScanning(false)} onCode={(text) => {
-          const clean = text.replace(/[^0-9a-f]/gi, "").slice(0, 16).toUpperCase();
-          setScanning(false);
-          if (clean.length === 16) { codeInput.current.value = groupCode(clean); setError(null); } else setError("invalid_code");
-        }} /> : <button type="button" className="scan-btn" onClick={() => setScanning(true)}>
-          <Icon name="scan" /><span><b>{t("scanner.open")}</b><small>{t("organizer.scanHint")}</small></span>
-        </button>}
-        <label className="gm-field">
-          <span className="checkin__label">{t("organizer.orType")}</span>
-          <input ref={codeInput} className="gm-input gm-input--mono code-input" name="code" required autoComplete="off" autoCapitalize="characters" spellCheck="false"
-            maxLength={24} placeholder="A1B2-C3D4-E5F6-7788" inputMode="text" aria-describedby="code-hint"
-            onChange={(change) => { const clean = change.target.value.replace(/[^0-9a-f]/gi, "").slice(0, 16).toUpperCase(); change.target.value = groupCode(clean); }} />
-          <span className="gm-sr" id="code-hint">{t("organizer.codeHint")}</span>
-        </label>
-        <fieldset className="kind-set">
-          <legend className="checkin__label">{t("organizer.kind")}</legend>
-          <div className="kind-grid">{KINDS.map((value) => (
-            <button type="button" key={value} className="kind-btn" aria-pressed={kind === value} onClick={() => setKind(value)}><Icon name={KIND_ICON[value]} />{t(`mark.${value}`)}</button>
-          ))}</div>
-        </fieldset>
-        {!event.checkinOpen ? <p className="checkin__closed" role="status"><Icon name="bang" />{t("organizer.checkinClosed")}
-          <button type="button" className="gm-link" onClick={() => setOpen(event, true)}>{t("organizer.reopenCheckin")}</button></p> : null}
-        <ErrorNote code={error ?? toggleError} />
-        {success ? <p className="checkin__ok" role="status"><Icon name="check" />{success}</p> : null}
-        <button className="gm-btn gm-btn--primary gm-btn--lg gm-btn--block" disabled={busy || !event.checkinOpen}><Icon name="check" />{busy ? t("auth.working") : t("organizer.issue")}</button>
+        <aside className="tk__stub">
+          <small className="tk__kicker">{t("organizer.passLabel")}<br />{date(event.eventDate)}</small>
+          <Fingerprint done={Boolean(success)} />
+          <div className="tk__who">
+            {success ? <small>{t("organizer.signedFor")}</small> : null}
+            <b>{success ? signedAs : scanned ? groupCode(scanned) : username ? `@${username}` : "@usuario"}</b>
+          </div>
+          <span className={`tk__state${success ? " is-ok" : ""}`}>{busy ? t("auth.working") : success ? `✓ ${t("organizer.stSigned")}` : t("organizer.stWaiting")}</span>
+        </aside>
+        <div className="tk__main">
+          <header className="tk__bar"><Icon name="stellar" /><b>GENOMAP</b><span>{event.title}</span></header>
+          <div className="tk__body">
+            <section className="tk__step">
+              <h3 className="tk__label"><i>1</i>{t("organizer.step1")}</h3>
+              {scanning ? <QrScanner onClose={() => setScanning(false)} onCode={readQr} /> : <button type="button" className="tk__scan" onClick={() => setScanning(true)}>
+                <Icon name="scan" /><span><b>{t("scanner.open")}</b><small>{t("organizer.scanHint")}</small></span><kbd>ALT+Q</kbd>
+              </button>}
+              <label className="tk__field">
+                <span className="tk__label tk__label--soft">{t("organizer.orType")}</span>
+                {scanned ? <span className="tk__user tk__user--code"><b>{groupCode(scanned)}</b><small>{t("organizer.codeRead")}</small>
+                  <button type="button" className="gm-link gm-small" onClick={() => setScanned(null)}>{t("organizer.clearScan")}</button></span>
+                  : <span className="tk__user"><i>@</i>
+                    <input ref={codeInput} name="username" value={username} onChange={(change) => setUsername(cleanUsername(change.target.value))}
+                      required minLength={3} maxLength={24} autoComplete="off" autoCapitalize="none" spellCheck="false" placeholder="arrozdev" aria-describedby="user-hint" />
+                    <small>{username.length}/24</small></span>}
+                <span className="tk__hint" id="user-hint">{t("organizer.userHint")}</span>
+              </label>
+            </section>
+            <fieldset className="tk__step tk__roles">
+              <legend className="tk__label"><i>2</i>{t("organizer.step2")}</legend>
+              <div className="tk__tiles">{KINDS.map((value) => (
+                <button type="button" key={value} className={`tk__tile tk__tile--${value}`} aria-pressed={kind === value} onClick={() => setKind(value)}>
+                  <span className="tk__ico"><Icon name={KIND_ICON[value]} /></span>{t(`mark.${value}`)}</button>
+              ))}</div>
+            </fieldset>
+            {!event.checkinOpen ? <p className="checkin__closed" role="status"><Icon name="bang" />{t("organizer.checkinClosed")}
+              <button type="button" className="gm-link" onClick={() => setOpen(event, true)}>{t("organizer.reopenCheckin")}</button></p> : null}
+            <ErrorNote code={error ?? toggleError} />
+            {success ? <p className="checkin__ok" role="status"><Icon name="check" />{success}</p> : null}
+            <button className="tk__go" disabled={busy || !event.checkinOpen || (!scanned && username.length < 3)}><Icon name="check" />{busy ? t("auth.working") : t("organizer.issue")}</button>
+          </div>
+        </div>
       </form>
 
       <section className="block" aria-labelledby="recent-title">

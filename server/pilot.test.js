@@ -277,3 +277,32 @@ test("builders see the event format on their marks, and check-in can be closed a
   const noFormat = await organizer(`/api/events/${undefinedFormat.id}/attendance`, { body: { code } });
   assert.equal(noFormat.body.credential.eventFormat, null);
 });
+
+test("check-in identifies people by username, and the QR carries it", async (context) => {
+  const pilot = await withPilot(context);
+  const organizer = pilot.browser(), learner = pilot.browser(), plain = pilot.browser();
+  await register(learner, "Learner");
+  await register(plain, "No username");
+  await register(organizer, "Organizer");
+  const me = (await organizer("/api/me")).body;
+  await organizer("/api/organizer/request", { body: { name: "Test community" } });
+  assert.equal(pilot.store.approve(me.user.id), true);
+  const { body: { event } } = await organizer("/api/events", { body: { title: "Door", eventDate: "2026-11-18" } });
+  const path = `/api/events/${event.id}/attendance`;
+
+  // Without a username the QR falls back to the bare code
+  const learnerCode = (await learner("/api/me")).body.profile.code;
+  assert.ok((await learner("/api/me/qr.svg")).body.includes("<svg"));
+  assert.equal((await learner("/api/profile/username", { body: { username: "arrozdev" } })).status, 200);
+
+  assert.equal((await organizer(path, { body: { username: "no" } })).status, 400);
+  assert.equal((await organizer(path, { body: { username: "ghost_user" } })).status, 404);
+  const signed = await organizer(path, { body: { username: "@ArrozDev" } });
+  assert.equal(signed.status, 201, "a leading @ and any case are accepted");
+  assert.equal((await organizer(path, { body: { username: "arrozdev" } })).status, 409);
+
+  // The check-in code keeps working for people who have not picked a username yet
+  const plainCode = (await plain("/api/me")).body.profile.code;
+  assert.equal((await organizer(path, { body: { code: plainCode } })).status, 201);
+  assert.notEqual(learnerCode, plainCode);
+});

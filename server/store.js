@@ -251,6 +251,10 @@ export function createStore(db) {
     setCheckin(ownerId, id, open) {
       return write("UPDATE pilot_event SET checkinOpen=? WHERE id=? AND ownerId=?", Number(open), id, ownerId).changes === 1;
     },
+    learnerForUsername(username) {
+      return get(`SELECT u.id,u.name FROM pilot_profile p JOIN "user" u ON p.userId=u.id
+        WHERE lower(p.username)=lower(?) AND p.moderator=0`, username);
+    },
     learnerForCode(code) {
       return get(`SELECT u.id,u.name FROM pilot_profile p JOIN "user" u ON p.userId=u.id
         WHERE p.code=? AND p.moderator=0`, code);

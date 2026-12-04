@@ -258,11 +258,12 @@ function CodeView() {
       <div className="ticket__qr"><img src="/api/me/qr.svg" alt={t("home.codeScan")} width="220" height="220" /></div>
       <div className="ticket__perf" aria-hidden="true" />
       <div className="ticket__bottom">
-        <b className="gm-mono code-text">{code}</b>
-        <CopyButton text={code} className="gm-btn gm-btn--soft gm-btn--sm" />
+        <b className="gm-mono code-text">{profile.username ? `@${profile.username}` : code}</b>
+        <CopyButton text={profile.username ? `@${profile.username}` : code} className="gm-btn gm-btn--soft gm-btn--sm" />
       </div>
     </section>
     <p className="gm-small center-note">{t("home.codeSame")}</p>
+    {!profile.username ? <p className="note note--info"><Icon name="lock" /><span>{t("home.codeNoUsername")} <Link className="gm-link" to="/app/account">{t("home.codeNoUsernameCta")}</Link></span></p> : null}
     {!profile.address ? <p className="note note--info"><Icon name="lock" /><span>{t("home.codeNoWallet")} <Link className="gm-link" to="/app/setup">{t("home.codeNoWalletCta")}</Link></span></p> : null}
   </div>;
 }
