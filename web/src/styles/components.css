@@ -341,7 +341,7 @@
   box-shadow: 0 0 0 2px var(--c);
 }
 .gm-node--verified { --c: var(--signed); }
-.gm-node--onchain { --c: var(--anchored); box-shadow: 0 0 0 2px var(--c), 0 0 0 4.5px var(--bg), 0 0 0 6.5px var(--c); }
+.gm-node--onchain { --c: var(--plum-night); box-shadow: 0 0 0 2px var(--node-ring), 0 0 0 4.5px var(--bg), 0 0 0 6.5px var(--node-ring); }
 .gm-node--pending { background: var(--bg); --c: var(--weaving); box-shadow: none; border: 2.5px dashed var(--c); animation: gm-spin 4s linear infinite; }
 .gm-node--failed { background: var(--bg); --c: var(--snag); box-shadow: none; border: 2.5px solid var(--c); }
 .gm-node--failed::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; font: 800 11px/1 var(--font-body); color: var(--snag); }
