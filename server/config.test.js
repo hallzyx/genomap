@@ -113,6 +113,7 @@ test("the internal host only reaches the public validator", async (context) => {
   });
   assert.equal(await status("/api/validate/nobody", "app:4173"), 401, "the internal host is reached, but still needs a key");
   assert.equal(await status("/api/validate/nobody", "other:4173"), 421);
+  assert.equal(await status("/api/health", "app:4173"), 200, "the healthcheck path");
   assert.equal(await status("/api/me", "app:4173"), 421);
   assert.equal(await status("/api/validate/nobody", "app:4173", "POST"), 421);
   assert.throws(() => readConfig({ GENOMAP_INTERNAL_HOST: "http://app" }), /GENOMAP_INTERNAL_HOST/);

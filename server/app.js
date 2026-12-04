@@ -87,7 +87,7 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
   app.use((req, res, next) => {
     // Accept only the configured host, including when accessed through a reverse proxy.
     const internalRead = internalHost && req.headers.host === internalHost &&
-      req.method === "GET" && (req.path.startsWith("/api/validate/") || req.path.startsWith("/api/agent/"));
+      req.method === "GET" && (req.path.startsWith("/api/validate/") || req.path.startsWith("/api/agent/") || req.path === "/api/health");
     if (req.headers.host !== new URL(origin).host && !internalRead) {
       return res.status(421).end();
     }
@@ -121,6 +121,8 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     await action(req, res, { id, name, email }, profile);
   };
 
+  // For the container healthcheck and uptime monitors. It says nothing about the data.
+  app.get("/api/health", (_req, res) => res.json({ ok: true }));
   app.get("/api/me", signedIn(null, (_req, res, user, profile) => {
     res.json({ user, profile, chainEnabled: Boolean(chain), chainNetwork: chain?.network ?? null, walletConnectProjectId, mcpUrl });
   }));
