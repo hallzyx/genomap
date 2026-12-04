@@ -163,6 +163,8 @@ Tabs: **Requests · Perks · Account**
 - Headings: 3 or fewer per view. Sheets may add 2.
 - Bordered surfaces: 3 or fewer per view. List groups count as one.
 - Nothing technical (hash, tx, contract) is shown by default. It lives in a sheet or a disclosure.
+- **Black budget (balance pass):** no ink slabs for content. Code goes in one light console with tabs; at most one dark focal object per screen (the check-in code). See `DESIGN.md` §3 "How much black".
+- **Public pages follow the same rhythm:** one message + one primary action at the top, technical content behind tabs further down, numbered steps instead of a paragraph, definitions as rows instead of cards.
 
 | Screen | Primary action | Max controls above fold (1440 / 390) | Max height at 390 |
 |---|---|---|---|
@@ -194,6 +196,16 @@ Tabs: **Requests · Perks · Account**
 | Builder perks | Nothing unlocked | Locked rows, each with "0 of N requirements met"; the filter appears only once something is unlocked or claimed |
 
 All of these budgets are met as of the last measurement (§1 "After"). Status and history are in `design/HANDOFF.md`.
+
+### Balance pass (public pages)
+
+| Screen | Before | After |
+|---|---|---|
+| `/developers` (For recruiters and agents) | Title, lead, 3 heavy on-chain nodes, a boxed steps card and 2 CTAs on the left; 3 black code blocks (curl, JSON, MCP) on the right. About 25 % of the light page was near-black. | Hero (message + 1 primary + 1 soft) beside the flow emblem; "Try it" with one light console (Request · Response · MCP); "Get started" as 3 numbered steps. Near-black pixels: 25 % → under 2 %. |
+| `/glossary` | 15 bordered cards with 15 blaze dots | One reading list with dashed rules, dusk dots, definitions in `--text-2` |
+| `/oauth/authorize`, 404 | Black agent tile; two stamped buttons side by side | Agent tile in dusk; the secondary action is soft |
+| `/signin`, `/join` (dark) | The illustration panel was a deep `--surface-2` well, half the page | It sits on the page with a hairline |
+| "Check on Stellar" table | A filled ink disc per cell (14 on a 7-mark trail) | Soft tick with a solid edge |
 
 ## 5. Patterns that implement this (`web/src/kit.jsx`, `web/src/styles/flow.css`)
 

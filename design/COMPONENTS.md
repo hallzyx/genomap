@@ -24,7 +24,7 @@ This document is the companion to `DESIGN.md`, which covers the brand: concept, 
 | Glossary tooltip | `.gm-gloss` | Still used by the ceremony. New UI uses `Help` (§2). |
 | Trail | `.gm-node` (state modifiers, `--new`, `--lg`, `--future`), `.gm-trail` | The helix spine is an SVG measured from the real node positions (`TrailList`). The strands cross exactly on every node. In the app, nodes are centered on each row (`top: 50%`). |
 | Ceremony | `.gm-ceremony`, `.gm-knot`, `.gm-wallet-card` | The press-and-hold wallet link. |
-| Data | `.gm-compare`, `.gm-tick--ok/--wait/--miss`, `.gm-code` | The "Check on Stellar" table and the developer snippets. |
+| Data | `.gm-compare`, `.gm-tick--ok/--wait/--miss`, `.gm-code` | The "Check on Stellar" table and the agent snippets. `.gm-code` is sunken paper (`--surface-2`, ink text) in both themes, never a black slab; `--ok` is a soft tick with a solid edge. |
 | Misc | `.gm-avatar`, `.gm-skel`, `.gm-topo`, `.gm-label`, `.gm-addr` | |
 
 ---
@@ -113,6 +113,16 @@ Screen readers hear "· Done / Current step / Not started". It is used in setup 
 | `MarkSheet` | The sealed ticket (`Pass` + `Stamp` + `Barcode`, see `DESIGN.md` §7.6), "View on Stellar" and the caller's `action`, then two disclosures: "What does this stamp mean?" (with `Help`) and "Full proof" (full commitment, transaction hash, copy). Technical data lives **only** here. |
 | `Passport` | Filter chips (shown only when there are 2 or more kinds) and the `TrailList` on the helix. |
 | `VerifyVerdict` / `VerifyReport` | One-sentence verdict first, then the comparison table, legend and contract link. |
+
+### Console (`Static.jsx`, `.console` in `product.css`)
+The pattern for showing code to people. **One console per screen**, never stacked code blocks.
+- A head with tabs (`role="tablist"`, arrow keys, Home/End; the selected tab has a raised surface and a blaze-ink icon) and one soft **Copy** for the visible tab.
+- The panel: `--surface-2` with ink text, line numbers in `--text-3`, the light syntax set from `DESIGN.md` §3, `max-height` with its own scroll, wraps instead of overflowing the page.
+- A one-line note under the code (lock / Stellar / eye icon in dusk): what the reader should take from this tab.
+- On `/developers` the tabs are Request · Response · MCP. Short one-off commands inside sheets keep using `Snippet` (`.gm-code`, same light surface).
+
+### Flow emblem (`/developers`, `.flow`)
+Three stations (agent in dusk, Genomap mark on paper, Stellar as a plum-night coin with a ring) joined by a short two-strand helix with a blaze knot; mono labels `GET` and `/verify` on the links. Horizontal from 36rem, vertical on phones. Decorative (`aria-hidden` links, `figcaption` for screen readers); the knot pulses only with `prefers-reduced-motion: no-preference`.
 
 ### Utility classes (`flow.css`)
 `.block` (title and content group), `.note` / `.note--info`, `.facts-dl`, `.quote`, `.decide`, `.wallet-state`, `.whoami`, `.perk-icon--{state}`, `.chip`, `.verdict`, `.summary`, `.profile-hero`, `.tally`, `.only-phone`.

@@ -241,13 +241,15 @@
 .gm-switch__text small { font-weight: 400; color: var(--text-3); font-size: var(--fs-xs); }
 
 /* ---- Code block (API page) ------------------------------------------------- */
+/* Balance pass: code sits on sunken paper with ink text in both themes, never a black slab.
+   A dark code surface is reserved for the one focal object of a screen (e.g. the check-in code). */
 .gm-code {
   margin: 0; padding: var(--sp-4); overflow-x: auto; border-radius: var(--r-md);
-  background: #14121F; color: #F5F0E6; border: 1px solid #2D2A3B;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
   font: 400 12px/1.7 var(--font-mono); letter-spacing: -.01em; tab-size: 2;
   white-space: pre;
 }
-.gm-code .k { color: #FF9A6A; } .gm-code .s { color: #62E2B4; } .gm-code .c { color: #9C96AC; } .gm-code .n { color: #A3B6FF; }
+.gm-code .k { color: var(--blaze-ink); } .gm-code .s { color: var(--text); } .gm-code .c { color: var(--text-3); } .gm-code .n { color: var(--dusk-ink); }
 
 /* ---- Compare (DB vs chain) --------------------------------------------------- */
 .gm-compare { display: grid; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
@@ -258,7 +260,7 @@
 .gm-compare__row.is-mismatch { background: var(--snag-soft); box-shadow: inset 3px 0 0 var(--snag); }
 .gm-tick { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
 .gm-tick svg { width: 11px; height: 11px; }
-.gm-tick--ok { background: var(--anchored); color: var(--on-anchored); }
+.gm-tick--ok { background: var(--anchored-soft); color: var(--anchored-ink); box-shadow: inset 0 0 0 1.5px var(--anchored); } /* solid edge = match; lighter than a filled ink disc when a table holds many */
 .gm-tick--wait { border: 2px dashed var(--weaving); }
 .gm-tick--miss { border: 2px dashed var(--snag); color: var(--snag); }
 

@@ -157,6 +157,16 @@ So the family stays **blaze (voice) + ink/paper (neutrals) + gold (wins and in-p
 4. **Gold means a win or "anchoring…"**, and nothing else.
 5. **Red (`--snag*`) means errors and destructive actions only.**
 
+**How much black (balance pass).** Ink is a neutral for text and edges, not a surface. A screen should not read as "a lot of black":
+1. **No ink or `--surface-inverse` slabs for content.** Code, keys, JSON and commands sit on **sunken paper** (`--surface-2`) with `--text`, a `--line` edge and the light syntax set below, in both themes (`.gm-code`, `.console`). A dark surface is allowed only when it is the **single focal object** of the screen and is meant to be shown to someone else, like the check-in code. A celebration moment uses `--plum-night`, never ink.
+2. **Never two dark blocks next to each other.** If a page needs several code samples, they go behind tabs in one console (see `COMPONENTS.md`, Console).
+3. **Hierarchy by weight and tone, not by more ink.** Titles in `--text`, body and definitions in `--text-2`, captions and helper lines in `--text-3`. Lists of definitions or facts are rows with dashed rules, not a grid of bordered cards.
+4. **Many repeated marks are outlined, not filled.** A table with a tick per row uses the soft tick (`--anchored-soft` fill, solid `--anchored` edge); dashed edges still mean waiting or missing.
+5. **Secondary buttons are soft everywhere** (`gm-btn--soft`), also on public pages: a stamped ink edge beside the stamped primary doubles the black.
+6. In the dark theme, `--surface-2` is a *deeper* well (`#1E2023`): use it for small wells (code, inputs, tab tracks), never for half a page (the auth illustration sits on the page instead).
+
+**Code syntax (light, both themes):** command `--blaze-ink` 600 · keys `--plum-ink` · strings `--text` · numbers and URLs `--dusk-ink` · punctuation `--text-2` · comments and line numbers `--text-3` italic. Contrast is in the table below.
+
 Winners use **gold** (`--gold` `#F2B84B` fill with ink text, `--gold-soft` for the pass band), so a win is never confused with the on-chain proof.
 
 Token names: `--signed*`, `--anchored*` (plus `--on-anchored`, the text on the solid fill), `--weaving*`, `--snag*` (each with `-ink` and `-soft`), and `--gold`, `--gold-soft`. Surfaces: `--bg`, `--surface`, `--surface-2`, `--surface-inverse`; text: `--text`, `--text-2`, `--text-3`; lines: `--line`, `--line-strong`, `--contour`.
@@ -195,7 +205,21 @@ Token names: `--signed*`, `--anchored*` (plus `--on-anchored`, the text on the s
 | pending pill | #F7CB73 on #382E2B | 8.62:1 | AAA |
 | failed pill | #FF8BA3 on #3A2232 | 6.51:1 | AA |
 | focus ring / bg | #F5F0E6 on #0F0E17 | 16.88:1 | AAA |
-| Code block: comment / ink | #9C96AC on #14121F | 6.49:1 | AA |
+| Code (light): text / surface-2 | #14121F on #EDE6D8 | 14.89:1 | AAA |
+| code key plum-ink / surface-2 | #7A2E5E on #EDE6D8 | 7.11:1 | AAA |
+| code number, URL dusk-ink / surface-2 | #3F3D66 on #EDE6D8 | 8.17:1 | AAA |
+| code command blaze-ink / surface-2 | #AE3A0A on #EDE6D8 | 4.96:1 | AA |
+| code comment, line no. text-3 / surface-2 | #6A6575 on #EDE6D8 | 4.53:1 | AA |
+| Code (dark): text / surface-2 | #F5F0E6 on #1E2023 | 14.38:1 | AAA |
+| code key plum-ink / surface-2 | #E7A9CE on #1E2023 | 8.53:1 | AAA |
+| code number dusk-ink / surface-2 | #C7C5EE on #1E2023 | 9.84:1 | AAA |
+| code command blaze-ink / surface-2 | #FF9A6A on #1E2023 | 7.84:1 | AAA |
+| code comment, line no. text-3 / surface-2 | #AEB1B8 on #1E2023 | 7.61:1 | AAA |
+| Soft tick: ink check / anchored-soft (light) | #14121F on #EDE6D8 | 14.89:1 | AAA |
+| soft tick: cream check / anchored-soft on sheet (dark) | #F5F0E6 on #45474A | 8.21:1 | AAA |
+| Flow caption text-3 / surface (light, dark) | #6A6575 on #FFFDF8 · #AEB1B8 on #313439 | 5.54 · 5.82:1 | AA |
+| Agent tile dusk-ink / dusk-soft (light, dark) | #3F3D66 on #ECEAF4 · #C7C5EE on #36374A | 8.52 · 7.02:1 | AAA |
+| Step 1 blaze-ink / blaze-soft (dark, on bg) | #FF9A6A on #44332E | 5.73:1 | AA |
 | Light: dusk-ink / dusk-soft (help text) | #3F3D66 on #ECEAF4 | 8.52:1 | AAA |
 | dusk-ink / surface | #3F3D66 on #FFFDF8 | 9.98:1 | AAA |
 | dusk (icon, "?" ring) / surface | #5B5A8A on #FFFDF8 | 6.31:1 | AA |
@@ -361,7 +385,7 @@ The table below is the **original brand-era mock spec** in `preview.html`. The b
 | **Moderator queue** | Count headline, chips (New / On a call / Done), expanded request with "Verified on a call (outside the app)" checkbox and Approve / Ask for more / Decline, then a list. | "3 organizers waiting." / "3 organizadores esperan." |
 | **Glossary** | Term, mono translation tag, one-sentence plain definition, dashed dividers. The same text feeds the inline tooltips. | "Odd words, explained in human." / "Palabras raras, explicadas en humano." |
 | **Empty and error** | Empty trail, DB-vs-chain mismatch, pending anchor, validator no match. | See the microcopy table in section 1. |
-| **Recruiter and agent API** *(added)* | Left: promise, three facts (REST, MCP, public-only), CTA. Right: curl, JSON response with `status` and `tx`, MCP prompt. | "Validate 1 builder or 10,000. From your code or your agent." / "Valida a 1 o a 10.000 builders. Desde tu código o tu agente." |
+| **Recruiter and agent API** *(added; rebuilt in the balance pass)* | One message and one primary action, next to the **flow** emblem (your code or agent → Genomap → Stellar: three stations joined by a short helix, Stellar as a plum-night coin). Then "Try it": one light **console** with tabs Request · Response · MCP, line numbers, copy and a one-line note. Then "Get started" in 3 numbered steps. | "Validate 1 builder or 10,000. From your code or your agent." / "Valida a 1 o a 10.000 builders. Desde tu código o tu agente." |
 | **404** *(added)* | The trail stops at a hollow node, "Edge of the map", with links back. | "This path doesn't lead anywhere. Yet." / "Este camino aún no lleva a ningún lado." |
 
 ### Screens added beyond the brief, and why

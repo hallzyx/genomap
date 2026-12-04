@@ -13,7 +13,7 @@ export function Snippet({ label, text }) {
   return <div className="snippet">
     {label ? <span className="snippet__label gm-label">{label}</span> : null}
     <pre className="gm-code snippet__code" tabIndex={0}>{text}</pre>
-    <CopyButton text={text} className="snippet__copy gm-btn gm-btn--secondary gm-btn--sm" />
+    <CopyButton text={text} className="snippet__copy gm-btn gm-btn--soft gm-btn--sm" />
   </div>;
 }
 
@@ -191,7 +191,7 @@ export function Connect() {
       <p className="gm-body">{t("connect.signinLead")}</p>
       <div className="row">
         <Link className="gm-btn gm-btn--primary" to="/signin">{t("nav.signin")}</Link>
-        <Link className="gm-btn gm-btn--secondary" to="/join">{t("nav.join")}</Link>
+        <Link className="gm-btn gm-btn--soft" to="/join">{t("nav.join")}</Link>
       </div>
     </section></Page>;
   }
@@ -202,7 +202,7 @@ export function Connect() {
     {!client && !error ? <Skeleton lines={3} /> : null}
     {client && !client.role ? <>
       <p className="gm-body">{t("connect.noRole")}</p>
-      <Link className="gm-btn gm-btn--secondary" to="/app/account/agents">{t("connect.goSettings")}</Link>
+      <Link className="gm-btn gm-btn--soft" to="/app/account/agents">{t("connect.goSettings")}</Link>
     </> : client ? <>
       <p className="gm-body">{t("connect.lead", { role: t(`agent.role.${client.role}`) })}</p>
       <ul className="consent__list">
@@ -212,7 +212,7 @@ export function Connect() {
       </ul>
       <div className="consent__actions">
         <button type="button" className="gm-btn gm-btn--primary gm-btn--lg" disabled={busy} onClick={() => decide(true)}><Icon name="check" />{t("connect.allow")}</button>
-        <button type="button" className="gm-btn gm-btn--secondary gm-btn--lg" disabled={busy} onClick={() => decide(false)}>{t("connect.deny")}</button>
+        <button type="button" className="gm-btn gm-btn--soft gm-btn--lg" disabled={busy} onClick={() => decide(false)}>{t("connect.deny")}</button>
       </div>
     </> : null}
     <ErrorNote code={error} />
