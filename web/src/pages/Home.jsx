@@ -317,6 +317,7 @@ function AppShell({ children, data, nav, active, onSignOut }) {
   }, []);
   return <>
     <div className="gm-backdrop" aria-hidden="true" />
+    <div className="gm-left" aria-hidden="true" />
     <main id="content" className="wrap app" tabIndex={-1}>
       <SideNav nav={nav} active={active} data={data} onSignOut={onSignOut} />
       <div className="app__main">{children}</div>
