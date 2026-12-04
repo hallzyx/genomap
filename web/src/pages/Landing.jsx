@@ -54,16 +54,18 @@ export function Landing() {
           <h2 id="how-title" className="gm-h2">{t("how.title")}</h2>
           <p className="gm-lede" style={{ maxWidth: "60ch" }}>{t("how.lede")}</p>
         </div>
-        <div className="grid grid--4 steps">
+        <ol className="how" role="list">
           {[["future", "s1"], ["verified", "s2"], ["onchain", "s3"], ["", "s4"]].map(([state, key], index) => (
-            <div className="step" key={key}>
-              <span className={`gm-node${state ? ` gm-node--${state}` : ""}`} />
-              <span className="gm-label">0{index + 1}</span>
-              <h3>{t(`how.${key}`)}</h3>
-              <p>{t(`how.${key}d`)}</p>
-            </div>
+            <li className="how__step" key={key}>
+              <span className="how__rail" aria-hidden="true"><span className={`gm-node${state ? ` gm-node--${state}` : ""}`} /></span>
+              <div className="how__card">
+                <span className="gm-label how__num">0{index + 1}</span>
+                <h3>{t(`how.${key}`)}</h3>
+                <p>{t(`how.${key}d`)}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
 

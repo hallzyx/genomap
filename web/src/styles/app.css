@@ -71,10 +71,60 @@ section.block { padding-block: var(--sp-16); border-bottom: 1px solid var(--line
 .sec-head { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-8); max-width: 46rem; }
 .sec-num { display: flex; align-items: center; gap: var(--sp-3); }
 .sec-num::after { content: ""; height: 2px; width: 48px; background: var(--blaze); border-radius: 2px; }
-.step { padding: var(--sp-5); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); display: grid; gap: var(--sp-2); align-content: start; }
-.step .gm-node { margin-bottom: var(--sp-2); }
-.step h3 { margin: 0; font: 700 var(--fs-md)/1.2 var(--font-display); letter-spacing: -.015em; }
-.step p { margin: 0; color: var(--text-2); font-size: var(--fs-sm); }
+/* How it works: four knots on one double strand (blaze = effort, ink = proof).
+   Phones: a vertical timeline. 768+: 2 x 2. 1024+: one row of four. Never an orphan. */
+.how {
+  --how-gap: var(--sp-5); --how-rail: 28px; --how-pad: var(--sp-5);
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--how-gap); grid-auto-rows: 1fr;
+}
+.how__step { position: relative; display: grid; grid-template-columns: var(--how-rail) minmax(0, 1fr); column-gap: var(--sp-4); }
+.how__rail { position: relative; display: flex; justify-content: center; padding-top: var(--how-pad); }
+.how__card {
+  display: grid; gap: var(--sp-2); align-content: start; min-width: 0;
+  padding: var(--how-pad); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1);
+}
+.how__num { color: var(--text-3); }
+.how__card h3 { margin: 0; font: 700 var(--fs-md)/1.2 var(--font-display); letter-spacing: -.015em; }
+.how__card p { margin: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; }
+
+/* The two strands between knots. Effort is solid from the start; the proof strand
+   is dashed until the organizer signs (step 2), then solid ink. */
+.how__rail::before, .how__rail::after { content: ""; position: absolute; border-radius: 2px; }
+.how__rail::before { background: var(--blaze); }
+.how__rail::after { background: var(--strand); }
+.how__step:first-child .how__rail::after { background: repeating-linear-gradient(var(--how-dir, 180deg), var(--line-strong) 0 4px, transparent 4px 8px); }
+.how__step:last-child .how__rail::before, .how__step:last-child .how__rail::after { display: none; }
+
+/* Phones: strands run down beside the cards to the next knot. */
+.how__rail::before, .how__rail::after {
+  width: 2px;
+  top: calc(var(--how-pad) + var(--node-size) + 12px);
+  bottom: calc(-1 * (var(--how-gap) + var(--how-pad)) + 12px);
+}
+.how__rail::before { left: calc(50% - 4px); }
+.how__rail::after { left: calc(50% + 2px); }
+
+/* 768+: rail sits above each card, knot aligned with the card's text. */
+@media (min-width: 48rem) {
+  .how { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--how-gap); row-gap: var(--sp-8); --how-dir: 90deg; }
+  .how__step { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--how-rail) 1fr; row-gap: var(--sp-3); }
+  .how__rail { justify-content: flex-start; align-items: center; padding: 0 0 0 calc(var(--how-pad) + 1px); }
+  .how__rail::before, .how__rail::after {
+    width: auto; height: 2px; top: auto; bottom: auto;
+    left: calc(var(--how-pad) + var(--node-size) + 14px);
+    right: calc(-1 * (var(--how-gap) + var(--how-pad)) + 14px);
+  }
+  .how__rail::before { top: calc(50% - 4px); }
+  .how__rail::after { top: calc(50% + 2px); }
+  /* A row ends at every second step, so the strand stops there. */
+  .how__step:nth-child(2n) .how__rail::before, .how__step:nth-child(2n) .how__rail::after { display: none; }
+}
+@media (min-width: 64rem) {
+  .how { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .how__step:nth-child(2n) .how__rail::before, .how__step:nth-child(2n) .how__rail::after { display: block; }
+  .how__step:last-child .how__rail::before, .how__step:last-child .how__rail::after { display: none; }
+}
 .audience { display: grid; gap: var(--sp-3); align-content: start; justify-items: start; }
 .audience p { margin: 0; }
 .trust { display: grid; gap: var(--sp-3); }
