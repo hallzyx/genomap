@@ -16,7 +16,7 @@ export function Validate() {
       <p className="gm-lede">{t("validate.lead")}</p>
       <SearchBar />
       <ul className="validate-points">
-        {["p1", "p2", "p3"].map((key) => <li key={key}><Icon name={{ p1: "search", p2: "knot", p3: "lock" }[key]} className="icon" /><span>{t(`validate.${key}`)}</span></li>)}
+        {["p1", "p2", "p3"].map((key) => <li key={key}><Icon name={{ p1: "search", p2: "stellar", p3: "lock" }[key]} className="icon" /><span>{t(`validate.${key}`)}</span></li>)}
       </ul>
     </section>
   </Page>;
@@ -109,7 +109,7 @@ function Credential({ data, stats, verify, onCheck, onDetails }) {
   ];
   return <section className="pf-card" aria-labelledby="profile-name">
     <div className="pf-card__band">
-      <span className="pf-card__brand"><Icon name="knot" />{t("validate.band")}</span>
+      <span className="pf-card__brand"><Icon name="stellar" />{t("validate.band")}</span>
       <span>{data.network ? t(`validate.net.${data.network === "testnet" ? "testnet" : "public"}`) : "Genomap"}</span>
     </div>
     <div className="pf-card__main gm-topo">
@@ -147,7 +147,7 @@ function Credential({ data, stats, verify, onCheck, onDetails }) {
       </div> : verify.error ? <VerifyReport {...verify} marks={marks} onAgain={onCheck} />
         : canCheck ? <div className="pf-ask">
           <p className="pf-ask__text"><b>{t("validate.verifyTitle")}</b> {t("validate.verifyLead")}</p>
-          <button type="button" className="gm-btn gm-btn--primary" onClick={onCheck} disabled={verify.busy}><Icon name="knot" />{verify.busy ? t("verify.checking") : t("validate.check")}</button>
+          <button type="button" className="gm-btn gm-btn--primary" onClick={onCheck} disabled={verify.busy}><Icon name="stellar" />{verify.busy ? t("verify.checking") : t("validate.check")}</button>
         </div> : null}
       <ShareButton name={data.name} />
     </div>
@@ -183,7 +183,7 @@ function TrailRow({ mark, network, open, onToggle, result, canCheck, busy, onChe
       </dl>
       <div className="tl-row__actions">
         <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={() => onPass(mark)}><Icon name="ticket" />{t("validate.openPass")}</button>
-        {!result && canCheck && mark.hash ? <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={onCheck} disabled={busy}><Icon name="knot" />{busy ? t("verify.checking") : t("validate.check")}</button> : null}
+        {!result && canCheck && mark.hash ? <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={onCheck} disabled={busy}><Icon name="stellar" />{busy ? t("verify.checking") : t("validate.check")}</button> : null}
       </div>
     </div>
   </div>;

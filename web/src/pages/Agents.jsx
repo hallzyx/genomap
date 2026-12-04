@@ -123,7 +123,7 @@ export function AgentSetup() {
     {head}
     {!role ? <SectionCard title={t("agent.optinTitle")}>
       <ul className="benefits">
-        {["b1", "b2", "b3"].map((item) => <li key={item}><Icon name={{ b1: "search", b2: "knot", b3: "lock" }[item]} /><span>{t(`agent.${item}`)}</span></li>)}
+        {["b1", "b2", "b3"].map((item) => <li key={item}><Icon name={{ b1: "search", b2: "stellar", b3: "lock" }[item]} /><span>{t(`agent.${item}`)}</span></li>)}
       </ul>
       <p className="gm-small">{t("agent.none")}</p>
       <div className="form__actions"><button type="button" className="gm-btn gm-btn--primary" disabled={busy}

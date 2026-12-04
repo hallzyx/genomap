@@ -98,7 +98,7 @@ function WalletPage() {
     <BackLink to="/app/account">{t("home.account")}</BackLink>
     <PageHeader id="wallet-title" title={t("home.wallet")} lead={t("account.walletLead")} />
     {profile.address ? <SectionCard>
-      <div className="wallet-state"><span className="wallet-state__seal" aria-hidden="true"><Icon name="knot" className="" /></span><b>{t("home.walletLinked")}</b></div>
+      <div className="wallet-state"><span className="wallet-state__seal" aria-hidden="true"><Icon name="stellar" className="" /></span><b>{t("home.walletLinked")}</b></div>
       <div className="field-box">
         <span className="gm-label">{t("validate.wallet")}</span>
         <span className="gm-addr field-box__value">{profile.address}</span>

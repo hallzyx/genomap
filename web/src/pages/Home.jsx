@@ -231,7 +231,7 @@ function TrailView() {
       actions={<>
         {isOrganizer ? <Link className="gm-btn gm-btn--soft gm-btn--sm" to="/app/code"><Icon name="qr" />{t("app.tabs.code")}</Link> : null}
         {profile.username ? <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={() => setSheet("share")}><Icon name="share" />{t("share.cta")}</button> : null}
-        {ready && chainEnabled && stats.total ? <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={() => setSheet("verify")}><Icon name="knot" />{t("home.verifyShort")}</button> : null}
+        {ready && chainEnabled && stats.total ? <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={() => setSheet("verify")}><Icon name="stellar" />{t("home.verifyShort")}</button> : null}
       </>} />
     <Passport marks={marks} network={chainNetwork} titleId="trail-title"
       empty={<Empty title={t("home.empty")} action={ready

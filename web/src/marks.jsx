@@ -382,7 +382,7 @@ export function VerifyVerdict({ report, compact = false }) {
   const bad = checkable.length - ok;
   const clean = bad === 0 && report.onChainOnly === 0;
   return <div className={`verdict ${clean ? "is-match" : "is-mismatch"}${compact ? " verdict--compact" : ""}`} role="status">
-    <span className="verdict__seal" aria-hidden="true"><Icon name={clean ? "knot" : "bang"} className="" /></span>
+    <span className="verdict__seal" aria-hidden="true"><Icon name={clean ? "stellar" : "bang"} className="" /></span>
     <span className="verdict__text">
       <strong>{clean ? t("verify.match") : t("verify.mismatch")}</strong>
       <span>{clean ? t("verify.matchD", { ok, total: report.results.length, when: t("verify.justNow") }) : t("verify.mismatchD", { n: bad })}</span>

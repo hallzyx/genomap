@@ -75,7 +75,7 @@ function EventTally({ marks, chainEnabled, onAnchorAll }) {
   const waiting = marks.filter((mark) => mark.status !== "confirmed").length;
   return <div className="tally">
     <Facts items={[[marks.length, t("organizer.signedN", { n: marks.length })], [marks.length - waiting, t("passport.onchainN", { n: marks.length - waiting })], waiting ? [waiting, t("organizer.waitingN", { n: waiting })] : null]} />
-    {waiting && chainEnabled ? <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={onAnchorAll}><Icon name="knot" />{t("organizer.anchorAll")}</button> : null}
+    {waiting && chainEnabled ? <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={onAnchorAll}><Icon name="stellar" />{t("organizer.anchorAll")}</button> : null}
   </div>;
 }
 

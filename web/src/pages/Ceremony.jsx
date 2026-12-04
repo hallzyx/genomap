@@ -156,7 +156,7 @@ export function WalletCeremony() {
       <Help term="wallet" />
     </div>
 
-    {phase === "done" ? <p className="gm-banner gm-banner--ok" role="status"><Icon name="knot" /><span>{t("ceremony.linked")}</span></p> : <>
+    {phase === "done" ? <p className="gm-banner gm-banner--ok" role="status"><Icon name="stellar" /><span>{t("ceremony.linked")}</span></p> : <>
       {address ? <div className="gm-wallet-card ceremony__found">
         <span className="gm-label"><Icon name="check" className="icon" />{t("ceremony.pick")} · <Gloss term="freighter" /></span>
         <span className="gm-addr">{address}</span>
