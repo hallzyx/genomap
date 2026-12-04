@@ -164,7 +164,7 @@ export function genomeSeed(text = "") {
  * Angle, twists and contours come from the seed, so the tile is unique and stable.
  * The strands open up as marks pile up: with no marks it is a single dotted line to a hollow node.
  */
-export function GenomeAvatar({ seed, marks = 0, size = 112 }) {
+export function GenomeAvatar({ seed, marks = 0, size = 112, kinds = [] }) {
   const rnd = (shift) => ((seed >>> shift) & 0xff) / 255;
   const angle = Math.round(-28 + rnd(0) * 56);
   const halves = 2 + (seed % 3);
@@ -182,7 +182,7 @@ export function GenomeAvatar({ seed, marks = 0, size = 112 }) {
     const y = top + (bottom - top) * (k + 0.5) / halves;
     return <line key={k} x1={cx - amp + 4} x2={cx + amp - 4} y1={y} y2={y} />;
   }) : null;
-  const knots = amp ? Array.from({ length: halves - 1 }, (_, k) => <circle key={k} cx={cx} cy={top + (bottom - top) * (k + 1) / halves} r="2.6" />) : null;
+  const knots = amp ? Array.from({ length: halves - 1 }, (_, k) => <circle key={k} className={kinds.length ? `is-${kinds[k % kinds.length]}` : undefined} cx={cx} cy={top + (bottom - top) * (k + 1) / halves} r="2.6" />) : null;
   const ox = 18 + rnd(8) * 60, oy = 18 + rnd(16) * 60;
   return <svg className="genome-tile" width={size} height={size} viewBox="0 0 96 96" aria-hidden="true" focusable="false">
     <rect width="96" height="96" rx="26" className="genome-tile__bg" />
@@ -267,7 +267,7 @@ export function GenomeStrip({ marks }) {
       {years}
       {n === 0 ? <circle className="genome-strip__future" cx={x1} cy={mid} r="7" /> : sorted.map((mark, i) => {
         const latest = i === n - 1;
-        const cls = `genome-strip__node is-${markState(mark)}${mark.kind === "winner" ? " is-win" : ""}${latest ? " is-latest" : ""}`;
+        const cls = `genome-strip__node is-${markState(mark)}${mark.kind === "winner" ? " is-win" : mark.kind === "staff" || mark.kind === "speaker" ? ` is-${mark.kind}` : ""}${latest ? " is-latest" : ""}`;
         return <g key={mark.id} className={cls} style={{ "--i": Math.min(i, 24) }}>
           {latest ? <circle className="genome-strip__halo" cx={xs[i]} cy={mid} r={r + 5} /> : null}
           <circle cx={xs[i]} cy={mid} r={r} />
@@ -315,8 +315,8 @@ export function Passport({ marks, network, empty, title, titleId }) {
       {title ? <h2 id={titleId} className="section-title">{title}</h2> : null}
       {kinds.length > 1 ? <div className="filter-chips" role="group" aria-label={t("passport.filter")}>
         <button type="button" className="chip" aria-pressed={kind === "all"} onClick={() => setKind("all")}>{t("passport.all")}</button>
-        {kinds.map((key) => <button key={key} type="button" className="chip" aria-pressed={kind === key} onClick={() => setKind(key)}>
-          {t(`passport.kinds.${key}`)} <span className="chip__count">{counts[key]}</span></button>)}
+        {kinds.map((key) => <button key={key} type="button" className={`chip chip--${key}`} aria-pressed={kind === key} onClick={() => setKind(key)}>
+          {key === "winner" ? <Icon name="trophy" /> : null}{t(`passport.kinds.${key}`)} <span className="chip__count">{counts[key]}</span></button>)}
       </div> : null}
     </div> : null}
     <TrailList marks={shown} onOpen={setOpen} key={`${kind}-${lang}`} label={title} />

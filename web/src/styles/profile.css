@@ -10,11 +10,12 @@
 .pf-card { display: grid; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-2); overflow: hidden; }
 .pf-card__band {
   display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3);
-  padding: 10px var(--card-pad); background: var(--surface-inverse); color: var(--text-inverse);
+  padding: 10px var(--card-pad); background: var(--plum-night); color: var(--on-plum-night);
   font: 500 var(--fs-micro)/1.4 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase;
 }
 .pf-card__brand { display: inline-flex; align-items: center; gap: 8px; }
-.pf-card__brand .icon { width: 14px; height: 14px; }
+.pf-card__brand .icon { width: 14px; height: 14px; color: var(--gm-blaze-400); }
+.pf-card__band > :not(.pf-card__brand) { color: var(--plum-night-muted); }
 .pf-card__main { display: grid; gap: var(--sp-6); padding: var(--card-pad); align-items: center; min-width: 0; }
 @media (min-width: 56rem) { .pf-card__main { grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem); gap: var(--sp-8); padding-block: var(--sp-8); } }
 
@@ -25,17 +26,22 @@
 .pf-id__handle { font: 500 var(--fs-xs)/1.3 var(--font-mono); color: var(--text-2); }
 .pf-nowallet { color: var(--text-3); }
 
-/* Genome tile: fixed ink tile in both themes, like the favicon. Stamped like a primary button. */
+/* Genome tile: a plum-night celebration tile (lifted in the dark theme), stamped like a primary button.
+   Knots take the colours of the kinds this builder holds. */
 .genome-tile { flex: none; display: block; width: 112px; height: 112px; border-radius: 30px; box-shadow: 0 4px 0 var(--edge); }
-.genome-tile__bg { fill: var(--gm-ink-900); stroke: var(--line); stroke-width: 1; }
+.genome-tile__bg { fill: var(--plum-night); stroke: var(--line); stroke-width: 1; }
 .genome-tile__topo ellipse { fill: none; stroke: var(--gm-paper-100); stroke-opacity: .09; stroke-width: 1; }
 .genome-tile path, .genome-tile line { fill: none; stroke-linecap: round; }
 .genome-tile__effort { stroke: var(--gm-blaze-500); stroke-width: 6.5; }
 .genome-tile__proof { stroke: var(--gm-paper-100); stroke-width: 6.5; }
 .genome-tile__single { stroke: var(--gm-blaze-500); stroke-width: 5; stroke-dasharray: .5 10; }
 .genome-tile__rungs line { stroke: var(--gm-paper-100); stroke-opacity: .35; stroke-width: 2.5; }
-.genome-tile__knots circle { fill: var(--gm-ink-900); stroke: var(--gm-paper-100); stroke-width: 2; }
-.genome-tile__node { fill: var(--gm-blaze-500); stroke: var(--gm-ink-900); stroke-width: 3; }
+.genome-tile__knots circle { fill: var(--plum-night); stroke: var(--gm-paper-100); stroke-width: 2; }
+.genome-tile__knots circle.is-attendance { fill: var(--gm-blaze-500); }
+.genome-tile__knots circle.is-winner { fill: var(--gold); }
+.genome-tile__knots circle.is-staff { fill: #D88BBA; }
+.genome-tile__knots circle.is-speaker { fill: #9C9BD0; }
+.genome-tile__node { fill: var(--gm-blaze-500); stroke: var(--plum-night); stroke-width: 3; }
 .genome-tile__future { fill: none; stroke: var(--gm-blaze-500); stroke-width: 2.5; stroke-dasharray: 3 3.5; }
 @media (max-width: 40rem) {
   .pf-id { align-items: flex-start; gap: var(--sp-4); }
@@ -75,6 +81,8 @@
 .genome-strip__node circle { stroke-width: 2.5; }
 .genome-strip__node.is-onchain circle { fill: var(--anchored); stroke: var(--surface); }
 .genome-strip__node.is-verified circle { fill: var(--surface); stroke: var(--signed); }
+.genome-strip__node.is-staff circle { fill: var(--mark-staff); stroke: var(--surface); }
+.genome-strip__node.is-speaker circle { fill: var(--mark-speaker-soft); stroke: var(--mark-speaker); }
 .genome-strip__node.is-win circle { fill: var(--gold); stroke: var(--text); stroke-width: 2; }
 .genome-strip__node circle.genome-strip__halo { fill: none; stroke: var(--blaze); stroke-width: 2.5; }
 .pf-genome__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2) var(--sp-5); }
@@ -84,6 +92,8 @@
 .pf-legend__dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
 .pf-legend__dot.is-win { background: var(--gold); box-shadow: inset 0 0 0 1.5px var(--text); }
 .pf-legend__dot.is-onchain { background: var(--anchored); }
+.pf-legend__dot.is-staff { background: var(--mark-staff); }
+.pf-legend__dot.is-speaker { background: var(--mark-speaker-soft); box-shadow: inset 0 0 0 2px var(--mark-speaker); }
 .pf-legend__dot.is-verified { background: var(--surface); box-shadow: inset 0 0 0 2px var(--signed); }
 .pf-legend__dot.is-latest { box-shadow: inset 0 0 0 2px var(--blaze); }
 .pf-empty { display: grid; gap: var(--sp-1); }
@@ -98,7 +108,7 @@
 .pf-verdict { flex: 1 1 24rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); min-width: 0; }
 .pf-verdict .verdict { flex: 1 1 18rem; }
 .pf-card__actions > .verify { flex: 1 1 24rem; }
-.pf-share.is-copied { border-color: var(--anchored); }
+.pf-share.is-copied { border-color: var(--lagoon); color: var(--lagoon-ink); }
 @media (max-width: 40rem) { .pf-ask .gm-btn, .pf-share { width: 100%; } }
 
 /* ---- Body: trail + aside ---- */

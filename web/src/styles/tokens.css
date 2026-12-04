@@ -45,6 +45,22 @@
      and "dusk", a lifted tint of the violet ink for help and neutral info. Never for status. */
   --blaze-wash: #FFF3EA;
   --dusk: #5B5A8A;  --dusk-ink: #3F3D66;  --dusk-soft: #ECEAF4;
+  /* Extended palette (v2). Coral = perks and social wins (always a fill with ink text).
+     Plum = the Staff mark. Plum night = a few celebration surfaces (profile credential band,
+     win band, genome tile); ink stays the base everywhere else. Lagoon = confirmations only
+     ("it worked": saved, copied, linked, claimed; "live / connected"). Never a mark kind,
+     a large background or decoration. */
+  --gm-plum-night: #4A1C3A;
+  --coral: #FF8E7E;  --coral-ink: #9E3B2E;  --coral-soft: #FFE6E0;  --on-coral: #14121F;
+  --plum: #7A2E5E;   --plum-ink: #7A2E5E;   --plum-soft: #F4E3EC;   --on-plum: #F5F0E6;
+  --plum-night: #4A1C3A; --on-plum-night: #F5F0E6; --plum-night-muted: #E9B9D3;
+  --lagoon: #2A7486; --lagoon-ink: #1E5F6B; --lagoon-soft: #DDEFF0; --on-lagoon: #F5F0E6; --lagoon-inverse: #6CC3CF;
+  /* Mark kinds: attended = blaze, won = gold, staff = plum, speaker = dusk; perk = coral */
+  --mark-attended: var(--blaze); --mark-attended-ink: var(--blaze-ink); --mark-attended-soft: var(--blaze-soft);
+  --mark-won: var(--gold); --mark-won-ink: var(--weaving-ink); --mark-won-soft: var(--gold-soft);
+  --mark-staff: var(--plum); --mark-staff-ink: var(--plum-ink); --mark-staff-soft: var(--plum-soft); --on-mark-staff: var(--on-plum);
+  --mark-speaker: var(--dusk); --mark-speaker-ink: var(--dusk-ink); --mark-speaker-soft: var(--dusk-soft);
+  --mark-perk: var(--coral); --mark-perk-ink: var(--coral-ink); --mark-perk-soft: var(--coral-soft);
   --on-blaze: #14121F;        /* text on blaze fills */
   --edge: #14121F;            /* stamp edge of primary buttons */
   --strand: #14121F;          /* second helix strand */
@@ -159,6 +175,15 @@
     --gold-soft: rgba(242, 184, 75, .14);
     --blaze-wash: #392B2B;
     --dusk: #9C9BD0;  --dusk-ink: #C7C5EE;  --dusk-soft: #36374A;
+    --coral: #FF9A8C;  --coral-ink: #FFB3A8;  --coral-soft: rgba(255,154,140,.14); --on-coral: #14121F;
+    --plum: #D88BBA;   --plum-ink: #E7A9CE;   --plum-soft: rgba(216,139,186,.14); --on-plum: #14121F;
+    --plum-night: #62264D; --on-plum-night: #F5F0E6; --plum-night-muted: #EDC6DB;
+    --lagoon: #6CC3CF; --lagoon-ink: #8FD3DC; --lagoon-soft: rgba(108,195,207,.14); --on-lagoon: #14121F; --lagoon-inverse: #2A7486;
+    --mark-attended: var(--blaze); --mark-attended-ink: var(--blaze-ink); --mark-attended-soft: var(--blaze-soft);
+    --mark-won: var(--gold); --mark-won-ink: var(--weaving-ink); --mark-won-soft: var(--gold-soft);
+    --mark-staff: var(--plum); --mark-staff-ink: var(--plum-ink); --mark-staff-soft: var(--plum-soft); --on-mark-staff: var(--on-plum);
+    --mark-speaker: var(--dusk); --mark-speaker-ink: var(--dusk-ink); --mark-speaker-soft: var(--dusk-soft);
+    --mark-perk: var(--coral); --mark-perk-ink: var(--coral-ink); --mark-perk-soft: var(--coral-soft);
     --on-blaze: #14121F;
     --edge: #F5F0E6;
     --strand: #F5F0E6;
@@ -195,6 +220,15 @@
     --gold-soft: rgba(242, 184, 75, .14);
   --blaze-wash: #392B2B;
   --dusk: #9C9BD0;  --dusk-ink: #C7C5EE;  --dusk-soft: #36374A;
+  --coral: #FF9A8C;  --coral-ink: #FFB3A8;  --coral-soft: rgba(255,154,140,.14); --on-coral: #14121F;
+  --plum: #D88BBA;   --plum-ink: #E7A9CE;   --plum-soft: rgba(216,139,186,.14); --on-plum: #14121F;
+  --plum-night: #62264D; --on-plum-night: #F5F0E6; --plum-night-muted: #EDC6DB;
+  --lagoon: #6CC3CF; --lagoon-ink: #8FD3DC; --lagoon-soft: rgba(108,195,207,.14); --on-lagoon: #14121F; --lagoon-inverse: #2A7486;
+  --mark-attended: var(--blaze); --mark-attended-ink: var(--blaze-ink); --mark-attended-soft: var(--blaze-soft);
+  --mark-won: var(--gold); --mark-won-ink: var(--weaving-ink); --mark-won-soft: var(--gold-soft);
+  --mark-staff: var(--plum); --mark-staff-ink: var(--plum-ink); --mark-staff-soft: var(--plum-soft); --on-mark-staff: var(--on-plum);
+  --mark-speaker: var(--dusk); --mark-speaker-ink: var(--dusk-ink); --mark-speaker-soft: var(--dusk-soft);
+  --mark-perk: var(--coral); --mark-perk-ink: var(--coral-ink); --mark-perk-soft: var(--coral-soft);
   --on-blaze: #14121F;
   --edge: #F5F0E6;
   --strand: #F5F0E6;
@@ -221,6 +255,13 @@
   --anchored: #14121F; --anchored-ink: #14121F; --anchored-soft: #EDE6D8; --on-anchored: #F5F0E6;
   --weaving: #B87500;  --weaving-ink: #8A5600;  --weaving-soft: #FBEBC8;
   --snag: #E0244F;     --snag-ink: #B0163B;     --snag-soft: #FDE2E8;
+  --coral: #FF8E7E; --coral-ink: #9E3B2E; --coral-soft: #FFE6E0; --on-coral: #14121F; --plum: #7A2E5E; --plum-ink: #7A2E5E; --plum-soft: #F4E3EC; --on-plum: #F5F0E6;
+  --plum-night: #4A1C3A; --on-plum-night: #F5F0E6; --plum-night-muted: #E9B9D3; --lagoon: #2A7486; --lagoon-ink: #1E5F6B; --lagoon-soft: #DDEFF0; --on-lagoon: #F5F0E6; --lagoon-inverse: #6CC3CF;
+  --mark-attended: var(--blaze); --mark-attended-ink: var(--blaze-ink); --mark-attended-soft: var(--blaze-soft);
+  --mark-won: var(--gold); --mark-won-ink: var(--weaving-ink); --mark-won-soft: var(--gold-soft);
+  --mark-staff: var(--plum); --mark-staff-ink: var(--plum-ink); --mark-staff-soft: var(--plum-soft); --on-mark-staff: var(--on-plum);
+  --mark-speaker: var(--dusk); --mark-speaker-ink: var(--dusk-ink); --mark-speaker-soft: var(--dusk-soft);
+  --mark-perk: var(--coral); --mark-perk-ink: var(--coral-ink); --mark-perk-soft: var(--coral-soft);
   --shadow-1: 0 1px 0 rgba(20,18,31,.06), 0 1px 3px rgba(20,18,31,.08);
   --shadow-2: 0 2px 4px rgba(20,18,31,.06), 0 10px 24px -8px rgba(20,18,31,.18);
   --shadow-3: 0 4px 8px rgba(20,18,31,.06), 0 28px 56px -20px rgba(20,18,31,.35);

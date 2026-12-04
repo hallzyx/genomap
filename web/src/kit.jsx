@@ -199,7 +199,7 @@ const ToastContext = createContext(() => {});
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
-  const push = useCallback((title, detail, tone = "onchain") => {
+  const push = useCallback((title, detail, tone = "ok") => {
     const id = Math.random().toString(36).slice(2);
     setToasts((list) => [...list.slice(-2), { id, title, detail, tone }]);
     setTimeout(() => setToasts((list) => list.filter((item) => item.id !== id)), 5200);
@@ -209,7 +209,7 @@ export function ToastProvider({ children }) {
     {children}
     {createPortal(<div className="toasts" role="status" aria-live="polite">
       {toasts.map((toast) => <div key={toast.id} className={`gm-toast gm-toast--${toast.tone}`}>
-        <i className="gm-toast__dot" />
+        <i className="gm-toast__dot" aria-hidden="true">{toast.tone === "ok" ? <Icon name="check" className="" /> : null}</i>
         <div><strong>{toast.title}</strong>{toast.detail ? <span>{toast.detail}</span> : null}</div>
         <button type="button" onClick={() => setToasts((list) => list.filter((item) => item.id !== toast.id))} aria-label={t("common.close")}><Icon name="x" /></button>
       </div>)}

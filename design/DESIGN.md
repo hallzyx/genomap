@@ -112,7 +112,7 @@ A second, grounded metaphor sits underneath: **trail blazes**, the paint marks h
 - **Survey Ink `#14121F`**: a violet-black. It's the proof strand, the text and the stamp edge on buttons.
 - **Trail Blaze `#FF6A2B`**: the one warm voice. It's used for the trail, primary actions, the "you are here" node and what's new. Never decoration.
 - **Night Survey `#0F0E17`**: the dark theme, a topographic map read by headlamp. Blaze lifts to `#FF7A3D`.
-- **One family, not a rainbow.** The palette is **blaze orange (the voice) + survey ink and field paper (the neutrals) + a gold accent** (analogous to blaze, used for winners and for "in progress"). Errors alone use a warm red. There are no greens, blues or purples. Rough proportions: ~70% paper/ink neutrals, ~20% blaze, ~10% gold and red combined.
+- **One family, not a rainbow.** The palette is **blaze orange (the voice) + survey ink and field paper (the neutrals) + a gold accent** (analogous to blaze, used for winners and for "in progress"), plus the **extended palette** below: coral, plum, plum night and lagoon, each with one job. Errors alone use a warm red. There are no greens. Rough proportions: **60** paper/ink neutrals · **20** blaze · **10** gold + coral · **7** plums · **3** lagoon.
 - **Status is weight, not hue.** The strongest proof, *on-chain*, is the **solid ink strand** filled in, with a blaze knot inside (cream fill in the dark theme). *Verified* is a quieter warm-gray outline. *Pending* is amber with moving dashes. *Failed* is red with broken dashes. A status therefore reads from its fill weight, edge pattern and glyph, never from color alone.
 
 Each status also has its **own shape and glyph**, so color is never the only signal (WCAG 1.4.1):
@@ -133,11 +133,26 @@ Each status also has its **own shape and glyph**, so color is never the only sig
 | `--dusk-ink` | `#3F3D66` | `#C7C5EE` | Readable dusk | "What's this?" text and `.note--info` text | |
 | `--dusk-soft` | `#ECEAF4` | `#2C2A3E` | Dusk background | The help explanation and `.note--info` | |
 
-So the family stays **blaze (voice) + ink/paper (neutrals) + gold (wins and in-progress) + red (errors only)**. Dusk is ink with the lights turned up, and the wash is blaze at whisper volume. Each screen should still read as about 70% neutrals, with a single blaze focal point.
+**Extended palette (v2).** Four tones that give each kind of mark and each happy moment a colour, without taking the voice from blaze. Tokens in `tokens.css` (light, both dark blocks and the light island): `--coral*`, `--plum*`, `--plum-night` (+ `--on-plum-night`, `--plum-night-muted`), `--lagoon*` (+ `--on-lagoon`, `--lagoon-inverse` for the dot on ink/cream toasts), and the kind map `--mark-attended|won|staff|speaker|perk` (each with `-ink` and `-soft`).
+
+| Token | Light fill / ink / soft | Dark fill / ink / soft | Role | Never |
+|---|---|---|---|---|
+| `--coral` | `#FF8E7E` / `#9E3B2E` / `#FFE6E0` | `#FF9A8C` / `#FFB3A8` / coral 14% | **Perks and social wins**: unlocked-perk icon and chip, the perk spotlight on Home, the claim code stub, requirement met. Always a **fill with ink text** (and an ink edge on small fills). | Errors, text on paper, buttons |
+| `--plum` | `#7A2E5E` / `#7A2E5E` / `#F4E3EC` | `#D88BBA` / `#E7A9CE` / plum 14% | **The Staff mark** (organized): kind dot, kind tag, pass band, filter swatch, helix node | Anything that isn't Staff |
+| `--plum-night` | `#4A1C3A`, paper text | `#62264D` (lifted so it separates from the slate `#25272B`/`#313439`), paper text | **A few celebration surfaces only**: the public-profile credential band, the genome tile, the win band on a pass. Ink stays the base everywhere else. | Body surfaces, controls, the on-chain pill |
+| `--lagoon` | `#2A7486` / `#1E5F6B` / `#DDEFF0` | `#6CC3CF` / `#8FD3DC` / lagoon 14% | **Confirmation only**: "it worked" (saved, copied, wallet linked, key created, perk claimed, toasts) and "live / connected" (live dot) | A mark kind, large backgrounds, decoration, verified/pending/failed states |
+
+Mark kinds: **Attended = blaze** (tint dot), **Won = gold** (solid), **Staff = plum** (solid), **Speaker = dusk** (outlined tint, dotted pass band). Each kind keeps its own icon (pin, trophy, badge, mic) and fill shape, so they stay apart without colour. Speaker takes **dusk** rather than coral (coral is perks, so a perk and a talk would read alike) or lagoon (lagoon means "it worked"): dusk is the existing cool, low-chroma tint, distinct from plum by hue and from blaze/gold by temperature. Dusk still means help when it is the "?" ring.
+
+**Lagoon rule.** Lagoon says one thing: *that went through*. Use it on success toasts (`.gm-toast--ok`, a check in a lagoon dot, now the default tone), `.gm-banner--ok`, `is-copied` buttons, the claimed-perk chip, the fresh-key panel and the live dot. Verified (warm gray), pending (amber) and failed (red) keep their colours and shapes.
+
+**Coral vs. error red.** Coral (`#FF8E7E`) and snag (`#E0244F`) are ΔE76 36 apart (≈20 under deuteranopia). Coral is always a solid fill with ink text and a perk/gift/sparkle icon; errors keep the "!" glyph and the dashed edge, so they never depend on hue.
+
+So the family stays **blaze (voice) + ink/paper (neutrals) + gold (wins and in-progress) + red (errors only)**, with the extended tones as accents. Dusk is ink with the lights turned up, and the wash is blaze at whisper volume. Each screen should still read as about 70% neutrals, with a single blaze focal point.
 
 **Palette rules**
 1. **One dominant color per screen: blaze.** There is one blaze fill per view: the primary button, or the spotlight icon plus its button. Unlocked-perk icons and the active nav item are small exceptions that mark "this is yours / you are here".
-2. **No new hues.** Need a new background? Use `--surface-2`, `--blaze-wash` or `--dusk-soft`. No greens, blues or purples beyond dusk.
+2. **No new hues beyond the extended palette.** Need a new background? Use `--surface-2`, `--blaze-wash`, `--dusk-soft`, or the soft tint of the role you are showing. No greens. Lagoon only for confirmations.
 3. **Status is weight and shape, not hue** (table below). Help is dusk, never a status color.
 4. **Gold means a win or "anchoring…"**, and nothing else.
 5. **Red (`--snag*`) means errors and destructive actions only.**
@@ -189,6 +204,25 @@ Token names: `--signed*`, `--anchored*` (plus `--on-anchored`, the text on the s
 | text / blaze-wash (spotlight) | #14121F on #FFF3EA | 16.95:1 | AAA |
 | text-3 / blaze-wash | #6A6575 on #FFF3EA | 5.16:1 | AA |
 | blaze-ink (spotlight kicker) / blaze-wash | #AE3A0A on #FFF3EA | 5.65:1 | AA |
+| Extended (light): ink on coral | #14121F on #FF8E7E | 8.29:1 | AAA |
+| coral-ink / coral-soft | #9E3B2E on #FFE6E0 | 5.66:1 | AA |
+| paper on plum (staff fill) | #F5F0E6 on #7A2E5E | 7.77:1 | AAA |
+| plum-ink / plum-soft | #7A2E5E on #F4E3EC | 7.16:1 | AAA |
+| paper / plum night | #F5F0E6 on #4A1C3A | 12.18:1 | AAA |
+| muted band text / plum night | #E9B9D3 on #4A1C3A | 8.13:1 | AAA |
+| gold / plum night (win band) | #F2B84B on #4A1C3A | 7.73:1 | AAA |
+| lagoon-ink / lagoon-soft | #1E5F6B on #DDEFF0 | 6.09:1 | AA |
+| lagoon border / surface | #2A7486 on #FFFDF8 | 5.24:1 | UI ≥ 3:1 |
+| toast check: ink on lagoon-inverse | #14121F on #6CC3CF | 9.11:1 | AAA |
+| speaker: dusk-ink / dusk-soft | #3F3D66 on #ECEAF4 | 8.52:1 | AAA |
+| Extended (dark, slate surface #313439): ink on coral | #14121F on #FF9A8C | 9.03:1 | AAA |
+| coral-ink / coral-soft | #FFB3A8 on #4E4245 | 5.60:1 | AA |
+| ink on plum | #14121F on #D88BBA | 7.33:1 | AAA |
+| plum-ink / plum-soft | #E7A9CE on #48404B | 5.20:1 | AA |
+| paper / plum night | #F5F0E6 on #62264D | 9.71:1 | AAA |
+| gold / plum night | #F2B84B on #62264D | 6.16:1 | AA |
+| lagoon-ink / lagoon-soft | #8FD3DC on #39484E | 5.66:1 | AA |
+| toast check: cream on lagoon-inverse | #F5F0E6 on #2A7486 | 4.69:1 | AA |
 | Dark: dusk-ink / dusk-soft | #C7C5EE on #2C2A3E | 8.39:1 | AAA |
 | dusk-ink / surface | #C7C5EE on #1A1826 | 10.52:1 | AAA |
 | dusk / surface | #9C9BD0 on #1A1826 | 6.66:1 | AA |
@@ -270,7 +304,7 @@ Moved to **`COMPONENTS.md`**. That file covers the `gm-*` classes from `componen
 2. **A mark lights up.** When a record is anchored, its node pops in with a spring scale (`gm-ignite`), sends out three ripple rings (`gm-ripple`), the card gets a blaze glow, and an ink toast says *New mark on your trail · Anchored on Stellar just now*.
 3. **Wallet-link ceremony.** It slows down on purpose. Two strands (you, wallet) draw toward each other and tie into a node inside a slowly turning ink dashed ring. The heading is "This wallet becomes your anchor. For good." The full public key shows in mono, the user ticks two plain-language acknowledgements, then **presses and holds** for about 1.6 s to link (no single accidental click). Next comes a free Freighter signature to prove ownership, then a "linked" state. Reassurance is built in: "It's free and moves no money. Genomap will never ask for your secret phrase."
 4. **Validator reveal.** The search bar is stamped like a button. The result card arrives with a single blaze scan line, then its rows rise in one by one: identity, bio, plain-language facts ("Won a hackathon · 1 month ago"), mini trail, and the double-edged "Matches the Stellar network" banner.
-5. **Public profile as a credential** (`/v/:handle`, `web/src/pages/Validate.jsx`, `styles/profile.css`). An ID-style card: an ink (cream in dark) band with "Builder trail · Stellar testnet", a **genome tile** (`GenomeAvatar` in `marks.jsx`: an ink tile like the favicon, with blaze and cream strands whose angle, twists and contours come from an FNV hash of the wallet or handle, so it is unique and stable; the strands open up as marks pile up, and with no marks it is a dotted line to a hollow node), the name, handle, wallet with copy, and a seal that only claims what the data shows (on-chain pill "On Stellar · 12 of 13", "Signed by organizers", or "Matches Stellar" after a check). Four numbers (marks, wins in gold, on Stellar, organizers), then the **genome strip** (`GenomeStrip`): the whole trail as one horizontal helix, oldest left, one node per mark on a crossing (gold = win, ink = on-chain, outline = signed, blaze ring = latest), with year ticks. The one primary action, "Check against Stellar", sits on `--blaze-wash`. Below, a single helix spine runs through the trail grouped by year; each row opens in place (who signed, date, proof, transaction, the Stellar check result) and can open the full pass sheet. An aside lists who signed and "How to verify". No new tokens: the tile uses the raw `--gm-*` palette so it looks the same in both themes. The tab title and meta description carry the builder's name; real Open Graph previews need the server to render meta tags (see §11).
+5. **Public profile as a credential** (`/v/:handle`, `web/src/pages/Validate.jsx`, `styles/profile.css`). An ID-style card: a plum-night band with "Builder trail · Stellar testnet", a **genome tile** (`GenomeAvatar` in `marks.jsx`: a plum-night tile whose knots take the colours of the kinds the builder holds, with blaze and cream strands whose angle, twists and contours come from an FNV hash of the wallet or handle, so it is unique and stable; the strands open up as marks pile up, and with no marks it is a dotted line to a hollow node), the name, handle, wallet with copy, and a seal that only claims what the data shows (on-chain pill "On Stellar · 12 of 13", "Signed by organizers", or "Matches Stellar" after a check). Four numbers (marks, wins in gold, on Stellar, organizers), then the **genome strip** (`GenomeStrip`): the whole trail as one horizontal helix, oldest left, one node per mark on a crossing (gold = win, ink = on-chain, outline = signed, blaze ring = latest), with year ticks. The one primary action, "Check against Stellar", sits on `--blaze-wash`. Below, a single helix spine runs through the trail grouped by year; each row opens in place (who signed, date, proof, transaction, the Stellar check result) and can open the full pass sheet. An aside lists who signed and "How to verify". The tile uses `--plum-night` (lifted in dark) and the raw `--gm-*` strands. Genome-strip nodes use the kind colours (gold win, plum staff, dusk speaker; attended nodes keep the trust fill). The tab title and meta description carry the builder's name; real Open Graph previews need the server to render meta tags (see §11).
 
 ---
 

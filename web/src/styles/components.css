@@ -219,7 +219,7 @@
   border-radius: 6px; background: var(--surface-2); color: var(--text);
 }
 .gm-role--won { background: var(--blaze); color: #14121F; }
-.gm-role--staff { background: var(--text); color: var(--bg); }
+.gm-role--staff { background: var(--mark-staff); color: var(--on-mark-staff); }
 
 .gm-role--speaker { background: var(--signed-soft); color: var(--signed-ink); box-shadow: inset 0 0 0 1.5px var(--signed); }
 
@@ -290,6 +290,9 @@
 .gm-toast__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--blaze); box-shadow: 0 0 0 4px rgba(255,106,43,.3); }
 .gm-toast--onchain .gm-toast__dot { background: var(--blaze); box-shadow: 0 0 0 4px rgba(255,106,43,.3); }
 .gm-toast--failed .gm-toast__dot { background: #FF5C7F; box-shadow: 0 0 0 4px rgba(255,92,127,.3); }
+/* "It worked": the lagoon confirmation, with a check so colour is never the only cue */
+.gm-toast--ok .gm-toast__dot { width: 20px; height: 20px; display: grid; place-items: center; background: var(--lagoon-inverse); color: var(--surface-inverse); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lagoon-inverse) 30%, transparent); }
+.gm-toast--ok .gm-toast__dot svg { width: 11px; height: 11px; }
 .gm-toast button { background: none; border: 0; color: inherit; font: 600 var(--fs-xs)/1 var(--font-body); text-decoration: underline; cursor: pointer; }
 
 /* ---- Banner (inline alerts) --------------------------------------------------- */
@@ -297,6 +300,8 @@
 .gm-banner--failed { --c: var(--snag); --c-soft: var(--snag-soft); border-style: dashed; }
 .gm-banner--pending { --c: var(--weaving); --c-soft: var(--weaving-soft); }
 .gm-banner--onchain { --c: var(--anchored); --c-soft: var(--anchored-soft); border-style: double; border-width: 4px; }
+.gm-banner--ok { --c: var(--lagoon); --c-soft: var(--lagoon-soft); color: var(--text); }
+.gm-banner--ok > .icon, .gm-banner--ok > svg { color: var(--lagoon-ink); }
 .gm-banner strong { display: block; margin-bottom: 2px; }
 
 /* ---- Empty state --------------------------------------------------------- */

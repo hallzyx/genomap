@@ -89,8 +89,8 @@ function SetupView() {
 
 /* ---------- Home: one next step and a small snapshot ---------- */
 
-function Spotlight({ kicker, title, children, action, secondary, icon = "trail" }) {
-  return <section className="spotlight" aria-labelledby="spot-title">
+function Spotlight({ kicker, title, children, action, secondary, icon = "trail", tone = "" }) {
+  return <section className={`spotlight${tone ? ` spotlight--${tone}` : ""}`} aria-labelledby="spot-title">
     <span className="spotlight__icon" aria-hidden="true"><Icon name={icon} /></span>
     <div className="spotlight__text">
       {kicker ? <span className="spotlight__kicker">{kicker}</span> : null}
@@ -114,7 +114,7 @@ function NextStep({ profile, marks }) {
   }
   const unlocked = perks.find((perk) => perkState(perk) === "unlocked");
   if (unlocked) {
-    return <Spotlight icon="sparkle" kicker={t("home.perkKicker")} title={unlocked.title}
+    return <Spotlight icon="sparkle" tone="perk" kicker={t("home.perkKicker")} title={unlocked.title}
       action={<Link className="gm-btn gm-btn--primary" to={`/app/perks?open=${unlocked.id}`}>{t("home.perkSee")}</Link>}>
       {t("home.perkBy", { org: unlocked.organizer })}
     </Spotlight>;

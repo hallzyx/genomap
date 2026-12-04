@@ -114,7 +114,7 @@ function PerkRow({ perk, onOpen }) {
   const { t } = useI18n();
   const state = perkState(perk);
   const met = perk.progress.filter((rule) => rule.have >= rule.count).length;
-  return <ListRow onClick={() => onOpen(perk)} tone={state === "unlocked" ? "spot" : ""}
+  return <ListRow onClick={() => onOpen(perk)} tone={state === "unlocked" ? "perk" : ""}
     lead={<span className={`perk-icon perk-icon--${state}`} aria-hidden="true"><Icon name={state === "claimed" ? "ticket" : "gift"} /></span>}
     title={perk.title}
     meta={<span className="perk-meta">{perk.organizer}{state === "locked" ? <> · {t("perks.metN", { have: met, n: perk.progress.length })}</> : null}</span>}
@@ -323,7 +323,7 @@ export function ManagePerks({ moderator = false }) {
             const used = perk.claims ? perk.claims.length : perk.limit == null ? null : perk.limit - (perk.remaining ?? 0);
             const claimsText = perk.limit == null ? `${used ?? "—"} ${t("perks.claimsUnlimited")}` : `${used ?? 0} ${t("perks.claimsOf", { total: perk.limit })}`;
             return <ListRow key={perk.id} onClick={() => setOpenId(perk.id)} title={perk.title}
-              lead={<span className={`perk-icon${active ? "" : " perk-icon--archived"}`} aria-hidden="true"><Icon name={active ? "gift" : "archive"} /></span>}
+              lead={<span className={`perk-icon${active ? " perk-icon--offered" : " perk-icon--archived"}`} aria-hidden="true"><Icon name={active ? "gift" : "archive"} /></span>}
               meta={moderator ? `${perk.organizer} · ${claimsText}` : claimsText}
               trailing={active ? null : <span className="perk-state perk-state--archived">{t("perks.archived")}</span>} />;
           })}</ListGroup>}

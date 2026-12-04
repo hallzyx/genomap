@@ -126,7 +126,7 @@ function Credential({ data, stats, verify, onCheck, onDetails }) {
     </div>
     <div className="pf-card__main gm-topo">
       <div className="pf-id">
-        <GenomeAvatar seed={seed} marks={marks.length} />
+        <GenomeAvatar seed={seed} marks={marks.length} kinds={KINDS.filter((kind) => marks.some((mark) => mark.kind === kind))} />
         <div className="pf-id__text">
           <h1 id="profile-name" className="pf-id__name">{data.name}</h1>
           <div className="pf-id__meta">
@@ -151,6 +151,8 @@ function Credential({ data, stats, verify, onCheck, onDetails }) {
         <p className="pf-genome__since">{t("validate.since", { when: month(stats.first) })} · {t("validate.latestMark", { when: ago(stats.last) })}</p>
         <ul className="pf-legend" aria-hidden="true">
           {stats.wins ? <li><i className="pf-legend__dot is-win" />{t("validate.legend.win")}</li> : null}
+          {marks.some((mark) => mark.kind === "staff") ? <li><i className="pf-legend__dot is-staff" />{t("passport.kinds.staff")}</li> : null}
+          {marks.some((mark) => mark.kind === "speaker") ? <li><i className="pf-legend__dot is-speaker" />{t("passport.kinds.speaker")}</li> : null}
           {stats.onchain ? <li><i className="pf-legend__dot is-onchain" />{t("validate.legend.onchain")}</li> : null}
           {stats.onchain < stats.total ? <li><i className="pf-legend__dot is-verified" />{t("validate.legend.signed")}</li> : null}
           <li><i className="pf-legend__dot is-latest" />{t("validate.legend.latest")}</li>
