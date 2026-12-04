@@ -58,28 +58,35 @@ The Landing page is out of scope. The owner loves it, so it is not touched.
 - The public profile had a hero, stat boxes, a mini trail, a verify banner, the full verify table and the passport. That made 10 headings.
 - Too many type sizes (9 to 10), plus role badges, chips and pills on the same line.
 
-### After (this redesign, measured on the working tree)
+### After (measured on the working tree, demo seed, Chromium)
+
+The `sizes` column skips text that is visually hidden (`.gm-sr`, `aria-hidden`, 0 px). An earlier run counted it, which explains why some older numbers were one higher.
 
 | Screen (route) | ctrls 1440 | fold 1440 | boxes | sizes | h | height 1440 | height 390 |
 |---|---|---|---|---|---|---|---|
-| Profile `/v/:name` | 16 | 12 | 2 | 10 | 2 | 1415 | 1678 |
+| Profile `/v/:name` | 16 | 12 | 2 | 6 | 2 | 1411 | 1680 |
 | Builder home `/app` | 3 | 3 | 1 | 7 | 3 | 900 | 941 |
-| Builder trail `/app/trail` | 14 | 14 | 0 | 6 | 1 | 971 | 1325 |
+| Builder trail `/app/trail` | 14 | 14 | 0 | 5 | 1 | 971 | 1325 |
 | Builder perks `/app/perks` | 8 | 8 | 2 | 4 | 1 | 900 | 1036 |
-| Builder code `/app/code` | 1 | 1 | 2 | 6 | 1 | 929 | 1035 |
-| Account hub `/app/account` | 4 | 4 | 1 | 5 | 1 | 900 | 884 |
+| Builder code `/app/code` | 1 | 1 | 2 | 5 | 1 | 929 | 1035 |
+| Account hub `/app/account` | 4 | 4 | 1 | 4 | 1 | 900 | 884 |
 | Account › profile | 4 | 4 | 2 | 5 | 2 | 900 | 1024 |
 | Account › agents | 2 | 2 | 1 | 5 | 2 | 900 | 970 |
-| Setup step 1 `/app/setup` | 3 | 3 | 1 | 7 | 2 | 900 | 1021 |
-| Setup step 2 (ceremony) | 4 | 4 | 1 | 8 | 2 | 1073 | 1223 |
-| Organizer check-in `/app` | 10 | 10 | 2 | 7 | 2 | 900 | 1255 |
-| Organizer events | 6 | 6 | 1 | 5 | 1 | 900 | 948 |
+| Setup step 1 `/app/setup` | 3 | 3 | 1 | 6 | 2 | 900 | 1021 |
+| Setup step 2 (ceremony) | 4 | 4 | 1 | 7 | 2 | 1029 | 1213 |
+| Organizer check-in `/app` | 10 | 10 | 2 | 6 | 2 | 900 | 1202 |
+| Organizer events | 6 | 6 | 1 | 3 | 1 | 900 | 948 |
 | Organizer perks | 5 | 5 | 1 | 3 | 1 | 900 | 844 |
-| Organizer new perk (step 1) | 5 | 5 | 1 | 7 | 2 | 949 | 1065 |
-| Moderator requests | 3 | 3 | 1 | 5 | 1 | 900 | 844 |
+| Organizer new perk (step 1) | 5 | 5 | 1 | 6 | 2 | 949 | 1065 |
+| Moderator requests | 3 | 3 | 1 | 4 | 1 | 900 | 844 |
 | Moderator perks | 5 | 5 | 1 | 3 | 1 | 900 | 862 |
 | Recruiter home | 4 | 4 | 3 | 6 | 2 | 900 | 928 |
 | Recruiter agents | 6 | 6 | 1 | 5 | 2 | 902 | 1041 |
+
+**What closed the last three gaps:**
+- **Profile, 10 → 6 sizes.** The section title now uses `--fs-md`, like app blocks. The "Don't take our word for it" text moved to `--fs-base`. Chip counts inherit the chip size instead of using 10 px.
+- **Ceremony, 8 → 7 sizes.** The statement uses `--fs-lg`, the sheet and spotlight title size. Stepper numbers use `--fs-xs`. The press-and-hold logic is untouched.
+- **Check-in at 390, 1255 → 1202 px with one signed mark.** "Change event" sits next to the date. The card padding is tighter on phones. "Just signed" shows at most 3 rows on phones, so the page no longer grows past that.
 
 On the trail and the profile, the controls are the mark rows themselves. Each row is one button that opens a sheet.
 

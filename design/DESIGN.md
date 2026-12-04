@@ -17,7 +17,7 @@ Files in this folder:
 | `PERSONAS.md`, `REDESIGN.md`, `AUDIT.md` | Who we design for, the redesign rounds, and the first UX audit. |
 | `preview.html` | Living style guide plus mock screens. Open it straight from disk; no build step. Supports `?theme=light|dark` and `?lang=en|es`. |
 | `contrast.cjs` | The script that produced the contrast table below (`node contrast.cjs`). |
-| `screenshots/` | Rendered checks at 390 px and 1440 px, light and dark, plus Spanish and reduced-motion captures. `app-*` files are the signed-in app after the "less loaded" pass. |
+| `screenshots/` | Small (128-color) captures, about 3 MB in total. `hero-*` is the Landing hero. `preview-*` is the full `preview.html` style guide at half size. `app-*` is the signed-in app after the "less loaded" pass (1440, 390, and Spanish at 360), including sheets, steps, empty states and toasts. |
 
 This file is the **brand book**: concept, logo, color, type, layout, motion and accessibility. How screens are put together lives in `COMPONENTS.md`, and which screen does what lives in `IA.md`.
 
