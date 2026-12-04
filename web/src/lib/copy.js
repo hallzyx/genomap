@@ -90,6 +90,8 @@ export const copy = {
       },
      
       date: "Date", proof: "Proof", notYet: "Not on Stellar yet",
+      status: "Status", whatSeal: "What does this stamp mean?", fullProof: "Full proof", copyProof: "Copy proof", txFull: "Stellar transaction",
+      stamp: { onchain: "Anchored on Stellar", verified: "Signed · Genomap", pending: "Anchoring on Stellar", failed: "Not anchored" },
       attendance: "Attended", winner: "Won", staff: "Staff", speaker: "Speaker",
       onchain: "On-chain", verified: "Verified", pending: "Anchoring…", failed: "Didn't anchor",
       by: "Signed by {org}", tx: "View on Stellar", anchor: "Anchor on Stellar", retry: "Retry", needsWallet: "Signed and safe in Genomap. It can go on Stellar once this person links a wallet.",
@@ -363,6 +365,8 @@ export const copy = {
       },
      
       date: "Fecha", proof: "Prueba", notYet: "Aún no está en Stellar",
+      status: "Estado", whatSeal: "¿Qué significa este sello?", fullProof: "Prueba completa", copyProof: "Copiar prueba", txFull: "Transacción en Stellar",
+      stamp: { onchain: "Anclado en Stellar", verified: "Firmado · Genomap", pending: "Anclando en Stellar", failed: "No se ancló" },
       attendance: "Asistió", winner: "Ganó", staff: "Staff", speaker: "Ponente",
       onchain: "En Stellar", verified: "Verificado", pending: "Anclando…", failed: "No se ancló",
       by: "Firmado por {org}", tx: "Ver en Stellar", anchor: "Anclar en Stellar", retry: "Reintentar", needsWallet: "Firmada y a salvo en Genomap. Podrá ir a Stellar cuando esta persona una su wallet.",

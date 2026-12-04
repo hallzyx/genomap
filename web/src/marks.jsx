@@ -1,6 +1,6 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Empty, ErrorNote, Icon, KindTag, KIND_ICON, Pill, explorer, shortHash } from "./ui.jsx";
-import { Facts, Help, Sheet } from "./kit.jsx";
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CopyButton, Empty, ErrorNote, Icon, KIND_ICON, explorer, shortHash } from "./ui.jsx";
+import { Disclosure, Facts, Help, Sheet } from "./kit.jsx";
 import { useI18n } from "./lib/i18n.jsx";
 
 export const markState = (mark, flags = {}) =>
@@ -9,30 +9,98 @@ export const markState = (mark, flags = {}) =>
 export const KINDS = ["attendance", "winner", "staff", "speaker"];
 
 /**
- * One mark as a collectible pass: a kind band, the event, who signed it, then a perforated stub
- * with date, proof and the Stellar transaction. Shown in full only inside the mark sheet.
+ * A short, deterministic barcode drawn from the mark's commitment: same proof, same bars.
+ * Decorative (the proof itself is printed next to it and in "Full proof").
  */
-export function Pass({ mark, network, flags, showPerson = false, fresh = false }) {
+function Barcode({ value = "" }) {
+  const nibbles = value.replace(/[^0-9a-f]/gi, "").slice(0, 44);
+  const bars = [];
+  let x = 0;
+  const bar = (w, gap) => { bars.push(<rect key={bars.length} x={x} width={w} height="1" />); x += w + gap; };
+  bar(1, 1); bar(1, 2);
+  for (const char of nibbles) { const n = parseInt(char, 16); bar(1 + (n % 3), 1 + ((n >> 2) & 1)); }
+  bar(1, 1); bar(1, 0);
+  return <svg className="admit__bars" viewBox={`0 0 ${x} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true" focusable="false">{bars}</svg>;
+}
+
+const STAMP_GLYPH = { onchain: "stellar", verified: "check", pending: "stellar", failed: "bang" };
+
+/**
+ * The rubber stamp that seals the ticket. Its ink says the trust state: plum-night with the
+ * Stellar mark when anchored, warm grey when only signed, dashed amber while anchoring, dashed red
+ * when it didn't anchor. Decorative: the state is also in the ticket's text for assistive tech.
+ */
+function Stamp({ state, network, seed, eventDate = "" }) {
+  const { t } = useI18n();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const net = network === "testnet" ? "Testnet" : network ? "Mainnet" : "";
+  const top = t(`mark.stamp.${state}`).toUpperCase();
+  const bottom = ((state === "onchain" || state === "pending") && net ? net : eventDate.slice(0, 10).replace(/-/g, " · ")).toUpperCase();
+  const dashed = state === "pending" || state === "failed";
+  const ring = dashed ? { strokeDasharray: "5 3.2" } : {};
+  const glyph = STAMP_GLYPH[state];
+  const big = glyph === "stellar";
+  return <svg className={`admit__stamp stamp--${state}`} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <defs>
+      <path id={`top-${uid}`} d="M15.5 60a44.5 44.5 0 0 1 89 0" />
+      <path id={`bot-${uid}`} d="M8.5 60a51.5 51.5 0 0 0 103 0" />
+      <filter id={`ink-${uid}`} x="-4%" y="-4%" width="108%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed={seed % 997} result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.4 0 0 0 2.05" result="speckle" />
+        <feComposite in="rough" in2="speckle" operator="in" />
+      </filter>
+    </defs>
+    <g className="stamp__ink" filter={`url(#ink-${uid})`}>
+      <circle cx="60" cy="60" r="57" className="stamp__ring" style={ring} />
+      <circle cx="60" cy="60" r="37.5" className="stamp__ring stamp__ring--in" style={ring} />
+      <text className="stamp__arc" textAnchor="middle"><textPath href={`#top-${uid}`} startOffset="50%"
+        {...(top.length > 17 ? { textLength: 128, lengthAdjust: "spacing" } : {})}>{top}</textPath></text>
+      {bottom ? <text className="stamp__arc stamp__arc--sub" textAnchor="middle"><textPath href={`#bot-${uid}`} startOffset="50%">{bottom}</textPath></text> : null}
+      <circle cx="9.5" cy="60" r="1.7" className="stamp__dot" /><circle cx="110.5" cy="60" r="1.7" className="stamp__dot" />
+      <use href={`#i-${glyph}`} className={`stamp__glyph${state === "pending" ? " is-faint" : ""}`}
+        x={big ? 42 : 45} y={big ? 42 : 45} width={big ? 36 : 30} height={big ? 36 : 30} />
+    </g>
+  </svg>;
+}
+
+/**
+ * One mark as a sealed ticket: a kind band, the event in display type, receipt rows (date, who
+ * signed), a die-cut perforation, and a stub with the proof serial and a barcode drawn from it.
+ * A rubber stamp straddles the perforation and carries the trust state. It is a piece of paper
+ * in both themes (a light island), so it reads as an object on the sheet.
+ */
+export function Pass({ mark, network, flags, showPerson = false }) {
   const { t, date } = useI18n();
   const state = markState(mark, flags);
-  const proof = mark.commitment.slice(0, 8).toUpperCase();
-  return <article className={`pass pass--${mark.kind} pass--${state}${fresh ? " is-new" : ""}`}>
-    <div className="pass__band">
-      <KindTag kind={mark.kind} />
-      <Pill state={state} />
+  const seed = genomeSeed(mark.commitment);
+  const serial = mark.commitment.slice(0, 8).toUpperCase();
+  return <article className={`admit admit--${mark.kind} admit--${state}`} data-theme="light" style={{ "--stamp-rot": `${-5 - (seed % 9)}deg` }}>
+    <div className="admit__main">
+      <div className="admit__band">
+        <span className="admit__kind"><Icon name={KIND_ICON[mark.kind] ?? "pin"} />{t(`mark.${mark.kind}`)}</span>
+        <span className="admit__issuer" aria-hidden="true">Genomap</span>
+      </div>
+      <div className="admit__body">
+        <h3 className="admit__title">{mark.title}</h3>
+        <dl className="admit__rows">
+          <div><dt>{t("mark.date")}</dt><dd><time dateTime={mark.eventDate}>{date(mark.eventDate)}</time></dd></div>
+          <div><dt>{t("mark.signedBy")}</dt><dd>{mark.organizer}</dd></div>
+          {showPerson ? <div><dt>{t("mark.person")}</dt><dd>{mark.learnerName}</dd></div> : null}
+          <div className="gm-sr"><dt>{t("mark.status")}</dt><dd>{t(`mark.${state}`)}</dd></div>
+        </dl>
+      </div>
     </div>
-    <div className="pass__body">
-      <h3 className="pass__title">{mark.title}</h3>
-      <p className="pass__org">{showPerson ? <><Icon name="user" />{mark.learnerName}</> : t("mark.by", { org: mark.organizer })}</p>
+    <div className="admit__stub">
+      <dl className="admit__serial">
+        <div><dt>{t("mark.proof")}</dt><dd className="pass__mono">#{serial}</dd></div>
+        <div><dt>Stellar</dt><dd>{mark.hash
+          ? <span className="pass__mono">{shortHash(mark.hash)}</span>
+          : <span className="admit__muted">{t("mark.notYet")}</span>}</dd></div>
+      </dl>
+      <Barcode value={mark.commitment} />
     </div>
-    <div className="pass__perf" aria-hidden="true" />
-    <dl className="pass__stub">
-      <div><dt>{t("mark.date")}</dt><dd><time dateTime={mark.eventDate}>{date(mark.eventDate)}</time></dd></div>
-      <div><dt>{t("mark.proof")}</dt><dd className="pass__mono" title={mark.commitment}>#{proof}</dd></div>
-      <div className="pass__tx"><dt>Stellar</dt><dd>{mark.hash
-        ? <span className="pass__mono">{shortHash(mark.hash)}</span>
-        : <span className="pass__muted">{t("mark.notYet")}</span>}</dd></div>
-    </dl>
+    <Stamp state={state} network={network} seed={seed} eventDate={mark.eventDate} />
   </article>;
 }
 
@@ -61,26 +129,36 @@ export function StateGlyph({ state }) {
   </span>;
 }
 
-/** Everything about one mark, in plain words, with the technical parts one tap away. */
+/**
+ * Everything about one mark: the sealed ticket first, then the actions, then the explanation and
+ * the full proof behind two quiet disclosures. Nothing is lost, only ordered.
+ */
 export function MarkSheet({ mark, network, flags, onClose, showPerson = false, action }) {
   const { t } = useI18n();
   const state = mark ? markState(mark, flags) : "verified";
-  return <Sheet open={Boolean(mark)} onClose={onClose} title={mark?.title ?? ""} kicker={t("mark.sheetKicker")}>
+  const urgent = state === "pending" || state === "failed";
+  return <Sheet open={Boolean(mark)} onClose={onClose} title={mark ? <>{t("mark.sheetKicker")}<span className="gm-sr">: {mark.title}</span></> : ""}>
     {mark ? <div className="mark-sheet">
       <Pass mark={mark} network={network} flags={flags} showPerson={showPerson} />
-      <div className="mark-sheet__explain">
-        <h3 className="mark-sheet__h">{t(`mark.explain.${state}.title`)}</h3>
-        <p>{state === "failed" && flags?.needsWallet ? t("mark.needsWallet") : t(`mark.explain.${state}.body`)}</p>
-        <Help term={state === "onchain" ? "onchain" : "verified"} />
+      {mark.hash || action ? <div className="mark-sheet__actions">
+        {mark.hash ? <a className="gm-btn gm-btn--soft gm-btn--block" href={explorer(network, "tx", mark.hash)} target="_blank" rel="noreferrer noopener">
+          <Icon name="stellar" />{t("mark.tx")}<Icon name="external" /></a> : null}
+        {action ?? null}
+      </div> : null}
+      <div className="mark-sheet__more">
+        <Disclosure label={t("mark.whatSeal")} defaultOpen={urgent} className="mark-sheet__disc">
+          <p className="mark-sheet__lead"><strong>{t(`mark.explain.${state}.title`)}.</strong>{" "}
+            {state === "failed" && flags?.needsWallet ? t("mark.needsWallet") : t(`mark.explain.${state}.body`)}</p>
+          <Help term={state === "onchain" ? "onchain" : "verified"} />
+        </Disclosure>
+        <Disclosure label={t("mark.fullProof")} className="mark-sheet__disc">
+          <dl className="mark-sheet__facts">
+            <div><dt>{t("mark.proof")} <Help term="proof" compact /></dt><dd className="pass__mono mark-sheet__hash">{mark.commitment}</dd></div>
+            {mark.hash ? <div><dt>{t("mark.txFull")}</dt><dd className="pass__mono mark-sheet__hash">{mark.hash}</dd></div> : null}
+          </dl>
+          <CopyButton text={mark.commitment} label={t("mark.copyProof")} className="gm-btn gm-btn--soft gm-btn--sm mark-sheet__copy" />
+        </Disclosure>
       </div>
-      <dl className="mark-sheet__facts">
-        <div><dt>{t("mark.signedBy")}</dt><dd>{mark.organizer}</dd></div>
-        {showPerson ? <div><dt>{t("mark.person")}</dt><dd>{mark.learnerName}</dd></div> : null}
-        <div><dt>{t("mark.proof")} <Help term="proof" compact /></dt><dd className="pass__mono mark-sheet__hash">{mark.commitment}</dd></div>
-      </dl>
-      {mark.hash ? <a className="gm-btn gm-btn--soft gm-btn--block" href={explorer(network, "tx", mark.hash)} target="_blank" rel="noreferrer noopener">
-        {t("mark.tx")}<Icon name="external" /></a> : null}
-      {action ?? null}
     </div> : null}
   </Sheet>;
 }

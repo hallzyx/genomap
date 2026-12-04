@@ -231,18 +231,119 @@ a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--s
 .gm-trail { gap: var(--sp-3); }
 .gm-trail > li > .gm-node { top: calc(50% - var(--node-size) / 2); }
 .gm-trail-wrap { max-width: none; }
-.mark-sheet { display: grid; gap: var(--sp-5); }
-.mark-sheet .pass { box-shadow: none; }
-.mark-sheet .pass:hover { transform: none; box-shadow: none; }
-.mark-sheet__explain { display: grid; gap: var(--sp-2); justify-items: start; }
-.mark-sheet__explain p { margin: 0; color: var(--text-2); font-size: var(--fs-sm); }
-.mark-sheet__h { margin: 0; font: 700 var(--fs-md)/1.25 var(--font-display); letter-spacing: -.015em; }
+.mark-sheet { display: grid; }
 .mark-sheet__facts, .facts-dl { margin: 0; display: grid; gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
 .mark-sheet__facts > div, .facts-dl > div { display: grid; gap: 4px; min-width: 0; }
 .mark-sheet__facts dt, .facts-dl dt { font: 500 var(--fs-micro)/1.4 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .mark-sheet__facts dd, .facts-dl dd { margin: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .facts-dl { padding-top: 0; border-top: 0; }
 .mark-sheet__hash { word-break: break-all; color: var(--text-2); }
+
+/* ---- Mark sheet: the sealed ticket first, actions, then two quiet disclosures ---- */
+.mark-sheet { gap: var(--sp-6); padding-top: var(--sp-2); }
+.mark-sheet__actions { display: grid; gap: var(--sp-2); }
+.mark-sheet__actions .gm-btn .icon:first-child { width: 16px; height: 16px; }
+.mark-sheet__more { display: grid; border-top: 1px solid var(--line); padding-top: var(--sp-1); }
+.mark-sheet__disc { gap: var(--sp-2); }
+.mark-sheet__disc + .mark-sheet__disc { border-top: 1px dashed var(--line); }
+.mark-sheet__disc > .disclosure__body:not([hidden]) { display: grid; gap: var(--sp-3); justify-items: start; padding: 0 0 var(--sp-4) 22px; min-width: 0; }
+.mark-sheet__lead { margin: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; }
+.mark-sheet__lead strong { color: var(--text); font-weight: 650; }
+.mark-sheet__disc .mark-sheet__facts { padding-top: 0; border-top: 0; width: 100%; }
+
+/* ---- The mark ticket ("admit one", sealed). A light paper island in both themes (data-theme="light").
+   Die-cut notches are real holes (CSS masks), so the sheet shows through in either theme. ---- */
+.admit {
+  --paper: #FBF5E9; --notch: 12px; --stamp: 124px; --corner: 14px;
+  --band: var(--mark-attended-soft); --band-ink: var(--text); --band-edge: var(--mark-attended);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0;
+  color: var(--text); font-family: var(--font-body); container-type: inline-size;
+  filter: drop-shadow(0 0 .7px rgba(20, 18, 31, .5)) drop-shadow(0 12px 18px rgba(20, 18, 31, .16));
+}
+:root[data-theme="dark"] .admit { filter: drop-shadow(0 0 .7px rgba(0, 0, 0, .6)) drop-shadow(0 16px 22px rgba(0, 0, 0, .5)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .admit { filter: drop-shadow(0 0 .7px rgba(0, 0, 0, .6)) drop-shadow(0 16px 22px rgba(0, 0, 0, .5)); } }
+.admit--winner { --band: var(--plum-night); --band-ink: var(--on-plum-night); --band-edge: var(--gold); }
+.admit--staff { --band: var(--mark-staff-soft); --band-ink: var(--mark-staff-ink); --band-edge: var(--mark-staff); }
+.admit--speaker { --band: var(--mark-speaker-soft); --band-ink: var(--mark-speaker-ink); --band-edge: var(--mark-speaker); }
+
+.admit__main, .admit__stub { min-width: 0; background: var(--paper); }
+.admit__main {
+  grid-area: 1 / 1; border-radius: var(--corner) var(--corner) 0 0; overflow: hidden;
+  -webkit-mask: radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+                radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+                radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+}
+.admit__band {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: 11px var(--sp-5) 10px; background: var(--band); color: var(--band-ink); border-top: 4px solid var(--band-edge);
+}
+.admit--winner .admit__band { background-image: repeating-radial-gradient(circle at 96% -30%, transparent 0 9px, color-mix(in srgb, var(--gold) 26%, transparent) 9px 10px); }
+.admit--winner .admit__kind { color: var(--gold); }
+.admit--speaker .admit__band { background-image: radial-gradient(color-mix(in srgb, var(--mark-speaker) 26%, transparent) 1px, transparent 1.5px); background-size: 8px 8px; }
+.admit__kind { display: inline-flex; align-items: center; gap: 7px; font: 600 var(--fs-micro)/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.admit__kind .icon { width: 15px; height: 15px; }
+.admit__issuer { font: 500 10px/1 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; opacity: .72; }
+.admit__body { padding: var(--sp-5) var(--sp-5) calc(var(--sp-6) + 2px); }
+.admit__title { margin: 0; font: 750 clamp(1.375rem, 6.2cqi, 1.75rem)/1.12 var(--font-display); letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; }
+.admit__rows { margin: var(--sp-5) 0 0; display: grid; gap: 9px; padding-right: calc(var(--stamp) + 6px); }
+.admit__rows > div:not(.gm-sr) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.admit__rows > div:not(.gm-sr)::after { content: ""; order: 1; flex: 1 1 1rem; min-width: .75rem; border-bottom: 1.5px dotted color-mix(in srgb, var(--text) 32%, transparent); transform: translateY(-4px); }
+.admit__rows dt { order: 0; flex: none; font: 500 10px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+.admit__rows dd { order: 2; flex: 0 0 auto; max-width: 100%; margin: 0 0 0 auto; min-width: 0; text-align: right; font: 600 var(--fs-sm)/1.3 var(--font-body); overflow-wrap: anywhere; }
+.admit__rows time { font: 500 var(--fs-xs)/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: .02em; }
+
+.admit__stub {
+  grid-area: 2 / 1; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--sp-5);
+  padding: calc(var(--sp-5) + 2px) var(--sp-5) var(--sp-5); border-radius: 0 0 var(--corner) var(--corner);
+  -webkit-mask: radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+                radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+                radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+}
+.admit__stub::before { /* the perforation: a row of punched dots between the notches */
+  content: ""; position: absolute; top: 0; left: calc(var(--notch) + 8px); right: calc(var(--notch) + 8px); height: 4px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--text) 38%, transparent) 1.4px, transparent 1.9px) 0 50% / 9px 4px repeat-x;
+}
+.admit__serial { margin: 0; display: grid; gap: 10px; min-width: 0; }
+.admit__serial > div { display: grid; gap: 3px; min-width: 0; }
+.admit__serial dt { font: 500 10px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+.admit__serial dd { margin: 0; font-size: var(--fs-xs); font-weight: 600; }
+.admit__serial dd.pass__mono { font: 600 var(--fs-sm)/1.2 var(--font-mono); letter-spacing: .08em; }
+.admit__muted { color: var(--text-3); font-weight: 500; }
+.admit__bars { justify-self: end; width: 100%; max-width: 12.5rem; height: 46px; fill: var(--text); opacity: .9; }
+
+/* The stamp straddles the perforation, bottom right. Ink colour = trust state. */
+.admit__stamp {
+  grid-area: 1 / 1; align-self: end; justify-self: end; z-index: 2; pointer-events: none; overflow: visible;
+  width: var(--stamp); height: var(--stamp); margin: 0 10px calc(var(--stamp) * -.3) 0;
+  color: var(--stamp-ink); opacity: .9; mix-blend-mode: multiply; transform: rotate(var(--stamp-rot, -8deg));
+}
+.stamp--onchain { --stamp-ink: var(--plum-night); }
+.stamp--verified { --stamp-ink: var(--signed); }
+.stamp--pending { --stamp-ink: var(--weaving-ink); }
+.stamp--failed { --stamp-ink: var(--snag-ink); }
+.stamp__ring { fill: none; stroke: currentColor; stroke-width: 3.2; }
+.stamp__ring--in { stroke-width: 1.3; }
+.stamp__arc { fill: currentColor; font: 700 9px/1 var(--font-mono); letter-spacing: 1.4px; }
+.stamp__arc--sub { font-size: 8px; letter-spacing: 2px; }
+.stamp__dot { fill: currentColor; }
+.stamp__glyph { color: currentColor; }
+.stamp__glyph.is-faint { opacity: .5; }
+@container (max-width: 24rem) {
+  .admit__rows, .admit__stamp { --stamp: 100px; }
+  .admit__body, .admit__band { padding-inline: var(--sp-4); }
+  .admit__stub { padding-inline: var(--sp-4); gap: var(--sp-4); }
+  .admit__bars { height: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admit__stamp { animation: admit-stamp 520ms var(--ease-out) 240ms both; }
+}
+@keyframes admit-stamp {
+  0% { opacity: 0; transform: rotate(calc(var(--stamp-rot, -8deg) - 10deg)) scale(1.5); }
+  55% { opacity: .9; transform: rotate(var(--stamp-rot, -8deg)) scale(.94); }
+  100% { opacity: .9; transform: rotate(var(--stamp-rot, -8deg)) scale(1); }
+}
 
 /* Filter chips (light, one row) */
 .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }

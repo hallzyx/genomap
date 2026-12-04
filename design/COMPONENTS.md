@@ -17,7 +17,7 @@ This document is the companion to `DESIGN.md`, which covers the brand: concept, 
 | Cards | `.gm-card`, `--raised`, `--ink` | Used on the public pages (Landing, auth, developers). The app uses `.section-card`. |
 | Inputs | `.gm-field`, `.gm-input` (`--mono`), `.gm-select`, `.gm-textarea`, `.gm-field--error/--ok`, `.gm-search`, `.gm-check`, `.gm-switch` | On focus: ink border plus a 3 px focus ring. |
 | Segmented | `.gm-seg` | Theme, language and filters (perks). |
-| Status pills | `.gm-pill--verified / --onchain / --pending / --failed / --neutral` (`--lg`) | Each has its own edge pattern and glyph. In the app they appear only inside the full pass, in the mark sheet. Rows use `StateGlyph`. |
+| Status pills | `.gm-pill--verified / --onchain / --pending / --failed / --neutral` (`--lg`) | Each has its own edge pattern and glyph. In the app, rows use `StateGlyph`; the mark sheet shows the state as the ticket's stamp (see `DESIGN.md` §7.6). |
 | Role tags | `.gm-role`, `--won`, `--staff`, `--speaker` | |
 | Toast, banner | `.gm-toast(--onchain/--failed)`, `.gm-banner--failed/--pending/--onchain` | The app's toasts come from `useToast` (§2). |
 | Empty state | `.gm-empty` (+ `__art`) | A dashed path that leads off toward a future node. Wrapped by `Empty` in `ui.jsx`. |
@@ -110,7 +110,7 @@ Screen readers hear "· Done / Current step / Not started". It is used in setup 
 |---|---|
 | `MarkRow` | One row per mark: a kind tile, title, "Kind · Organizer · Date" and a `StateGlyph`. Winners get a gold wash. The row is a button that opens `MarkSheet`. |
 | `StateGlyph` | Shape first, then a label: on-chain is a ringed ink knot, verified an outlined check, pending a dashed spinner, failed a broken dashed "!". Below 26rem the label is visually hidden and stays available to screen readers. |
-| `MarkSheet` | The full pass, what the state means (with `Help`), facts and the transaction link. Technical data lives **only** here. |
+| `MarkSheet` | The sealed ticket (`Pass` + `Stamp` + `Barcode`, see `DESIGN.md` §7.6), "View on Stellar" and the caller's `action`, then two disclosures: "What does this stamp mean?" (with `Help`) and "Full proof" (full commitment, transaction hash, copy). Technical data lives **only** here. |
 | `Passport` | Filter chips (shown only when there are 2 or more kinds) and the `TrailList` on the helix. |
 | `VerifyVerdict` / `VerifyReport` | One-sentence verdict first, then the comparison table, legend and contract link. |
 
