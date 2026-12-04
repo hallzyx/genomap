@@ -92,7 +92,7 @@ const HALF_WAVE = 34; // target px per half wave; rounded so every segment ends 
  * The helix spine. Measures where each node sits and draws two strands that cross
  * exactly at every node (whole half-waves per segment), starting and ending on a node.
  */
-function Spine({ listRef, count }) {
+export function Spine({ listRef, count }) {
   const [geo, setGeo] = useState(null);
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -127,8 +127,8 @@ function Spine({ listRef, count }) {
   }
   return <svg className="gm-trail__spine" width={SPINE_X * 2} height={geo.h} aria-hidden="true" focusable="false">
     <g className="gm-trail__rungs">{rungs}</g>
-    <path className="gm-trail__ink" d={b} />
-    <path className="gm-trail__blaze" d={a} />
+    <path className="gm-trail__ink" d={b} pathLength="1" />
+    <path className="gm-trail__blaze" d={a} pathLength="1" />
   </svg>;
 }
 
@@ -149,6 +149,134 @@ export function TrailList({ marks, flagsFor = () => ({}), onOpen, showPerson, fr
       })}
     </ol>
     <Spine listRef={listRef} count={marks.length} />
+  </div>;
+}
+
+/** A stable 32-bit hash (FNV-1a), so the same person always gets the same genome. */
+export function genomeSeed(text = "") {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+/**
+ * The builder's genome tile: two strands (blaze = effort, cream = proof) on an ink tile.
+ * Angle, twists and contours come from the seed, so the tile is unique and stable.
+ * The strands open up as marks pile up: with no marks it is a single dotted line to a hollow node.
+ */
+export function GenomeAvatar({ seed, marks = 0, size = 112 }) {
+  const rnd = (shift) => ((seed >>> shift) & 0xff) / 255;
+  const angle = Math.round(-28 + rnd(0) * 56);
+  const halves = 2 + (seed % 3);
+  const flip = seed & 1 ? 1 : -1;
+  const amp = marks ? Math.min(15, 6 + marks * 1.1) : 0;
+  const top = 14, bottom = 82, cx = 48;
+  let a = "", b = "";
+  for (let s = 0; s <= 48; s += 1) {
+    const t = s / 48, y = (top + (bottom - top) * t).toFixed(1);
+    const w = flip * amp * Math.sin(Math.PI * halves * t);
+    a += `${s ? "L" : "M"}${(cx + w).toFixed(1)} ${y}`;
+    b += `${s ? "L" : "M"}${(cx - w).toFixed(1)} ${y}`;
+  }
+  const rungs = amp ? Array.from({ length: halves }, (_, k) => {
+    const y = top + (bottom - top) * (k + 0.5) / halves;
+    return <line key={k} x1={cx - amp + 4} x2={cx + amp - 4} y1={y} y2={y} />;
+  }) : null;
+  const knots = amp ? Array.from({ length: halves - 1 }, (_, k) => <circle key={k} cx={cx} cy={top + (bottom - top) * (k + 1) / halves} r="2.6" />) : null;
+  const ox = 18 + rnd(8) * 60, oy = 18 + rnd(16) * 60;
+  return <svg className="genome-tile" width={size} height={size} viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+    <rect width="96" height="96" rx="26" className="genome-tile__bg" />
+    <g className="genome-tile__topo">{[16, 30, 46, 64].map((r, i) => <ellipse key={r} cx={ox} cy={oy} rx={r * (1 + rnd(24) * 0.3)} ry={r} transform={`rotate(${angle * (i % 2 ? 1 : -1)} ${ox} ${oy})`} />)}</g>
+    <g transform={`rotate(${angle} 48 48)`}>
+      {amp ? <>
+        <g className="genome-tile__rungs">{rungs}</g>
+        <path className="genome-tile__proof" d={b} />
+        <path className="genome-tile__effort" d={a} />
+        <g className="genome-tile__knots">{knots}</g>
+        <circle className="genome-tile__node" cx={cx} cy={bottom} r="6.5" />
+      </> : <>
+        <path className="genome-tile__single" d={`M${cx} ${top}V${bottom - 10}`} />
+        <circle className="genome-tile__future" cx={cx} cy={bottom} r="6" />
+      </>}
+    </g>
+  </svg>;
+}
+
+/**
+ * The trail as one horizontal genome, oldest on the left. Every node is a mark and sits on a
+ * crossing; wins are gold, the latest mark is the blaze "you are here" node. Decorative:
+ * the same facts are in the numbers and the list.
+ */
+export function GenomeStrip({ marks }) {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const sorted = useMemo(() => [...marks].sort((x, y) => (x.eventDate < y.eventDate ? -1 : x.eventDate > y.eventDate ? 1 : 0)), [marks]);
+  const H = 64, mid = 26, pad = 14;
+  let body = null;
+  if (width > 40) {
+    const n = sorted.length;
+    const lead = n ? Math.min(56, width * 0.12) : width - pad * 2;
+    const x0 = pad + lead, x1 = width - pad;
+    const xs = n === 1 ? [x1] : sorted.map((_, i) => x0 + (x1 - x0) * (i / Math.max(1, n - 1)));
+    const amp = n < 2 ? 0 : Math.min(14, 5 + n * 0.8, Math.max(6, ((x1 - x0) / (n - 1)) * 0.45));
+    let a = `M${pad} ${mid}L${xs[0] ?? x1} ${mid}`, b = "", sign = 1;
+    const rungs = [];
+    if (amp) {
+      a = `M${pad} ${mid}L${xs[0]} ${mid}`; b = `M${xs[0]} ${mid}`;
+      for (let i = 0; i < n - 1; i += 1) {
+        const span = xs[i + 1] - xs[i];
+        const halves = Math.max(1, Math.round(span / 64));
+        const steps = Math.max(10, Math.round(span / 3));
+        for (let s = 1; s <= steps; s += 1) {
+          const t = s / steps, x = (xs[i] + span * t).toFixed(1);
+          const w = sign * amp * Math.sin(Math.PI * halves * t);
+          a += `L${x} ${(mid + w).toFixed(1)}`;
+          b += `L${x} ${(mid - w).toFixed(1)}`;
+        }
+        for (let k = 0; k < halves; k += 1) {
+          const x = xs[i] + span * (k + 0.5) / halves;
+          if (span / halves > 14) rungs.push(<line key={`${i}-${k}`} x1={x} x2={x} y1={mid - amp + 4} y2={mid + amp - 4} />);
+        }
+        sign *= halves % 2 ? -1 : 1;
+      }
+    }
+    const r = n > 40 ? 3.5 : n > 20 ? 4.5 : 6;
+    let lastLabel = -Infinity;
+    const years = [];
+    sorted.forEach((mark, i) => {
+      const year = mark.eventDate.slice(0, 4);
+      if (i && sorted[i - 1].eventDate.slice(0, 4) === year) return;
+      if (xs[i] - lastLabel < 44) return;
+      lastLabel = xs[i];
+      years.push(<g key={year} className="genome-strip__year"><line x1={xs[i]} x2={xs[i]} y1={mid + amp + 6} y2={H - 16} /><text x={xs[i]} y={H - 3}>{year}</text></g>);
+    });
+    body = <>
+      {n === 0 ? <path className="genome-strip__future-line" d={`M${pad} ${mid}H${x1 - 10}`} /> : null}
+      <g className="genome-strip__rungs">{rungs}</g>
+      {b ? <path className="genome-strip__proof" d={b} pathLength="1" /> : null}
+      <path className="genome-strip__effort" d={n ? a : `M${pad} ${mid}H${pad + 24}`} pathLength="1" />
+      {years}
+      {n === 0 ? <circle className="genome-strip__future" cx={x1} cy={mid} r="7" /> : sorted.map((mark, i) => {
+        const latest = i === n - 1;
+        const cls = `genome-strip__node is-${markState(mark)}${mark.kind === "winner" ? " is-win" : ""}${latest ? " is-latest" : ""}`;
+        return <g key={mark.id} className={cls} style={{ "--i": Math.min(i, 24) }}>
+          {latest ? <circle className="genome-strip__halo" cx={xs[i]} cy={mid} r={r + 5} /> : null}
+          <circle cx={xs[i]} cy={mid} r={r} />
+        </g>;
+      })}
+    </>;
+  }
+  return <div className="genome-strip" ref={ref} aria-hidden="true">
+    {width ? <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} focusable="false">{body}</svg> : <div style={{ height: H }} />}
   </div>;
 }
 

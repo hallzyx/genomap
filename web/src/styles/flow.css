@@ -316,24 +316,8 @@ a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--s
 .agent__off { justify-self: start; }
 
 /* ---- Public profile ---- */
-.profile { gap: var(--flow-gap); }
-.profile-hero { position: relative; display: grid; gap: var(--sp-6); padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); border-radius: var(--r-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); grid-template-columns: minmax(0, 1fr); }
-.profile-hero__kicker { font: 500 var(--fs-micro)/1.4 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-3); }
-.profile-hero__verify { display: grid; gap: var(--sp-3); justify-items: start; padding-top: var(--sp-5); border-top: 1px dashed var(--line-strong); }
-.profile-hero__verify .verdict { width: 100%; }
-.profile-hero__ask { margin: 0; color: var(--text-2); font-size: var(--fs-base); max-width: 52ch; }
-.profile-hero__ask b { color: var(--text); }
-.profile-hero__share { justify-self: start; }
-@media (min-width: 40rem) { .profile-hero__share { position: absolute; top: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); right: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); } .profile-hero__id { padding-right: 11rem; } }
 .wallet-chip { padding: 0 2px 0 10px; }
 .wallet-chip > span { font: 500 var(--fs-xs)/1 var(--font-mono); }
-.summary { display: grid; gap: var(--sp-2); }
-.summary__line { margin: 0; font: 650 var(--fs-md)/1.45 var(--font-body); text-wrap: pretty; }
-.summary__by { display: flex; align-items: center; gap: 6px; }
-.summary__by .icon { width: 15px; height: 15px; color: var(--text-3); }
-.profile__again { justify-self: start; }
-/* Type budget on the public profile: one heading size for sections, same as app blocks */
-.profile .section-title { font-size: var(--fs-md); }
 /* Ceremony: the statement uses the sheet/spotlight title size, not a second display size */
 .gm-ceremony .ceremony__title { font-size: var(--fs-lg); }
 

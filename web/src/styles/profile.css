@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Public profile (/v/:handle): the builder's credential and helix trail.
+   Type budget (7): micro 11 · xs 13 · sm 15 · base 16 · md 18 · lg 20→24 · 2xl 30→46.
+   Colors: tokens only. Blaze = effort strand and the one primary action; gold = wins.
+   ========================================================================== */
+
+.pf { display: grid; gap: var(--space-block); width: 100%; max-width: 70rem; margin-inline: auto; min-width: 0; }
+
+/* ---- Credential card ---- */
+.pf-card { display: grid; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-2); overflow: hidden; }
+.pf-card__band {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3);
+  padding: 10px var(--card-pad); background: var(--surface-inverse); color: var(--text-inverse);
+  font: 500 var(--fs-micro)/1.4 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase;
+}
+.pf-card__brand { display: inline-flex; align-items: center; gap: 8px; }
+.pf-card__brand .icon { width: 14px; height: 14px; }
+.pf-card__main { display: grid; gap: var(--sp-6); padding: var(--card-pad); align-items: center; min-width: 0; }
+@media (min-width: 56rem) { .pf-card__main { grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem); gap: var(--sp-8); padding-block: var(--sp-8); } }
+
+.pf-id { display: flex; gap: var(--sp-5); align-items: center; min-width: 0; }
+.pf-id__text { display: grid; gap: var(--sp-2); min-width: 0; justify-items: start; }
+.pf-id__name { margin: 0; font: 800 var(--fs-2xl)/1 var(--font-display); letter-spacing: var(--tracking-display); overflow-wrap: anywhere; text-wrap: balance; }
+.pf-id__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.pf-id__handle { font: 500 var(--fs-xs)/1.3 var(--font-mono); color: var(--text-2); }
+.pf-nowallet { color: var(--text-3); }
+
+/* Genome tile: fixed ink tile in both themes, like the favicon. Stamped like a primary button. */
+.genome-tile { flex: none; display: block; width: 112px; height: 112px; border-radius: 30px; box-shadow: 0 4px 0 var(--edge); }
+.genome-tile__bg { fill: var(--gm-ink-900); stroke: var(--line); stroke-width: 1; }
+.genome-tile__topo ellipse { fill: none; stroke: var(--gm-paper-100); stroke-opacity: .09; stroke-width: 1; }
+.genome-tile path, .genome-tile line { fill: none; stroke-linecap: round; }
+.genome-tile__effort { stroke: var(--gm-blaze-500); stroke-width: 6.5; }
+.genome-tile__proof { stroke: var(--gm-paper-100); stroke-width: 6.5; }
+.genome-tile__single { stroke: var(--gm-blaze-500); stroke-width: 5; stroke-dasharray: .5 10; }
+.genome-tile__rungs line { stroke: var(--gm-paper-100); stroke-opacity: .35; stroke-width: 2.5; }
+.genome-tile__knots circle { fill: var(--gm-ink-900); stroke: var(--gm-paper-100); stroke-width: 2; }
+.genome-tile__node { fill: var(--gm-blaze-500); stroke: var(--gm-ink-900); stroke-width: 3; }
+.genome-tile__future { fill: none; stroke: var(--gm-blaze-500); stroke-width: 2.5; stroke-dasharray: 3 3.5; }
+@media (max-width: 40rem) {
+  .pf-id { align-items: flex-start; gap: var(--sp-4); }
+  .genome-tile, .pf-skel-tile { width: 80px; height: 80px; border-radius: 22px; box-shadow: 0 3px 0 var(--edge); }
+}
+
+/* Trust seal: on-chain is the solid ink pill with a blaze knot (double edge, like large banners). */
+.pf-seal { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 3px 14px 3px 4px; border-radius: var(--r-pill); font: 600 var(--fs-xs)/1.2 var(--font-body); margin-top: 2px; }
+.pf-seal__knot { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; }
+.pf-seal__knot svg { width: 12px; height: 12px; }
+.pf-seal--onchain { background: var(--anchored); color: var(--on-anchored); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--anchored); }
+.pf-seal--onchain .pf-seal__knot { background: var(--gm-blaze-500); color: var(--gm-ink-900); }
+.pf-seal--signed { background: var(--signed-soft); color: var(--signed-ink); box-shadow: inset 0 0 0 1.5px var(--signed); }
+.pf-seal--signed .pf-seal__knot { color: var(--signed-ink); box-shadow: inset 0 0 0 1.5px var(--signed); }
+
+/* Numbers at a glance: hairline grid, 2 columns on phones, 4 on tablets, 2 beside the name on desktop. */
+.pf-stats { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; }
+@media (min-width: 36rem) and (max-width: 55.99rem) { .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pf-stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding: 14px 16px; background: var(--surface); min-width: 0; }
+.pf-stat dd { margin: 0; font: 750 var(--fs-lg)/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pf-stat dt { font: 500 var(--fs-micro)/1.3 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-3); overflow-wrap: anywhere; }
+.pf-stat--wins.is-some { background: var(--gold-soft); }
+.pf-stat--wins.is-some dt { color: var(--text-2); }
+
+/* ---- The genome: the whole trail as one helix, oldest on the left ---- */
+.pf-card__genome { display: grid; gap: var(--sp-3); padding: var(--sp-5) var(--card-pad); border-top: 1px dashed var(--line-strong); min-width: 0; }
+.genome-strip { width: 100%; min-width: 0; }
+.genome-strip svg { display: block; overflow: visible; }
+.genome-strip path, .genome-strip line { fill: none; stroke-linecap: round; }
+.genome-strip__effort { stroke: var(--blaze); stroke-width: 3; }
+.genome-strip__proof { stroke: var(--strand); stroke-opacity: .55; stroke-width: 3; }
+.genome-strip__rungs line { stroke: var(--line-strong); stroke-opacity: .6; stroke-width: 1.5; }
+.genome-strip__future-line { stroke: var(--line-strong); stroke-width: 2.5; stroke-dasharray: 1 8; }
+.genome-strip__future { fill: none; stroke: var(--blaze); stroke-width: 2.5; stroke-dasharray: 3 4; }
+.genome-strip__year line { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 2 3; }
+.genome-strip__year text { fill: var(--text-3); font: 500 var(--fs-micro)/1 var(--font-mono); letter-spacing: .04em; text-anchor: middle; }
+.genome-strip__node circle { stroke-width: 2.5; }
+.genome-strip__node.is-onchain circle { fill: var(--anchored); stroke: var(--surface); }
+.genome-strip__node.is-verified circle { fill: var(--surface); stroke: var(--signed); }
+.genome-strip__node.is-win circle { fill: var(--gold); stroke: var(--text); stroke-width: 2; }
+.genome-strip__node circle.genome-strip__halo { fill: none; stroke: var(--blaze); stroke-width: 2.5; }
+.pf-genome__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2) var(--sp-5); }
+.pf-genome__since { margin: 0; font-size: var(--fs-xs); color: var(--text-2); }
+.pf-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-xs); color: var(--text-3); }
+.pf-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.pf-legend__dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.pf-legend__dot.is-win { background: var(--gold); box-shadow: inset 0 0 0 1.5px var(--text); }
+.pf-legend__dot.is-onchain { background: var(--anchored); }
+.pf-legend__dot.is-verified { background: var(--surface); box-shadow: inset 0 0 0 2px var(--signed); }
+.pf-legend__dot.is-latest { box-shadow: inset 0 0 0 2px var(--blaze); }
+.pf-empty { display: grid; gap: var(--sp-1); }
+.pf-empty__title { margin: 0; font: 700 var(--fs-md)/1.25 var(--font-display); letter-spacing: -.01em; }
+.pf-empty__text { margin: 0; font-size: var(--fs-sm); color: var(--text-2); max-width: 56ch; }
+
+/* ---- The one next step: check against Stellar ---- */
+.pf-card__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) var(--card-pad); background: var(--blaze-wash); border-top: 1px solid var(--line); }
+.pf-ask { flex: 1 1 24rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); min-width: 0; }
+.pf-ask__text { margin: 0; flex: 1 1 18rem; font-size: var(--fs-sm); color: var(--text-2); max-width: 52ch; }
+.pf-ask__text b { color: var(--text); }
+.pf-verdict { flex: 1 1 24rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); min-width: 0; }
+.pf-verdict .verdict { flex: 1 1 18rem; }
+.pf-card__actions > .verify { flex: 1 1 24rem; }
+.pf-share.is-copied { border-color: var(--anchored); }
+@media (max-width: 40rem) { .pf-ask .gm-btn, .pf-share { width: 100%; } }
+
+/* ---- Body: trail + aside ---- */
+.pf-body { display: grid; gap: var(--space-section); min-width: 0; }
+@media (min-width: 64rem) {
+  .pf-body { grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--sp-10); align-items: start; }
+  .pf--empty .pf-body { grid-template-columns: minmax(0, 1fr); max-width: 40rem; }
+  .pf-aside { position: sticky; top: calc(64px + var(--sp-6)); }
+}
+.pf-h2 { margin: 0; font: 750 var(--fs-md)/1.2 var(--font-display); letter-spacing: -.02em; }
+
+.pf-trail { display: grid; gap: var(--sp-5); min-width: 0; }
+.pf-trail__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+.chip .icon { width: 14px; height: 14px; }
+.chip--winner:not([aria-pressed="true"]) { background: var(--gold-soft); color: var(--text); border-color: color-mix(in srgb, var(--gold) 60%, var(--line-strong)); }
+
+/* Timeline: one helix spine through every year; year labels sit between nodes. */
+.tl { gap: var(--sp-3); }
+.tl > li > .gm-node { top: calc(32px - var(--node-size) / 2); }
+.tl > .tl-year { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--sp-3); padding: var(--sp-5) 0 var(--sp-1); }
+.tl > .tl-year:first-child { padding-top: 0; }
+.tl-year__label { margin: 0; font: 800 var(--fs-lg)/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.tl-year__count { font-size: var(--fs-xs); color: var(--text-3); }
+.tl-year__win { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); font-weight: 600; }
+.tl-year__win .icon { width: 13px; height: 13px; }
+
+.tl-row { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); transition: border-color var(--dur-1), box-shadow var(--dur-2); }
+.tl-row:hover { border-color: var(--line-strong); }
+.tl-row--winner { border-color: color-mix(in srgb, var(--gold) 70%, var(--line)); background: linear-gradient(90deg, var(--gold-soft), var(--surface) 60%); }
+.tl-row.is-open { border-color: var(--line-strong); box-shadow: var(--shadow-1); }
+.tl-row.is-mismatch { border: 1.5px dashed var(--snag); }
+.tl-row__btn {
+  width: 100%; display: flex; align-items: center; gap: var(--sp-3); min-height: 64px; padding: 12px 14px;
+  background: none; border: 0; border-radius: inherit; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.tl-row__text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.tl-row__title { font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.tl-row__meta { font-size: var(--fs-xs); color: var(--text-3); line-height: 1.4; overflow-wrap: anywhere; }
+.tl-row__state { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.tl-row__state .gm-tick { width: 20px; height: 20px; }
+.tl-row__state .gm-tick svg { width: 10px; height: 10px; }
+.tl-row__chev { width: 16px; height: 16px; flex: none; color: var(--text-3); transform: rotate(90deg); transition: transform var(--dur-2) var(--ease-out); }
+.tl-row.is-open .tl-row__chev { transform: rotate(-90deg); }
+@media (max-width: 26rem) { .tl-row .state-glyph__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+.tl-row__body { display: grid; gap: var(--sp-3); padding: 0 14px 14px; }
+.tl-row__body[hidden] { display: none; }
+@media (min-width: 40rem) { .tl-row__body { padding-left: calc(14px + 38px + var(--sp-3)); } }
+.tl-row__explain { margin: 0; font-size: var(--fs-sm); color: var(--text-2); max-width: 60ch; }
+.tl-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--sp-3) var(--sp-5); padding-top: var(--sp-3); border-top: 1px dashed var(--line); }
+.tl-facts dt { font: 500 var(--fs-micro)/1.3 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-3); }
+.tl-facts dd { margin: 3px 0 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.tl-facts__mono { font: 500 var(--fs-xs)/1.4 var(--font-mono); }
+.tl-facts a { display: inline-flex; align-items: center; gap: 4px; }
+.tl-facts a .icon { width: 12px; height: 12px; }
+.tl-facts__muted { color: var(--text-3); }
+.tl-row__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+/* ---- Aside: who signed, how to verify ---- */
+.pf-aside { display: grid; gap: var(--space-block); align-content: start; min-width: 0; }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .pf-aside { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; } }
+.pf-block { display: grid; gap: var(--sp-3); padding: var(--card-pad); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); min-width: 0; }
+.pf-block__lead { margin: 0; font-size: var(--fs-xs); color: var(--text-3); }
+.pf-orgs { list-style: none; margin: 0; padding: 0; display: grid; }
+.pf-orgs li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); padding: 10px 0; border-top: 1px solid var(--line); }
+.pf-orgs li:first-child { border-top: 0; padding-top: 2px; }
+.pf-orgs__seal { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); }
+.pf-orgs__seal .icon { width: 16px; height: 16px; }
+.pf-orgs__name { font-weight: 600; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.pf-orgs__n { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
+.pf-how { list-style: none; margin: 0; padding: 0; counter-reset: how; display: grid; gap: var(--sp-3); }
+.pf-how li { counter-increment: how; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--sp-3); font-size: var(--fs-sm); line-height: 1.45; color: var(--text-2); }
+.pf-how li::before { content: counter(how); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--text); font: 600 var(--fs-micro)/1 var(--font-mono); color: var(--text); }
+.pf-block__links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); padding-top: var(--sp-1); }
+
+/* ---- Not found, error, loading ---- */
+.pf-missing { display: grid; gap: var(--sp-6); padding: var(--sp-10) var(--card-pad); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-2); }
+.pf-missing__retry { justify-self: start; }
+.pf-missing__search { display: grid; gap: var(--sp-2); }
+.pf-skel-tile { width: 112px; height: 112px; border-radius: 30px; flex: none; }
+.pf-skel-rows { display: grid; gap: var(--sp-3); max-width: 46rem; }
+.pf--loading .pf-id__text { gap: var(--sp-3); }
+
+/* ---- Motion: the trail draws in once; nothing moves under reduced motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .tl > li { animation: gm-rise var(--dur-3) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+  .tl-wrap .gm-trail__spine path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: gm-draw 1.4s var(--ease-weave) .1s forwards; }
+  .genome-strip__effort, .genome-strip__proof { stroke-dasharray: 1; stroke-dashoffset: 1; animation: gm-draw 1.2s var(--ease-weave) forwards; }
+  .genome-strip__node { transform-box: fill-box; transform-origin: center; animation: pf-pop var(--dur-3) var(--ease-spring) both; animation-delay: calc(250ms + var(--i, 0) * 45ms); }
+}
+@keyframes pf-pop { from { transform: scale(0); opacity: 0; } }

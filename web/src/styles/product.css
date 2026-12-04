@@ -81,7 +81,6 @@
 .skeleton .gm-skel { height: 14px; }
 .skeleton .gm-skel:first-child { height: 20px; width: 55% !important; }
 .skeleton--card { padding: var(--card-pad); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); }
-.profile-skeleton { display: grid; gap: var(--sp-4); }
 
 /* ---- App shell ---------------------------------------------------------- */
 #root > main.app { flex: 1 0 auto; }
@@ -210,13 +209,7 @@
 .passport__bar { display: grid; gap: var(--sp-3); }
 .filter-chips { gap: 6px; }
 
-.profile-hero {
-  display: grid; gap: var(--sp-5); align-items: center; padding: var(--card-pad); padding-block: var(--sp-6);
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-2); overflow: hidden;
-}
 
-.profile-hero__text { display: grid; gap: var(--sp-2); min-width: 0; }
-.profile-hero__name { margin: 0; font: 800 var(--fs-2xl)/1 var(--font-display); letter-spacing: -.035em; overflow-wrap: anywhere; text-wrap: balance; }
 .wallet-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 2px 0 10px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font: 500 var(--fs-xs)/1 var(--font-mono); }
 .wallet-chip > .icon { width: 13px; height: 13px; color: var(--anchored-ink); }
 .wallet-chip a { color: var(--text); text-decoration: none; }
@@ -237,12 +230,6 @@
 .compare__mark b { overflow-wrap: anywhere; }
 
 /* ---- Public profile ---------------------------------------------------- */
-.profile { display: grid; gap: var(--app-gap); position: relative; }
-.profile-hero { grid-template-columns: minmax(0, 1fr); padding-block: var(--sp-8); }
-.profile-hero__id { display: flex; gap: var(--sp-5); align-items: center; min-width: 0; }
-@media (min-width: 56rem) {
-  .profile-hero { grid-template-columns: minmax(0, 1fr) auto; }
-}
 
 .glance .facts li { grid-template-columns: auto 1fr; gap: var(--sp-3); align-items: baseline; }
 

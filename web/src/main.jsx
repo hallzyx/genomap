@@ -5,6 +5,7 @@ import "./styles/components.css";
 import "./styles/app.css";
 import "./styles/product.css";
 import "./styles/flow.css";
+import "./styles/profile.css";
 import { Footer, Header } from "./Shell.jsx";
 import { Sprite } from "./ui.jsx";
 import { I18nProvider, useI18n } from "./lib/i18n.jsx";
@@ -21,8 +22,9 @@ import { Developers, Glossary, NotFound } from "./pages/Static.jsx";
 function Routes() {
   const path = usePath();
   const { lang } = useI18n();
-  useEffect(() => { document.title = "Genomap"; }, [path, lang]);
   const [, first, rest] = path.split("/");
+  // Public profiles set their own title (the builder's name) once loaded.
+  useEffect(() => { if (!((first === "v" || first === "p") && rest)) document.title = "Genomap"; }, [path, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   switch (first ?? "") {
     case "": return <Landing />;
     case "join": return <Auth mode="join" />;
