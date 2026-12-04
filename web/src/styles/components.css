@@ -73,7 +73,7 @@
 .gm-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 0 var(--btn-edge); }
 .gm-btn:active { transform: translateY(3px); box-shadow: 0 0 0 0 var(--btn-edge); }
 /* Primary = blaze fill + stamp shadow, no outline: bigger, heavier text reads faster than a ringed button. */
-.gm-btn--primary { --btn-bg: var(--blaze); --btn-fg: var(--on-blaze); --btn-edge: var(--edge); border-color: transparent; font-weight: 700; font-size: var(--fs-base); letter-spacing: 0; }
+.gm-btn--primary { --btn-bg: var(--blaze); --btn-fg: #000; --btn-edge: var(--edge); border-color: transparent; font-weight: 700; font-size: var(--fs-base); letter-spacing: 0; }
 .gm-btn--primary.gm-btn--sm { font-size: 14px; }
 .gm-btn--secondary { --btn-bg: var(--surface); }
 .gm-btn--ghost {
