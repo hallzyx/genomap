@@ -105,15 +105,15 @@ section.block { padding-block: var(--sp-16); border-bottom: 1px solid var(--line
 .how__rail::before { left: calc(50% - 4px); }
 .how__rail::after { left: calc(50% + 2px); }
 
-/* 768+: rail sits above each card, knot aligned with the card's text. */
+/* 768+: rail sits above each card, knot centered on it. */
 @media (min-width: 48rem) {
   .how { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--how-gap); row-gap: var(--sp-8); --how-dir: 90deg; }
   .how__step { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--how-rail) 1fr; row-gap: var(--sp-3); }
-  .how__rail { justify-content: flex-start; align-items: center; padding: 0 0 0 calc(var(--how-pad) + 1px); }
+  .how__rail { justify-content: center; align-items: center; padding: 0; }
   .how__rail::before, .how__rail::after {
     width: auto; height: 2px; top: auto; bottom: auto;
-    left: calc(var(--how-pad) + var(--node-size) + 14px);
-    right: calc(-1 * (var(--how-gap) + var(--how-pad)) + 14px);
+    left: calc(50% + var(--node-size) / 2 + 12px);
+    right: calc(-1 * (var(--how-gap) + 50%) + var(--node-size) / 2 + 12px);
   }
   .how__rail::before { top: calc(50% - 4px); }
   .how__rail::after { top: calc(50% + 2px); }
