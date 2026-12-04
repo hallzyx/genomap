@@ -59,7 +59,7 @@ function useProfileMeta(data) {
 }
 
 /** Share on phones (native sheet); copy the link everywhere else. */
-function ShareButton({ name }) {
+function ShareButton({ name, primary = false }) {
   const { t } = useI18n();
   const [copied, copy] = useCopy();
   async function share() {
@@ -70,7 +70,7 @@ function ShareButton({ name }) {
     }
     copy(url);
   }
-  return <button type="button" className={`gm-btn gm-btn--soft pf-share${copied ? " is-copied" : ""}`} onClick={share} aria-live="polite">
+  return <button type="button" className={`gm-btn ${primary ? "gm-btn--primary" : "gm-btn--soft"} pf-share${copied ? " is-copied" : ""}`} onClick={share} aria-live="polite">
     <Icon name={copied ? "check" : "share"} />{copied ? t("validate.sharedCopied") : t("validate.shareShort")}
   </button>;
 }
@@ -140,16 +140,27 @@ function Credential({ data, stats, verify, onCheck, onDetails }) {
         <p className="pf-empty__text">{t("validate.emptyD", { name: data.name.split(" ")[0] })}</p>
       </div>}
     </div>
-    <div className="pf-card__actions">
-      {verify.report ? <div className="pf-verdict">
-        <VerifyVerdict report={verify.report} compact />
-        <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={onDetails}>{t("validate.seeDetails")}</button>
-      </div> : verify.error ? <VerifyReport {...verify} marks={marks} onAgain={onCheck} />
-        : canCheck ? <div className="pf-ask">
-          <p className="pf-ask__text"><b>{t("validate.verifyTitle")}</b> {t("validate.verifyLead")}</p>
-          <button type="button" className="gm-btn gm-btn--primary" onClick={onCheck} disabled={verify.busy}><Icon name="stellar" />{verify.busy ? t("verify.checking") : t("validate.check")}</button>
-        </div> : null}
-      <ShareButton name={data.name} />
+    {/* Status on the left (flexible), actions on the right: secondary first, primary last. */}
+    <div className={`pf-card__actions${verify.report || verify.error || canCheck ? "" : " is-solo"}`}>
+      {verify.report ? <>
+        <div className="pf-status"><VerifyVerdict report={verify.report} compact /></div>
+        <div className="pf-cta">
+          <button type="button" className="gm-btn gm-btn--soft" onClick={onDetails}><Icon name="list" />{t("validate.seeDetails")}</button>
+          <ShareButton name={data.name} primary />
+        </div>
+      </> : verify.error ? <>
+        <div className="pf-status"><ErrorNote code={verify.error} /></div>
+        <div className="pf-cta">
+          <ShareButton name={data.name} />
+          <button type="button" className="gm-btn gm-btn--primary" onClick={onCheck} disabled={verify.busy}><Icon name="refresh" />{verify.busy ? t("verify.checking") : t("common.retry")}</button>
+        </div>
+      </> : canCheck ? <>
+        <p className="pf-status pf-ask__text"><b>{t("validate.verifyTitle")}</b> {t("validate.verifyLead")}</p>
+        <div className="pf-cta">
+          <ShareButton name={data.name} />
+          <button type="button" className="gm-btn gm-btn--primary" onClick={onCheck} disabled={verify.busy} aria-busy={verify.busy}><Icon name="stellar" />{verify.busy ? t("verify.checking") : t("validate.check")}</button>
+        </div>
+      </> : <div className="pf-cta"><ShareButton name={data.name} primary /></div>}
     </div>
   </section>;
 }

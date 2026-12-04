@@ -607,22 +607,71 @@ function Agents() {
   </section>;
 }
 
+/* Procedural double helix for the closing section: two sine strands, rungs, and
+   "front" nodes. Drawn one period wider on each side so the drift loops seamlessly. */
+const HELIX = (() => {
+  const P = 400, A = 92, C = 160, from = -P, to = 1200 + P;
+  const y = (x, s) => C + s * A * Math.sin((2 * Math.PI * x) / P);
+  const strand = (s) => {
+    let d = "";
+    for (let x = from; x <= to; x += 8) d += `${d ? "L" : "M"}${x} ${y(x, s).toFixed(1)}`;
+    return d;
+  };
+  const rungs = [];
+  const nodes = [];
+  for (let x = from; x <= to; x += 25) {
+    const depth = Math.cos((2 * Math.PI * x) / P); // >0: strand A in front
+    rungs.push({ x, y1: y(x, 1), y2: y(x, -1), o: 0.25 + 0.5 * Math.abs(Math.sin((2 * Math.PI * x) / P)) });
+    if (Math.abs(depth) > 0.55) nodes.push({ x, y: y(x, depth > 0 ? 1 : -1), r: 3 + 3.5 * Math.abs(depth), k: nodes.length });
+  }
+  return { a: strand(1), b: strand(-1), rungs, nodes };
+})();
+
+function Helix({ className, par, id }) {
+  return <svg className={className} data-par={par} viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={`${id}-a`} x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stopColor="#7A2E5E" /><stop offset=".45" stopColor="#FF6A2B" /><stop offset=".75" stopColor="#F2B84B" /><stop offset="1" stopColor="#7A2E5E" />
+      </linearGradient>
+      <linearGradient id={`${id}-b`} x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stopColor="#F2B84B" /><stop offset=".5" stopColor="#7A2E5E" /><stop offset="1" stopColor="#FF6A2B" />
+      </linearGradient>
+    </defs>
+    <g className="lp-final__drift">
+      <g className="lp-final__rungs">
+        {HELIX.rungs.map((r) => <line key={r.x} x1={r.x} x2={r.x} y1={r.y1} y2={r.y2} style={{ opacity: r.o }} />)}
+      </g>
+      <path className="lp-final__strand" d={HELIX.b} stroke={`url(#${id}-b)`} />
+      <path className="lp-final__strand" d={HELIX.a} stroke={`url(#${id}-a)`} />
+      <path className="lp-final__pulse" d={HELIX.a} pathLength="1000" />
+      <path className="lp-final__pulse lp-final__pulse--b" d={HELIX.b} pathLength="1000" />
+      <g className="lp-final__nodes">
+        {HELIX.nodes.map((n) => <circle key={n.x} cx={n.x} cy={n.y} r={n.r} style={{ "--k": n.k % 7 }} />)}
+      </g>
+    </g>
+  </svg>;
+}
+
 function Final({ start }) {
   const { t } = useI18n();
-  return <section className="lp-sec lp-final" data-theme="light" aria-labelledby="lp-final-title">
-    <svg className="lp-final__helix" data-par="0.1" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d="M0 120 C100 20 200 20 300 120 S500 220 600 120 S800 20 900 120 S1100 220 1200 120" />
-      <path d="M0 120 C100 220 200 220 300 120 S500 20 600 120 S800 220 900 120 S1100 20 1200 120" />
-      {[0, 300, 600, 900, 1200].map((x) => <circle key={x} cx={x} cy="120" r="10" />)}
-    </svg>
+  return <section className="lp-sec lp-final" data-theme="dark" aria-labelledby="lp-final-title">
+    <div className="lp-final__bg" aria-hidden="true">
+      <span className="lp-final__orb lp-final__orb--blaze" data-par="0.16" />
+      <span className="lp-final__orb lp-final__orb--plum" data-par="-0.1" />
+      <span className="lp-final__orb lp-final__orb--gold" data-par="0.22" />
+      <div className="lp-final__dna">
+        <Helix className="lp-final__helix lp-final__helix--back" par="0.2" id="lp-hx-back" />
+        <Helix className="lp-final__helix lp-final__helix--front" par="0.08" id="lp-hx-front" />
+      </div>
+    </div>
     <div className="wrap lp-final__inner" data-reveal>
-      <span className="gm-label lp-kicker">{t("land.final.tag")}</span>
+      <span className="lp-tln"><span className="lp-tln__stub" aria-hidden="true"><i className="lp-tln__punch" /></span><span className="lp-tln__lab"><span className="lp-tln__txt">{t("land.final.tag")}</span></span></span>
       <h2 id="lp-final-title" className="lp-final__title">{t("land.final.title")}</h2>
-      <p className="lp-lede">{t("land.final.lede")}</p>
-      <div className="lp-ctas lp-ctas--center">
-        <Link className="gm-btn gm-btn--lg lp-btn-ink" to={start}>{t("hero.cta")} <Arrow /></Link>
-        <Link className="gm-btn gm-btn--secondary gm-btn--lg" to="/validate"><Icon name="search" />{t("hero.validate")}</Link>
-        <Link className="gm-btn gm-btn--ghost gm-btn--lg" to={start}><Icon name="ticket" />{t("land.final.organizer")}</Link>
+      <p className="lp-final__lede">{t("land.final.lede")}</p>
+      <div className="lp-final__ctas">
+        <Link className="gm-btn gm-btn--lg lp-final__btn lp-final__btn--solid" to={start}>{t("hero.cta")} <Arrow /></Link>
+        <Link className="gm-btn gm-btn--lg lp-final__btn lp-final__btn--light" to="/validate"><Icon name="search" />{t("hero.validate")}</Link>
+        <Link className="gm-btn gm-btn--lg lp-final__btn lp-final__btn--outline" to={start}><Icon name="ticket" />{t("land.final.organizer")}</Link>
       </div>
     </div>
   </section>;

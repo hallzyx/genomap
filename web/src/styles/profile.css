@@ -133,16 +133,57 @@
 .pf-empty__text { margin: 0; font-size: var(--fs-sm); line-height: 1.6; color: var(--text-2); max-width: 56ch; }
 
 /* ---- The one next step: check against Stellar (its verdict lands here too) ---- */
-.pf-card__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-5) var(--sp-8); padding: var(--sp-6) var(--pf-pad); background: var(--blaze-wash); border-top: 1px solid var(--line); }
-@media (min-width: 56rem) { .pf-card__actions { padding-block: var(--sp-8); } }
-.pf-ask { flex: 1 1 24rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-8); min-width: 0; }
-.pf-ask__text { margin: 0; flex: 1 1 18rem; font-size: var(--fs-sm); line-height: 1.6; color: var(--text-2); max-width: 52ch; }
+/* One row, one height: the status (left, flexible) and the actions (right, equal width).
+   Every control here is --pf-ctl tall with the --r-md radius. Phones stack: status, then actions. */
+.pf-card__actions {
+  --pf-ctl: 48px;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--sp-4);
+  padding: var(--sp-6) var(--pf-pad); background: var(--blaze-wash); border-top: 1px solid var(--line); min-width: 0;
+}
+@media (min-width: 56rem) {
+  .pf-card__actions { grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-6); padding-block: var(--sp-6); }
+  .pf-card__actions.is-solo { grid-template-columns: minmax(0, 1fr); justify-items: end; }
+}
+.pf-status { margin: 0; min-width: 0; }
+
+/* Actions: equal columns, secondary first, primary last (rightmost). */
+.pf-cta { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
+@media (max-width: 29.99rem) { .pf-cta { grid-auto-flow: row; } }
+.pf-cta .gm-btn {
+  min-height: var(--pf-ctl); padding: .6em 1.15em; border-radius: var(--r-md);
+  font: 700 var(--fs-sm)/1.2 var(--font-body); letter-spacing: -.005em; white-space: nowrap;
+}
+/* The primary keeps its stamp, but only 2px, so its face still lines up with its neighbour. */
+.pf-cta .gm-btn--primary { box-shadow: 0 2px 0 0 var(--btn-edge); }
+.pf-cta .gm-btn--primary:hover { transform: translateY(-1px); box-shadow: 0 3px 0 0 var(--btn-edge); }
+.pf-cta .gm-btn--primary:active { transform: translateY(2px); box-shadow: none; }
+.pf-cta .gm-btn--primary[disabled] { transform: none; box-shadow: 0 2px 0 0 var(--btn-edge); }
+.pf-cta .gm-btn--primary .icon { color: currentColor; }
+.pf-share.gm-btn--soft.is-copied { border-color: var(--lagoon); color: var(--lagoon-ink); }
+.pf-share.gm-btn--soft.is-copied .icon { color: var(--lagoon-ink); }
+
+/* Status, unchecked: the invitation to check. */
+.pf-ask__text { font-size: var(--fs-sm); line-height: 1.55; color: var(--text-2); max-width: 60ch; }
 .pf-ask__text b { color: var(--text); }
-.pf-verdict { flex: 1 1 24rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-5); min-width: 0; }
-.pf-verdict .verdict { flex: 1 1 18rem; }
-.pf-card__actions > .verify { flex: 1 1 24rem; }
-.pf-share.is-copied { border-color: var(--lagoon); color: var(--lagoon-ink); }
-@media (max-width: 40rem) { .pf-ask .gm-btn, .pf-verdict .gm-btn, .pf-share { width: 100%; } }
+
+/* Status, checked: a quiet chip (seal, title, one line of detail) instead of the heavy double-bordered verdict. */
+.pf-status .verdict {
+  min-height: var(--pf-ctl); gap: var(--sp-3); padding: 4px var(--sp-4) 4px 8px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+}
+.pf-status .verdict.is-mismatch { background: var(--snag-soft); border-color: var(--snag); }
+.pf-status .verdict__seal { width: 32px; height: 32px; }
+.pf-status .verdict__seal svg { width: 15px; height: 15px; }
+.pf-status .verdict__text { gap: 1px; font-size: var(--fs-xs); line-height: 1.35; }
+.pf-status .verdict__text strong { font: 700 var(--fs-sm)/1.25 var(--font-display); }
+
+/* Status, failed: the same chip shape for the error note. */
+.pf-status .error-note {
+  min-height: var(--pf-ctl); align-items: center; gap: var(--sp-3); padding: 4px var(--sp-4) 4px 8px;
+  border-width: 1px; border-radius: var(--r-md); font-size: var(--fs-xs); line-height: 1.4;
+}
+.pf-status .error-note__glyph { width: 32px; height: 32px; }
+.pf-status .error-note__glyph svg { width: 14px; height: 14px; }
 
 /* ---- Body: trail + aside ---- */
 .pf-body { display: grid; gap: var(--space-section); min-width: 0; }
