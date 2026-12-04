@@ -7,6 +7,7 @@ import "./styles/product.css";
 import "./styles/flow.css";
 import "./styles/profile.css";
 import "./styles/landing.css";
+import "./styles/backdrop.css";
 import { Footer, Header } from "./Shell.jsx";
 import { Sprite } from "./ui.jsx";
 import { I18nProvider, useI18n } from "./lib/i18n.jsx";

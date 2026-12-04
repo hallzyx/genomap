@@ -315,11 +315,14 @@ function AppShell({ children, data, nav, active, onSignOut }) {
     document.body.classList.add("has-tabbar");
     return () => document.body.classList.remove("has-tabbar");
   }, []);
-  return <main id="content" className="wrap app" tabIndex={-1}>
-    <SideNav nav={nav} active={active} data={data} onSignOut={onSignOut} />
-    <div className="app__main">{children}</div>
-    <TabBar nav={nav} active={active} data={data} />
-  </main>;
+  return <>
+    <div className="gm-backdrop" aria-hidden="true" />
+    <main id="content" className="wrap app" tabIndex={-1}>
+      <SideNav nav={nav} active={active} data={data} onSignOut={onSignOut} />
+      <div className="app__main">{children}</div>
+      <TabBar nav={nav} active={active} data={data} />
+    </main>
+  </>;
 }
 
 function ShellSkeleton() {
