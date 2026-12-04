@@ -4,11 +4,11 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { createGenomapMcp } from "./tools.js";
 
 // Genomap MCP server (read-only).
-//   stdio (default):  node mcp/index.js            local use; optional GENOMAP_API_KEY
+//   stdio (default):  node mcp/index.js            local use; GENOMAP_API_KEY is required
 //   HTTP service:     node mcp/index.js --http     remote use; every request must carry a key or OAuth token
 // Settings come from the environment:
 //   GENOMAP_URL             Genomap app to read from. Default http://127.0.0.1:4173
-//   GENOMAP_API_KEY         (stdio) personal key from Account > Connect an AI agent. Without it only public lookups work.
+//   GENOMAP_API_KEY         (stdio) personal key from Account > Connect an AI agent. Required.
 //   GENOMAP_PUBLIC_ORIGIN   (http) the app's public https origin: the OAuth authorization server for Claude on the web
 //   GENOMAP_MCP_PUBLIC_URL  (http) this service's public URL, e.g. https://mcp.example.com/mcp
 //   GENOMAP_MCP_HOST        (http) bind address. Default 127.0.0.1 (use 0.0.0.0 inside a container)
@@ -32,7 +32,11 @@ export async function whoami(baseUrl, token, fetchImpl = fetch) {
 
 if (!http) {
   const token = process.env.GENOMAP_API_KEY || null;
-  const role = token ? await whoami(baseUrl, token) : "public";
+  if (!token) {
+    console.error("GENOMAP_API_KEY is required. Create your key in Account > Connect an AI agent.");
+    process.exit(1);
+  }
+  const role = await whoami(baseUrl, token);
   if (role === "invalid" || role === "unreachable") {
     console.error(role === "invalid" ? "GENOMAP_API_KEY was not accepted." : `Could not reach ${baseUrl} to check GENOMAP_API_KEY.`);
     process.exit(1);

@@ -111,7 +111,7 @@ test("the internal host only reaches the public validator", async (context) => {
       res.once("end", () => resolve(res.statusCode));
     }).once("error", reject).end();
   });
-  assert.equal(await status("/api/validate/nobody", "app:4173"), 404);
+  assert.equal(await status("/api/validate/nobody", "app:4173"), 401, "the internal host is reached, but still needs a key");
   assert.equal(await status("/api/validate/nobody", "other:4173"), 421);
   assert.equal(await status("/api/me", "app:4173"), 421);
   assert.equal(await status("/api/validate/nobody", "app:4173", "POST"), 421);

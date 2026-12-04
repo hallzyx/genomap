@@ -1,8 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-// Read-only MCP tools over Genomap's public API. They can only look up profiles whose owners
-// turned on the public profile, and never write anything.
+// Read-only MCP tools. Every call needs a valid Genomap key. They can only look up profiles whose
+// owners turned on the public profile, and never write anything.
 const QUERY = /^@?[A-Za-z0-9_]{3,56}$/;
 const KINDS = ["attendance", "winner", "staff", "speaker"];
 
@@ -35,9 +35,9 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 
 /**
  * @param {{ baseUrl: string, fetchImpl?: typeof fetch, token?: string, role?: string }} options
- * role decides which tools exist: "public" (no key, local use), "recruiter", "organizer" or "moderator".
+ * role decides which tools exist: "recruiter", "organizer" or "moderator". Every role needs a valid key.
  */
-export function createGenomapMcp({ baseUrl, fetchImpl = fetch, token = null, role = "public" }) {
+export function createGenomapMcp({ baseUrl, fetchImpl = fetch, token = null, role = null }) {
   const origin = new URL(baseUrl).origin;
 
   async function get(path) {
@@ -59,7 +59,7 @@ export function createGenomapMcp({ baseUrl, fetchImpl = fetch, token = null, rol
     { instructions: "Genomap keeps a verifiable trail of events a builder attended, won, spoke at or helped run on Stellar. Use validate_builder to read a public trail, then verify_builder to compare it with what the Stellar network holds. Both tools are read-only." },
   );
 
-  if (["public", "recruiter", "moderator"].includes(role)) {
+  if (["recruiter", "moderator"].includes(role)) {
   server.registerTool("validate_builder", {
     title: "Validate a builder's trail",
     description: "Look up a builder by Genomap username or Stellar wallet address and return their name, anchor wallet and the marks (events they attended, won, spoke at or helped run). A mark with status 'confirmed' is written on Stellar; 'unanchored' is signed by an approved organizer and stored in Genomap only. Only public profiles can be found.",

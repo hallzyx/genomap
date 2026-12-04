@@ -17,23 +17,6 @@ export function Glossary() {
   </Page>;
 }
 
-const SAMPLE = `{
-  "name": "Valeria Soto",
-  "username": "valeria",
-  "wallet": "GDQ2…KM3L",
-  "network": "testnet",
-  "credentials": [
-    {
-      "kind": "winner",
-      "title": "Hack Pacífico",
-      "eventDate": "2026-10-12",
-      "organizer": "Stellar LATAM",
-      "status": "confirmed",
-      "hash": "9f2c…e41a"
-    }
-  ]
-}`;
-
 /** Light syntax colour for the console: keys, strings, numbers, comments, the command. */
 function paint(line) {
   const out = [];
@@ -83,7 +66,7 @@ function Console({ label, tabs }) {
   </div>;
 }
 
-/** "Your agent → Genomap → Stellar": the whole API in one picture. Decorative; the captions carry the meaning. */
+/** "Your agent → Genomap → Stellar": the whole connection in one picture. Decorative; the captions carry the meaning. */
 function FlowStrand() {
   return <svg className="flow__strand" viewBox="0 0 120 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path className="flow__ink" d="M0 12C20 12 20 3 40 3S60 21 80 21 100 12 120 12" />
@@ -99,7 +82,7 @@ function Flow() {
     { key: "gm", tile: <svg viewBox="0 0 64 64" className="flow__mark" aria-hidden="true"><g fill="none" strokeLinecap="round" strokeWidth="6.5"><path className="i" d="M20 6C20 18 44 18 44 30C44 33.96 41.39 36.61 37.88 38.82M26.12 45.18C22.61 47.39 20 50.04 20 54" /><path className="b" d="M44 6C44 9.96 41.39 12.61 37.88 14.82M26.12 21.18C22.61 23.39 20 26.04 20 30C20 42 44 42 44 50" /></g><circle className="n" cx="44" cy="53" r="7.5" /></svg>, title: "Genomap", d: t("dev.flow2d") },
     { key: "stellar", tile: <Icon name="stellar" />, title: "Stellar", d: t("dev.flow3d") },
   ];
-  const links = ["GET", "/verify"];
+  const links = ["MCP", "verify"];
   return <figure className="flow gm-topo" aria-labelledby="flow-cap">
     <figcaption id="flow-cap" className="gm-sr">{t("dev.flowLabel")}</figcaption>
     <ol className="flow__list">
@@ -116,13 +99,23 @@ function Flow() {
 
 export function Developers() {
   const { t } = useI18n();
-  const origin = location.origin;
+  const mcp = "https://<your-mcp-address>/mcp";
   const tabs = [
-    { id: "req", icon: "terminal", label: t("dev.tabReq"), noteIcon: "lock", note: t("dev.noteReq"),
-      text: `curl ${origin}/api/validate/valeria\n\n# ${t("verify.stellar")}\ncurl ${origin}/api/validate/valeria/verify` },
-    { id: "res", icon: "list", label: t("dev.tabRes"), noteIcon: "stellar", note: t("dev.noteRes"), text: SAMPLE },
-    { id: "mcp", icon: "bot", label: t("dev.tabMcp"), noteIcon: "eye", note: t("dev.mcpD"),
-      text: JSON.stringify({ mcpServers: { genomap: { command: "node", args: ["/path/to/genomap/mcp/index.js"], env: { GENOMAP_URL: origin } } } }, null, 2) },
+    { id: "web", icon: "globe", label: t("dev.tabWeb"), noteIcon: "lock", note: t("dev.noteWeb"),
+      text: `# Claude on the web or desktop
+Settings > Connectors > Add custom connector
+URL: ${mcp}
+# Sign in with your Genomap account and press Allow` },
+    { id: "code", icon: "terminal", label: t("dev.tabCode"), noteIcon: "lock", note: t("dev.noteKey"),
+      text: `claude mcp add --transport http genomap ${mcp} \
+  --header "Authorization: Bearer gmk_..."` },
+    { id: "codex", icon: "terminal", label: t("dev.tabCodex"), noteIcon: "lock", note: t("dev.noteKey"),
+      text: `# ~/.codex/config.toml
+[mcp_servers.genomap]
+url = "${mcp}"
+bearer_token_env_var = "GENOMAP_API_KEY"
+
+export GENOMAP_API_KEY=gmk_...` },
   ];
   return <Page>
     <div className="dev">

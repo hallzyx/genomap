@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import express from "express";
@@ -134,7 +134,16 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
   // moderator: everything. recruiter: public builders. organizer: only their own events.
   const agentRole = (profile) => profile.role === "moderator" ? "moderator"
     : profile.role === "organizer" ? "organizer" : profile.recruiter ? "recruiter" : null;
+  // A simple per-minute ceiling, shared by agents (per account) and website visitors (per address).
   const usage = new Map();
+  const withinLimit = (key, max) => {
+    const minute = Math.floor(Date.now() / 60_000);
+    if (usage.size > 5000) for (const [stale, slot] of usage) if (slot.minute !== minute) usage.delete(stale);
+    const slot = usage.get(key);
+    const count = slot?.minute === minute ? slot.count + 1 : 1;
+    usage.set(key, { minute, count });
+    return count <= max;
+  };
   const agentOnly = (roles, action) => async (req, res) => {
     const bearer = /^Bearer (\S+)$/.exec(req.get("authorization") ?? "")?.[1];
     const userId = agents.resolve(bearer);
@@ -142,12 +151,8 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
     const profile = store.profile(userId);
     const role = agentRole(profile);
     if (!role || (roles && !roles.includes(role))) refuse(403, "role_required", "This account's role cannot use this.");
-    // A simple ceiling per account so a runaway agent cannot hammer the server.
-    const minute = Math.floor(Date.now() / 60_000);
-    const slot = usage.get(userId);
-    const count = slot?.minute === minute ? slot.count + 1 : 1;
-    usage.set(userId, { minute, count });
-    if (count > 120) refuse(429, "rate_limited", "Too many requests. Wait a minute.");
+    // A ceiling per account so a runaway agent cannot hammer the server.
+    if (!withinLimit(userId, 120)) refuse(429, "rate_limited", "Too many requests. Wait a minute.");
     await action(req, res, { id: userId, role, profile });
   };
   app.get("/api/agent/whoami", agentOnly(null, (_req, res, who) => {
@@ -471,6 +476,33 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
 
   // Public validator: look a person up by username or linked wallet. Only profiles whose owner
   // turned public sharing on can be found.
+  // The validator is not a public API. Machines need an agent key (the MCP server sends one); the
+  // website's own pages get a short-lived signed cookie when the app loads, and are limited per address.
+  const visitKey = authSecret ?? randomBytes(32).toString("base64url");
+  const VISIT_SECONDS = 12 * 3600;
+  const visitMac = (expires) => createHmac("sha256", visitKey).update(`visit.${expires}`).digest("base64url");
+  const hasVisit = (req) => {
+    const [expires, mac] = /(?:^|;\s*)gm_v=([^;]+)/.exec(req.headers.cookie ?? "")?.[1]?.split(".") ?? [];
+    if (!expires || !mac || Number(expires) < Date.now()) return false;
+    const want = Buffer.from(visitMac(expires));
+    const got = Buffer.from(mac);
+    return want.length === got.length && timingSafeEqual(want, got);
+  };
+  app.use("/api/validate", (req, _res, next) => {
+    const header = req.get("authorization");
+    if (header) {
+      const userId = agents.resolve(/^Bearer (\S+)$/.exec(header)?.[1]);
+      if (!userId) refuse(401, "invalid_token", "Use a valid Genomap key.");
+      if (!["recruiter", "moderator"].includes(agentRole(store.profile(userId)))) refuse(403, "role_required", "This account's role cannot use this.");
+      if (!withinLimit(userId, 120)) refuse(429, "rate_limited", "Too many requests. Wait a minute.");
+      return next();
+    }
+    const fromSite = req.headers.host === new URL(origin).host && hasVisit(req)
+      && [undefined, "same-origin"].includes(req.get("sec-fetch-site"));
+    if (!fromSite) refuse(401, "key_required", "This lookup is available on the website, or through MCP with a Genomap key.");
+    if (!withinLimit(`visit:${req.ip}`, 40)) refuse(429, "rate_limited", "Too many requests. Wait a minute.");
+    next();
+  });
   const lookup = (query) => {
     const card = queryText.test(query) && store.validate(query);
     if (!card) refuse(404, "profile_missing", "No public profile was found.");
@@ -519,7 +551,12 @@ export async function createPilot({ databasePath, origin, authSecret, chain = nu
   app.use("/pilot-assets", express.static(join(root, "dist"), { index: false, redirect: false }));
   // One single-page app serves every screen; the client reads the path and picks the language.
   // Paths that look like files (a dot) are never answered with the app, so /.env stays a 404.
-  app.get(/^\/(?!api(?:\/|$)|assets\/|pilot-assets\/)[^.]*$/, send("dist/index.html"));
+  const markVisit = (_req, res, next) => {
+    const expires = String(Date.now() + VISIT_SECONDS * 1000);
+    res.append("Set-Cookie", `gm_v=${expires}.${visitMac(expires)}; Path=/; Max-Age=${VISIT_SECONDS}; HttpOnly; SameSite=Strict${origin.startsWith("https:") ? "; Secure" : ""}`);
+    next();
+  };
+  app.get(/^\/(?!api(?:\/|$)|assets\/|pilot-assets\/)[^.]*$/, markVisit, send("dist/index.html"));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
     if (error instanceof HttpError) {

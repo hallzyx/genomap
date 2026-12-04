@@ -5,7 +5,7 @@
 - **Builders** sign up, claim a public username, and link one Stellar wallet. The wallet is permanent: it needs a signed message (SEP-53, for example from Freighter) and can never be changed or removed.
 - **Organizers** ask for access with a form. A moderator reviews them by hand, outside the app, and approves. Approved organizers create events and sign marks by typing a builder's check-in code.
 - **Moderators** approve organizers. Create the first one with `npm run bootstrap:moderator` (below).
-- **Recruiters and agents** use the public validator (`/validate`, `/v/<username-or-wallet>`) or the JSON API.
+- **Recruiters and agents** use the public validator in the browser (`/validate`, `/v/<username-or-wallet>`) or connect an AI agent through MCP with a personal key.
 
 **New here? See the screenshot tour: [WALKTHROUGH.md](WALKTHROUGH.md).**
 
@@ -102,16 +102,9 @@ try {
 
 Self-registration never grants organizer or moderator permissions.
 
-## Public API
+## Access for agents: MCP only
 
-No key is needed for the public lookup. Only profiles whose owners turned on the public profile are found.
-
-| Request | Returns |
-| --- | --- |
-| `GET /api/validate/<username-or-wallet>` | Name, username, wallet, network and the marks (`kind`, `title`, `eventDate`, `organizer`, `status`, `hash`). |
-| `GET /api/validate/<username-or-wallet>/verify` | Compares each mark with what the contract holds for that wallet: `match`, `missing_on_chain` or `local_only`, plus the on-chain records. Needs Stellar anchoring configured. |
-
-`status` is `confirmed` when the mark is anchored on Stellar and `unanchored` when it is signed and stored only in Genomap.
+Genomap's programmatic access is the MCP connection below, with one personal key per account. That keeps every agent on a single, role-scoped, rate-limited and billable channel. The REST routes (`/api/validate/…`, `/api/agent/…`) are not a public API. `/api/agent/…` needs an agent key. `/api/validate/…` answers only to an agent key (recruiter or moderator) or to the website itself, which receives a short-lived signed cookie (`gm_v`, 12 h) when the app loads and is limited to 40 lookups a minute per address. A bare `curl` gets `401 key_required`.
 
 ## MCP server for agents
 
@@ -149,7 +142,7 @@ Requests to `/mcp` without a valid key or token get `401` with a `WWW-Authentica
 
 ### Local (stdio)
 
-For agent hosts that launch the server themselves. Without a key only the public lookups (`validate_builder`, `verify_builder`) exist; with `GENOMAP_API_KEY` you get your role's tools.
+For agent hosts that launch the server themselves. `GENOMAP_API_KEY` is required: the server refuses to start without it, and your role decides which tools exist.
 
 ```json
 { "mcpServers": { "genomap": { "command": "node", "args": ["/path/to/genomap/mcp/index.js"], "env": { "GENOMAP_URL": "https://genomap.example.com", "GENOMAP_API_KEY": "gmk_..." } } } }

@@ -11,7 +11,7 @@ Every screenshot below was taken from the real app (not mockups), driven end to 
 | **Builder** | Collects marks. Links one Stellar wallet, permanently. | *My trail · My code · Account* |
 | **Organizer** | Signs marks for the events they run. Approved by hand by a moderator. | *Check-in · Events · My trail · Account* |
 | **Moderator** | Reviews and approves organizers. | *Requests* |
-| **Recruiter / agent** | Validates a trail from the browser, the JSON API or MCP. No account needed. | *Validate* |
+| **Recruiter / agent** | Validates a trail from the browser, or connects an AI agent through MCP with a personal key. | *Validate* |
 
 Contents: [1. Landing](#1-the-story-landing) · [2. Builder joins](#2-a-builder-joins-and-links-a-wallet) · [3. Organizer approved](#3-an-organizer-asks-a-moderator-approves) · [4. Organizer signs marks](#4-the-organizer-signs-marks-and-they-land-on-stellar) · [5. Builder verifies](#5-the-builder-sees-the-trail-and-checks-it-against-stellar) · [6. Recruiter validates](#6-a-recruiter-validates-no-account-needed) · [7. Variants](#7-dark-mode-spanish-and-mobile)
 
@@ -135,7 +135,7 @@ If nobody matches, the message says what to try next.
 
 ![Not found](docs/walkthrough/27-validator-not-found.png)
 
-Agents and bulk users get the same data as plain JSON, and a read-only **MCP server** lets an AI agent validate builders directly (`validate_builder` and `verify_builder`).
+Agents connect through a read-only **MCP server** with a personal key per account, so an AI agent can validate builders directly (`validate_builder` and `verify_builder`).
 
 ![API and MCP page](docs/walkthrough/28-api-page.png)
 

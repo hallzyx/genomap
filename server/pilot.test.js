@@ -153,6 +153,8 @@ test("local identity, permissions, unique attendance, sharing privacy and sign-o
   assert.equal((await learner("/api/profile/username", { body: { username: "Sample_Learner" } })).body.profile.username, "sample_learner");
   assert.equal((await learner("/api/profile/username", { body: { username: "another_name" } })).status, 409);
   assert.equal((await organizer("/api/profile/username", { body: { username: "SAMPLE_learner" } })).status, 409);
+  assert.equal((await stranger("/api/validate/sample_learner")).status, 401, "no key and no website visit: refused");
+  await stranger("/"); // loading the app hands the website its short-lived visitor cookie
   assert.equal((await stranger("/api/validate/sample_learner")).status, 404, "profiles are private until shared");
   const enabled = await learner("/api/profile/share", { body: { enabled: true } });
   const publicPath = `/api/public/${enabled.body.profile.shareToken}`;

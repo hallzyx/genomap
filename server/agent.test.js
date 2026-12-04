@@ -146,3 +146,34 @@ test("keys, role scopes and OAuth for agents", async (context) => {
   assert.equal((await anon("/api/agent/whoami", { bearer: key })).status, 401);
   assert.equal((await anon("/api/agent/whoami", { bearer: renewed.access_token })).status, 401);
 });
+
+test("the validator needs an agent key or the website's own visit", async (context) => {
+  const { browser, signUp, pilot } = await setup(context);
+  const anon = browser();
+  const recruiter = await signUp("Rita Recruiter");
+  const builder = await signUp("Plain Builder");
+  await recruiter("/api/profile/recruiter", { body: { enabled: true } });
+  const key = (await recruiter("/api/me/agent/key", { body: {} })).body.key;
+  const path = "/api/validate/nobody";
+
+  // A bare request (curl, a script) is refused, and so is a made-up cookie.
+  assert.equal((await anon(path)).status, 401);
+  assert.equal((await anon(path)).body.error.code, "key_required");
+  assert.equal((await anon("/api/validate/nobody/verify")).status, 401);
+  const forged = browser(`gm_v=${Date.now() + 60_000}.forged`);
+  assert.equal((await forged(path)).status, 401);
+
+  // Keys: invalid, wrong role, then a recruiter key reaches the lookup (404 = "no such public profile").
+  assert.equal((await anon(path, { bearer: "gmk_nope" })).status, 401);
+  const builderKey = (await builder("/api/me/agent/key", { body: {} }));
+  assert.equal(builderKey.status, 403, "a plain builder cannot create a key");
+  assert.equal((await anon(path, { bearer: key })).status, 404);
+  assert.equal((await anon("/api/validate/nobody/verify", { bearer: key })).status, 404);
+
+  // Visiting the app gives a browser the cookie, and only that browser.
+  const visitor = browser();
+  await visitor("/");
+  assert.equal((await visitor(path)).status, 404);
+  assert.equal((await anon(path)).status, 401, "another client without the cookie is still refused");
+  assert.ok(pilot);
+});

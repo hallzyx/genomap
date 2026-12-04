@@ -20,17 +20,17 @@ async function connect(routes) {
     if (route instanceof Error) throw route;
     return new Response(JSON.stringify(route.body), { status: route.status ?? 200 });
   };
-  const server = createGenomapMcp({ baseUrl: "http://genomap.test/ignored/path", fetchImpl });
+  const server = createGenomapMcp({ baseUrl: "http://genomap.test/ignored/path", fetchImpl, token: "gmk_test", role: "recruiter" });
   const client = new Client({ name: "test-agent", version: "1" });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(a), client.connect(b)]);
   return { client, calls };
 }
 
-test("exposes two read-only tools", async () => {
+test("a recruiter key exposes the read-only lookup tools", async () => {
   const { client } = await connect({});
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), ["validate_builder", "verify_builder"]);
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), ["search_builders", "validate_builder", "verify_builder"]);
   for (const tool of tools) assert.equal(tool.annotations.readOnlyHint, true);
 });
 
