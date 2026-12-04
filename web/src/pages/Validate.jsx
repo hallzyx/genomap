@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CopyButton, Empty, ErrorNote, Icon, KIND_ICON, explorer, shortAddress, shortHash, useCopy } from "../ui.jsx";
-import { Sheet } from "../kit.jsx";
+import { Disclosure, Sheet } from "../kit.jsx";
 import { Page } from "../Shell.jsx";
 import { GenomeAvatar, GenomeStrip, KINDS, MarkSheet, Spine, StateGlyph, VerifyReport, VerifyVerdict, genomeSeed, markState } from "../marks.jsx";
 import { Link, navigate } from "../lib/router.jsx";
@@ -94,18 +94,6 @@ function profileStats(marks) {
   };
 }
 
-/** The trust seal next to the name. It only claims what the data shows. */
-function Seal({ stats, report, hasWallet }) {
-  const { t } = useI18n();
-  if (report) {
-    const clean = report.results.every((row) => row.status !== "missing_on_chain") && !report.onChainOnly;
-    if (clean) return <span className="pf-seal pf-seal--onchain"><span className="pf-seal__knot"><Icon name="knot" className="" /></span>{t("validate.seal.match")}</span>;
-  }
-  if (stats.onchain) return <span className="pf-seal pf-seal--onchain"><span className="pf-seal__knot"><Icon name="knot" className="" /></span>{t("validate.seal.onchain", { ok: stats.onchain, n: stats.total })}</span>;
-  if (stats.total) return <span className="pf-seal pf-seal--signed"><span className="pf-seal__knot"><Icon name="check" className="" /></span>{t("validate.seal.signed")}</span>;
-  return hasWallet ? null : <span className="gm-small pf-nowallet">{t("validate.noWallet")}</span>;
-}
-
 /** The credential: identity, proof at a glance, the genome, and the one action. */
 function Credential({ data, stats, verify, onCheck, onDetails }) {
   const { t, lang, ago } = useI18n();
@@ -126,7 +114,7 @@ function Credential({ data, stats, verify, onCheck, onDetails }) {
     </div>
     <div className="pf-card__main gm-topo">
       <div className="pf-id">
-        <GenomeAvatar seed={seed} marks={marks.length} kinds={KINDS.filter((kind) => marks.some((mark) => mark.kind === kind))} />
+        <span className="pf-tile"><GenomeAvatar seed={seed} marks={marks.length} kinds={KINDS.filter((kind) => marks.some((mark) => mark.kind === kind))} /></span>
         <div className="pf-id__text">
           <h1 id="profile-name" className="pf-id__name">{data.name}</h1>
           <div className="pf-id__meta">
@@ -136,7 +124,7 @@ function Credential({ data, stats, verify, onCheck, onDetails }) {
               <CopyButton text={data.wallet} className="icon-btn" />
             </span> : null}
           </div>
-          <Seal stats={stats} report={verify.report} hasWallet={Boolean(data.wallet)} />
+          {data.wallet ? null : <span className="gm-small pf-nowallet">{t("validate.noWallet")}</span>}
         </div>
       </div>
       {marks.length ? <dl className="pf-stats">
@@ -147,17 +135,7 @@ function Credential({ data, stats, verify, onCheck, onDetails }) {
     </div>
     <div className="pf-card__genome">
       <GenomeStrip marks={marks} />
-      {marks.length ? <div className="pf-genome__foot">
-        <p className="pf-genome__since">{t("validate.since", { when: month(stats.first) })} · {t("validate.latestMark", { when: ago(stats.last) })}</p>
-        <ul className="pf-legend" aria-hidden="true">
-          {stats.wins ? <li><i className="pf-legend__dot is-win" />{t("validate.legend.win")}</li> : null}
-          {marks.some((mark) => mark.kind === "staff") ? <li><i className="pf-legend__dot is-staff" />{t("passport.kinds.staff")}</li> : null}
-          {marks.some((mark) => mark.kind === "speaker") ? <li><i className="pf-legend__dot is-speaker" />{t("passport.kinds.speaker")}</li> : null}
-          {stats.onchain ? <li><i className="pf-legend__dot is-onchain" />{t("validate.legend.onchain")}</li> : null}
-          {stats.onchain < stats.total ? <li><i className="pf-legend__dot is-verified" />{t("validate.legend.signed")}</li> : null}
-          <li><i className="pf-legend__dot is-latest" />{t("validate.legend.latest")}</li>
-        </ul>
-      </div> : <div className="pf-empty">
+      {marks.length ? <p className="pf-genome__since">{t("validate.since", { when: month(stats.first) })} · {t("validate.latestMark", { when: ago(stats.last) })}</p> : <div className="pf-empty">
         <h2 className="pf-empty__title">{t("validate.emptyTitle")}</h2>
         <p className="pf-empty__text">{t("validate.emptyD", { name: data.name.split(" ")[0] })}</p>
       </div>}
@@ -283,10 +261,12 @@ function Aside({ stats }) {
     </section> : null}
     <section className="pf-block" aria-labelledby="pf-how">
       <h2 id="pf-how" className="pf-h2">{t("validate.how.title")}</h2>
-      <ol className="pf-how">
-        {stats.total ? <><li>{t("validate.how.s1")}</li><li>{t("validate.how.s2")}</li></> : null}
-        <li>{t("validate.how.s3")}</li>
-      </ol>
+      <p className="pf-block__lead">{t(stats.total ? "validate.how.lead" : "validate.how.s3")}</p>
+      {stats.total ? <Disclosure label={t("validate.how.steps")} className="pf-how__more">
+        <ol className="pf-how">
+          <li>{t("validate.how.s1")}</li><li>{t("validate.how.s2")}</li><li>{t("validate.how.s3")}</li>
+        </ol>
+      </Disclosure> : null}
       <div className="pf-block__links">
         <Link className="gm-link gm-small" to="/validate">{t("validate.someoneElse")}</Link>
         <Link className="gm-link gm-small" to="/developers">{t("nav.developers")}</Link>

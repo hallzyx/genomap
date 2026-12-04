@@ -218,6 +218,9 @@ a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--s
 .state-glyph__dot { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; }
 .state-glyph__dot svg { width: 10px; height: 10px; }
 .state-glyph--onchain { color: var(--text); }
+.state-glyph--onchain .state-glyph__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.state-glyph--onchain .state-glyph__dot { width: 26px; height: 26px; }
+.state-glyph--onchain .state-glyph__dot svg { width: 15px; height: 15px; }
 .state-glyph--onchain .state-glyph__dot { background: var(--anchored); color: var(--on-anchored); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--anchored); }
 .state-glyph--verified .state-glyph__dot { color: var(--signed-ink); box-shadow: inset 0 0 0 1.5px var(--signed); }
 .state-glyph--pending { color: var(--weaving-ink); }

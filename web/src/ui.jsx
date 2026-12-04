@@ -6,6 +6,7 @@ export function Sprite() {
   return <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
     <symbol id="i-check" viewBox="0 0 12 12"><path d="M2.5 6.4 5 8.8l4.6-5.3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></symbol>
     <symbol id="i-knot" viewBox="0 0 12 12"><path d="M3 1.5c0 3 6 3 6 4.5S3 7.5 3 10.5M9 1.5c0 1.2-.9 2-2 2.6M5 7.9c-1.1.6-2 1.4-2 2.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></symbol>
+    <symbol id="i-stellar" viewBox="0 0 24 24"><path fill="currentColor" d="M12.283 1.851A10.154 10.154 0 001.846 12.002c0 .259.01.516.03.773A1.847 1.847 0 01.872 14.56L0 15.005v2.074l2.568-1.309.832-.424.82-.417 14.71-7.496 1.653-.842L24 4.85V2.776l-3.387 1.728-2.89 1.473-13.955 7.108a8.376 8.376 0 01-.07-1.086 8.313 8.313 0 0112.366-7.247l1.654-.843.247-.126a10.154 10.154 0 00-5.682-1.932zM24 6.925L5.055 16.571l-1.653.844L0 19.15v2.072L3.378 19.5l2.89-1.473 13.97-7.117a8.474 8.474 0 01.07 1.092A8.313 8.313 0 017.93 19.248l-.101.054-1.793.914a10.154 10.154 0 0016.119-8.214c0-.26-.01-.522-.03-.78a1.848 1.848 0 011.003-1.785L24 8.992Z" /></symbol>
     <symbol id="i-bang" viewBox="0 0 12 12"><path d="M6 2.2v4.6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /><circle cx="6" cy="9.6" r="1.3" fill="currentColor" /></symbol>
     <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h9.5M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></symbol>
     <symbol id="i-lock" viewBox="0 0 20 20"><rect x="3.5" y="8.5" width="13" height="9" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /></symbol>
@@ -75,6 +76,12 @@ const GLYPH = { verified: "check", onchain: "knot", pending: null, failed: "bang
 export function Pill({ state, large = false, children }) {
   const { t } = useI18n();
   const label = children ?? t(`mark.${state === "onchain" ? "onchain" : state}`);
+  // On Stellar: the network's own mark says it, so the row needs no words (the name stays for assistive tech).
+  if (state === "onchain" && children === undefined) {
+    return <span className={`gm-pill gm-pill--onchain gm-pill--logo${large ? " gm-pill--lg" : ""}`} role="img" aria-label={label} title={label}>
+      <Icon name="stellar" className="" />
+    </span>;
+  }
   return <span className={`gm-pill gm-pill--${state}${large ? " gm-pill--lg" : ""}`}>
     <span className="gm-pill__glyph">{GLYPH[state] ? <Icon name={GLYPH[state]} className="" /> : null}</span>
     {label}

@@ -195,6 +195,11 @@
   --c: var(--anchored); --c-ink: var(--on-anchored); --c-soft: var(--anchored);
 }
 .gm-pill--onchain .gm-pill__glyph { background: var(--blaze); color: #14121F; }
+/* Icon-only on-chain badge: the Stellar mark, nothing else. */
+.gm-pill--logo { width: 30px; height: 26px; padding: 0; justify-content: center; gap: 0; }
+.gm-pill--logo svg { width: 15px; height: 15px; color: var(--on-anchored); }
+.gm-pill--logo.gm-pill--lg { width: 40px; height: 34px; }
+.gm-pill--logo.gm-pill--lg svg { width: 20px; height: 20px; }
 .gm-pill--pending {
   --c: var(--weaving); --c-ink: var(--weaving-ink); --c-soft: var(--weaving-soft);
   border-color: transparent;

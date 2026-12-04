@@ -54,8 +54,9 @@ export function MarkRow({ mark, flags, onOpen, showPerson = false, fresh = false
 /** A small, quiet version of the trust pill for dense lists: glyph + short word. */
 export function StateGlyph({ state }) {
   const { t } = useI18n();
-  return <span className={`state-glyph state-glyph--${state}`}>
-    <span className="state-glyph__dot" aria-hidden="true">{state === "onchain" ? <Icon name="knot" className="" /> : state === "verified" ? <Icon name="check" className="" /> : state === "failed" ? <Icon name="bang" className="" /> : null}</span>
+  // On Stellar is shown by the network's own mark; the words stay for assistive tech and the tooltip.
+  return <span className={`state-glyph state-glyph--${state}`} title={state === "onchain" ? t("mark.onchain") : undefined}>
+    <span className="state-glyph__dot" aria-hidden="true">{state === "onchain" ? <Icon name="stellar" className="" /> : state === "verified" ? <Icon name="check" className="" /> : state === "failed" ? <Icon name="bang" className="" /> : null}</span>
     <span className="state-glyph__text">{t(`mark.${state}`)}</span>
   </span>;
 }
@@ -204,8 +205,10 @@ export function GenomeAvatar({ seed, marks = 0, size = 112, kinds = [] }) {
 
 /**
  * The trail as one horizontal genome, oldest on the left. Every node is a mark and sits on a
- * crossing; wins are gold, the latest mark is the blaze "you are here" node. Decorative:
- * the same facts are in the numbers and the list.
+ * crossing; wins are gold, staff plum, speaker dusk; an attended mark that is on Stellar is a
+ * plum-night "coin" (solid disc, fine cream edge, outer ring) so it never reads as a staff dot;
+ * the latest mark carries the blaze "you are here" ring. Decorative: the same facts are in the
+ * numbers and the list.
  */
 export function GenomeStrip({ marks }) {
   const ref = useRef(null);
@@ -220,7 +223,7 @@ export function GenomeStrip({ marks }) {
     return () => observer.disconnect();
   }, []);
   const sorted = useMemo(() => [...marks].sort((x, y) => (x.eventDate < y.eventDate ? -1 : x.eventDate > y.eventDate ? 1 : 0)), [marks]);
-  const H = 64, mid = 26, pad = 14;
+  const H = 72, mid = 30, pad = 14;
   let body = null;
   if (width > 40) {
     const n = sorted.length;
@@ -249,7 +252,8 @@ export function GenomeStrip({ marks }) {
         sign *= halves % 2 ? -1 : 1;
       }
     }
-    const r = n > 40 ? 3.5 : n > 20 ? 4.5 : 6;
+    const gap = n > 1 ? (x1 - x0) / (n - 1) : Infinity;
+    const r = Math.max(3, Math.min(n > 40 ? 3.5 : n > 20 ? 5 : 6.5, gap * 0.22));
     let lastLabel = -Infinity;
     const years = [];
     sorted.forEach((mark, i) => {
@@ -267,9 +271,12 @@ export function GenomeStrip({ marks }) {
       {years}
       {n === 0 ? <circle className="genome-strip__future" cx={x1} cy={mid} r="7" /> : sorted.map((mark, i) => {
         const latest = i === n - 1;
-        const cls = `genome-strip__node is-${markState(mark)}${mark.kind === "winner" ? " is-win" : mark.kind === "staff" || mark.kind === "speaker" ? ` is-${mark.kind}` : ""}${latest ? " is-latest" : ""}`;
+        const state = markState(mark);
+        const coin = state === "onchain" && mark.kind === "attendance";
+        const cls = `genome-strip__node is-${state}${mark.kind === "winner" ? " is-win" : mark.kind === "staff" || mark.kind === "speaker" ? ` is-${mark.kind}` : ""}${latest ? " is-latest" : ""}`;
         return <g key={mark.id} className={cls} style={{ "--i": Math.min(i, 24) }}>
-          {latest ? <circle className="genome-strip__halo" cx={xs[i]} cy={mid} r={r + 5} /> : null}
+          {latest ? <circle className="genome-strip__halo" cx={xs[i]} cy={mid} r={r + (coin ? 6 : 5)} /> : null}
+          {coin ? <circle className="genome-strip__ring" cx={xs[i]} cy={mid} r={r + 2.25} /> : null}
           <circle cx={xs[i]} cy={mid} r={r} />
         </g>;
       })}
