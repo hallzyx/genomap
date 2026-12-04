@@ -141,11 +141,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #2E3035;
-    --surface: #3A3D43;
-    --surface-2: #25272B;
+    --bg: #25272B;
+    --surface: #313439;
+    --surface-2: #1E2023;
     --surface-inverse: #F5F0E6;
-    --line: #4B4E55;
+    --line: #42454B;
     --line-strong: #868A92;
     --contour: rgba(245, 240, 230, .06);
     --scrim: rgba(14, 15, 18, .7);
@@ -157,8 +157,8 @@
     --blaze-ink: #FF9A6A;
     --blaze-soft: rgba(255, 122, 61, .14);
     --gold-soft: rgba(242, 184, 75, .14);
-    --blaze-wash: #40302F;
-    --dusk: #9C9BD0;  --dusk-ink: #C7C5EE;  --dusk-soft: #3D3E52;
+    --blaze-wash: #392B2B;
+    --dusk: #9C9BD0;  --dusk-ink: #C7C5EE;  --dusk-soft: #36374A;
     --on-blaze: #14121F;
     --edge: #F5F0E6;
     --strand: #F5F0E6;
@@ -177,11 +177,11 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #2E3035;
-  --surface: #3A3D43;
-  --surface-2: #25272B;
+  --bg: #25272B;
+  --surface: #313439;
+  --surface-2: #1E2023;
   --surface-inverse: #F5F0E6;
-  --line: #4B4E55;
+  --line: #42454B;
   --line-strong: #868A92;
   --contour: rgba(245, 240, 230, .06);
   --scrim: rgba(14, 15, 18, .7);
@@ -193,8 +193,8 @@
   --blaze-ink: #FF9A6A;
   --blaze-soft: rgba(255, 122, 61, .14);
     --gold-soft: rgba(242, 184, 75, .14);
-  --blaze-wash: #40302F;
-  --dusk: #9C9BD0;  --dusk-ink: #C7C5EE;  --dusk-soft: #3D3E52;
+  --blaze-wash: #392B2B;
+  --dusk: #9C9BD0;  --dusk-ink: #C7C5EE;  --dusk-soft: #36374A;
   --on-blaze: #14121F;
   --edge: #F5F0E6;
   --strand: #F5F0E6;

@@ -32,7 +32,7 @@ export function I18nProvider({ children }) {
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#2E3035" : "#F5F0E6");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#25272B" : "#F5F0E6");
   }, [theme]);
 
   const setLang = useCallback((value) => { save("gm-lang", value); setLangState(value); }, []);
