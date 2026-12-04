@@ -12,6 +12,7 @@ const KINDS = ["attendance", "winner", "staff", "speaker"];
 const today = () => new Date().toISOString().slice(0, 10);
 const EVENT_KEY = "gm-event";
 const RECENT = 5;
+const RECENT_PHONE = 3; // phones show fewer rows; the rest is one tap away on the event page
 
 /** The event that is "open in check-in", remembered between the Events and Check-in views. */
 function useOpenEvent(events) {
@@ -145,10 +146,10 @@ export function OrganizerCheckin() {
     </div>;
   }
 
-  return <div className="view">
+  return <div className="view checkin-view">
     <PageHeader id="org-title" kicker={t("organizer.checkin")} title={event.title}
-      lead={<span className="head-meta">{date(event.eventDate)}<FormatTag format={event.format} /></span>}
-      actions={<button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={() => setPicking(true)}><Icon name="calendar" />{t("organizer.change")}</button>} />
+      lead={<span className="head-meta">{date(event.eventDate)}<FormatTag format={event.format} />
+        <button type="button" className="gm-btn gm-btn--soft gm-btn--sm" onClick={() => setPicking(true)}><Icon name="calendar" />{t("organizer.change")}</button></span>} />
 
     <div className="checkin-layout">
       <form className="checkin" aria-label={t("organizer.formLabel")} onSubmit={async (submit) => {
@@ -184,7 +185,7 @@ export function OrganizerCheckin() {
       <section className="block" aria-labelledby="recent-title">
         <div className="block__head">
           <h2 id="recent-title" className="block__title">{t("organizer.justSigned")}</h2>
-          {forEvent.length > RECENT ? <Link className="gm-link gm-small" to={`/app/events/${event.id}`}>{t("organizer.seeAll", { n: forEvent.length })}</Link> : null}
+          {forEvent.length > RECENT_PHONE ? <Link className={`gm-link gm-small${forEvent.length > RECENT ? "" : " only-phone"}`} to={`/app/events/${event.id}`}>{t("organizer.seeAll", { n: forEvent.length })}</Link> : null}
         </div>
         {forEvent.length ? <>
           <EventTally marks={forEvent} chainEnabled={chainEnabled} onAnchorAll={anchorAll} />

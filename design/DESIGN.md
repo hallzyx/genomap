@@ -11,9 +11,15 @@ Files in this folder:
 | `favicon.svg` | Ink tile with thicker strands. Readable at 16 px on light and dark browser tabs. |
 | `tokens.css` | Design tokens: color for light and dark, fonts (with the Google Fonts `@import`), type scale, spacing, radii, elevation, motion. |
 | `components.css` | Framework-agnostic `gm-*` classes and signature keyframes. |
+| `COMPONENTS.md` | Components and app patterns: `gm-*` classes, plus the app layer (Sheet, Stepper, ListRow, Spotlight, Help, Facts, toasts, mark rows). |
+| `IA.md` | Information architecture: cognitive-load audit, site map per role, key flows and per-screen budgets. |
+| `HANDOFF.md` | Current state of the redesign work and how to resume it. |
+| `PERSONAS.md`, `REDESIGN.md`, `AUDIT.md` | Who we design for, the redesign rounds, and the first UX audit. |
 | `preview.html` | Living style guide plus mock screens. Open it straight from disk; no build step. Supports `?theme=light|dark` and `?lang=en|es`. |
 | `contrast.cjs` | The script that produced the contrast table below (`node contrast.cjs`). |
-| `screenshots/` | Rendered checks at 390 px and 1440 px, light and dark, plus Spanish and reduced-motion captures. |
+| `screenshots/` | Rendered checks at 390 px and 1440 px, light and dark, plus Spanish and reduced-motion captures. `app-*` files are the signed-in app after the "less loaded" pass. |
+
+This file is the **brand book**: concept, logo, color, type, layout, motion and accessibility. How screens are put together lives in `COMPONENTS.md`, and which screen does what lives in `IA.md`.
 
 ---
 
@@ -118,6 +124,24 @@ Each status also has its **own shape and glyph**, so color is never the only sig
 | **Pending** (weaving) | `#B87500` / `#8A5600` / `#FBEBC8` | `#F2B84B` / `#F7CB73` | marching dashes | spinner | Anchoring… / Anclando… |
 | **Failed** (snag) | `#E0244F` / `#B0163B` / `#FDE2E8` | `#FF5C7F` / `#FF8BA3` | broken dashes | ! | Didn't anchor / No se ancló |
 
+**Supporting tints (added in the "less loaded" pass).** They are calm backgrounds so the one blaze voice doesn't have to shout. Neither one is a new hue family:
+
+| Token | Light | Dark | What it is | Use it for | Never |
+|---|---|---|---|---|---|
+| `--blaze-wash` | `#FFF3EA` | `#2A1E24` | Blaze diluted almost to paper | The Home spotlight (the one next step) and `.list-row--spot` | Text, status, large page areas |
+| `--dusk` | `#5B5A8A` | `#9C9BD0` | A lifted tint of the violet survey ink, low chroma, split-complement to blaze | The "?" ring and info icons | Status, buttons, links |
+| `--dusk-ink` | `#3F3D66` | `#C7C5EE` | Readable dusk | "What's this?" text and `.note--info` text | |
+| `--dusk-soft` | `#ECEAF4` | `#2C2A3E` | Dusk background | The help explanation and `.note--info` | |
+
+So the family stays **blaze (voice) + ink/paper (neutrals) + gold (wins and in-progress) + red (errors only)**. Dusk is ink with the lights turned up, and the wash is blaze at whisper volume. Each screen should still read as about 70% neutrals, with a single blaze focal point.
+
+**Palette rules**
+1. **One dominant color per screen: blaze.** There is one blaze fill per view: the primary button, or the spotlight icon plus its button. Unlocked-perk icons and the active nav item are small exceptions that mark "this is yours / you are here".
+2. **No new hues.** Need a new background? Use `--surface-2`, `--blaze-wash` or `--dusk-soft`. No greens, blues or purples beyond dusk.
+3. **Status is weight and shape, not hue** (table below). Help is dusk, never a status color.
+4. **Gold means a win or "anchoring…"**, and nothing else.
+5. **Red (`--snag*`) means errors and destructive actions only.**
+
 Winners use **gold** (`--gold` `#F2B84B` fill with ink text, `--gold-soft` for the pass band), so a win is never confused with the on-chain proof.
 
 Token names: `--signed*`, `--anchored*` (plus `--on-anchored`, the text on the solid fill), `--weaving*`, `--snag*` (each with `-ink` and `-soft`), and `--gold`, `--gold-soft`. Surfaces: `--bg`, `--surface`, `--surface-2`, `--surface-inverse`; text: `--text`, `--text-2`, `--text-3`; lines: `--line`, `--line-strong`, `--contour`.
@@ -157,6 +181,20 @@ Token names: `--signed*`, `--anchored*` (plus `--on-anchored`, the text on the s
 | failed pill | #FF8BA3 on #3A2232 | 6.51:1 | AA |
 | focus ring / bg | #F5F0E6 on #0F0E17 | 16.88:1 | AAA |
 | Code block: comment / ink | #9C96AC on #14121F | 6.49:1 | AA |
+| Light: dusk-ink / dusk-soft (help text) | #3F3D66 on #ECEAF4 | 8.52:1 | AAA |
+| dusk-ink / surface | #3F3D66 on #FFFDF8 | 9.98:1 | AAA |
+| dusk (icon, "?" ring) / surface | #5B5A8A on #FFFDF8 | 6.31:1 | AA |
+| dusk / bg | #5B5A8A on #F5F0E6 | 5.65:1 | AA |
+| dusk / dusk-soft | #5B5A8A on #ECEAF4 | 5.39:1 | AA |
+| text / blaze-wash (spotlight) | #14121F on #FFF3EA | 16.95:1 | AAA |
+| text-3 / blaze-wash | #6A6575 on #FFF3EA | 5.16:1 | AA |
+| blaze-ink (spotlight kicker) / blaze-wash | #AE3A0A on #FFF3EA | 5.65:1 | AA |
+| Dark: dusk-ink / dusk-soft | #C7C5EE on #2C2A3E | 8.39:1 | AAA |
+| dusk-ink / surface | #C7C5EE on #1A1826 | 10.52:1 | AAA |
+| dusk / surface | #9C9BD0 on #1A1826 | 6.66:1 | AA |
+| text / blaze-wash | #F5F0E6 on #2A1E24 | 14.12:1 | AAA |
+| text-3 / blaze-wash | #9C96AC on #2A1E24 | 5.63:1 | AA |
+| blaze-ink / blaze-wash | #FF9A6A on #2A1E24 | 7.70:1 | AAA |
 
 **Known limit:** raw blaze `#FF6A2B` on paper is **2.52:1**. That's why blaze is **never used for text in light mode** (use `--blaze-ink`) and why every blaze fill that carries meaning has an ink edge: primary buttons have an ink border, the "you" node has an ink ring, and the won tag uses ink text.
 
@@ -175,6 +213,20 @@ Token names: `--signed*`, `--anchored*` (plus `--on-anchored`, the text on the s
 | Map voice: labels, coordinates, addresses, status pills | **Martian Mono** 400–600, uppercase, +0.08em | The cartographic layer: coordinates, scale bars, wallet keys. Wide and technical, but used in small doses. |
 
 Scale (mobile → desktop, fluid `clamp`): micro 11 · xs 13 · sm 15 · base 16 · md 18 · lg 20→24 · xl 24→32 · 2xl 30→46 · 3xl 38→68 · display 46→100. Body line-height 1.55; display 0.95.
+
+**Type budget per screen: 7 sizes or fewer.** In the app, the usual set is:
+
+| Role | Size |
+|---|---|
+| Micro mono label | 11 |
+| Meta and small text | 13 (`--fs-xs`) |
+| Buttons and secondary text | 15 (`--fs-sm`) |
+| Body and row titles | 16 (`--fs-base`) |
+| Section and block titles | 18 (`--fs-md`) |
+| Sheet, spotlight and ceremony titles | 20→24 (`--fs-lg`) |
+| Page title | 30→34 in the app; 46 on the public profile name |
+
+Don't introduce in-between sizes. Counts are checked with a script; see `IA.md`.
 
 Every record shows map coordinates in mono (`−33.4489, −70.6693 · SANTIAGO · #0042`). It's a small, repeatable signature that makes a Genomap screen recognizable without the logo.
 
@@ -197,34 +249,18 @@ Every record shows map coordinates in mono (`−33.4489, −70.6693 · SANTIAGO 
   | `--content-narrow` | 40rem | Forms, settings, single-task views |
 
   Rule of thumb: an element never touches its neighbor. If two things are related, use `--space-tight` or the `--sp-*` scale; if they're separate jobs, put `--space-section` between them.
-- **One job per view.** The signed-in app is split into tabs, so no screen mixes organizer tools with personal setup (see §8, "App structure").
+- **One job per view, one primary action per view.** Secondary work lives in sheets, sub-pages, steps and disclosures (see `IA.md` and `COMPONENTS.md`).
 - **Radii:** buttons and inputs 14 px, cards 22 px, sheets and phones 32 px, pills fully round. Corners are soft, but buttons keep a hard **stamp** edge.
-- **Elevation:** cards sit on paper with a hairline and a soft warm shadow. **Buttons are stamped:** a 3 px hard ink offset that collapses when pressed, as if the button were pressed into the page.
+- **Elevation:** cards sit on paper with a hairline and a soft warm shadow. **Primary buttons are stamped:** a 3 px hard ink offset that collapses when pressed, as if the button were pressed into the page. In the app every other button is **soft** (no stamp), so the one stamped button is the obvious next step.
 - **Texture:** `.gm-topo` adds faint topographic contours (CSS mask tinted by `--contour`) to heroes and special surfaces only, never behind dense text.
 - Touch targets are at least 44 px (buttons 48 px, small buttons 36 px with spacing, chips 36 px).
+- **App rhythm.** In the signed-in app, blocks on a page are separated by `--flow-gap` (28 → 40 px, defined in `flow.css`). Rows are at least `--row-h` (64 px) tall. Sub-pages use `view--narrow` (42rem). Phones have a fixed tab bar (`--tabbar-h` 64 px); toasts and the footer clear it.
 
 ---
 
-## 6. Components (`components.css`)
+## 6. Components
 
-| Component | Classes | Notes |
-|---|---|---|
-| Buttons | `.gm-btn` + `--primary`, `--secondary`, `--ghost`, `--danger`, `--sm`, `--lg`, `--block`, `--hold` | Stamped. Primary is blaze with an ink edge. `--hold` = press-and-hold with a progress strand along the bottom; set `--hold` (0…1) and `data-done` from JS. Works with Space or Enter. |
-| Cards | `.gm-card`, `--raised`, `--ink`; `.gm-record` | A record card has a perforated stamp edge and a coordinate line. |
-| Inputs | `.gm-field`, `.gm-input`, `--mono`, `.gm-select`, `.gm-textarea`, `.gm-field--error/--ok`, `.gm-search`, `.gm-check`, `.gm-switch` | Focus = ink border + 3 px focus ring. |
-| Selectors | `.gm-chip[aria-pressed]`, `.gm-seg` | Chips filter; segmented control handles theme, language and role. |
-| Status pills | `.gm-pill--verified / --onchain / --pending / --failed / --neutral`, `--lg` | Each has its own edge pattern and glyph. |
-| Role tags | `.gm-role`, `--won`, `--staff`, `--speaker` | Attended is the default style. |
-| Badge | `.gm-badge`, `--ink`, `--ring` | |
-| Stepper | `.gm-stepper > li.is-done / .is-current` | Steps are knots on a strand; the current step glows blaze. |
-| Toast, banner | `.gm-toast(--onchain/--failed)`, `.gm-banner--failed/--pending/--onchain` | The on-chain banner uses the double edge. |
-| Empty state | `.gm-empty` (+ `__art`) | Dashed path that leads off toward a future node. |
-| Glossary | `.gm-gloss > .gm-gloss__term + .gm-gloss__tip` | Opens on hover and on keyboard focus (`:focus-within`); `.is-open` forces it open. |
-| Trail | `.gm-node` (+ state modifiers, `--new`, `--lg`, `--future`), `.gm-trail` (helix spine), `.gm-trail--unwound`, `.gm-minitrail` | The spine is an SVG measured from the real node positions (`TrailList` in `web/src/marks.jsx`; a vanilla copy lives in `preview.html`). Between two nodes it draws a whole number of half-waves (~34 px each), so **the strands cross exactly on every node**. It starts on the first node and ends on the last, with faint base-pair rungs at each peak. Geometry: list inset 48 px, spine center x = 18 px, node top 22 px (lined up with the card's first row). A single mark shows only its node. |
-| Ceremony | `.gm-ceremony`, `.gm-knot`, `.gm-wallet-card`, `.gm-permanent` | |
-| Validator | `.gm-reveal` | A scan line sweeps down and the result rises in. |
-| Data | `.gm-rows/.gm-row`, `.gm-compare`, `.gm-tick--ok/--wait/--miss`, `.gm-code` | |
-| Misc | `.gm-avatar`, `.gm-skel`, `.gm-topo`, `.gm-label`, `.gm-addr` | |
+Moved to **`COMPONENTS.md`**. That file covers the `gm-*` classes from `components.css` and the app patterns (Sheet, Confirm, Stepper, ListGroup/ListRow, SectionCard, Spotlight, Facts, Help, Disclosure, toasts, MarkRow/MarkSheet, the soft vs. primary button rule).
 
 ---
 
@@ -242,22 +278,20 @@ Every record shows map coordinates in mono (`−33.4489, −70.6693 · SANTIAGO 
 Every screen is mocked in `preview.html` (390 px phones; organizer dashboard and API page at desktop width). EN/ES text for each is in the file under `data-es`.
 
 ### App structure (built app, `web/src`)
-The signed-in area used to be one long page that stacked organizer tools on top of the builder dashboard. It's now a frame with a role pill, a sign-out button and **tabs**, and each tab has one primary action:
+The signed-in app's map, routes, flows and per-screen budgets are in **`IA.md`**. In short:
 
-| Role | Tab → route | One job |
-|---|---|---|
-| Builder | My trail → `/app` | See your marks; finish setup one step at a time (username, then the wallet ceremony); "Check against Stellar" |
-| Builder | My code → `/app/code` | Show the QR and code at an event (big, copyable) |
-| Builder | Account → `/app/settings` | Public identity and link, anchor wallet, public-profile switch, become an organizer |
-| Organizer | Check-in → `/app` | Pick the event, type the code, choose the role, **Sign mark**; marks signed at this event listed beside the form |
-| Organizer | Events → `/app/events` | Totals, list of events ("Open check-in"), new-event form |
-| Organizer | My trail → `/app/trail` | Their own builder trail and setup (their code is one button away at `/app/code`) |
-| Organizer | Account → `/app/settings` | Same as builder, without the organizer request |
-| Moderator | `/app` | Requests queue only |
+| Role | Tabs |
+|---|---|
+| Builder | Home · Trail · Code · Perks · Account |
+| Organizer | Check-in · Events · Perks · Trail · Account |
+| Moderator | Requests · Perks · Account |
+
+Account is a hub with sub-pages; setup is a 3-step route. Details, sharing, verification, reviews and guides open in sheets.
 
 - The event "open in check-in" is remembered between Events and Check-in (`localStorage: gm-event`).
-- Signing a mark confirms **inside the check-in card** (a status banner) instead of a floating toast that covered content.
-- Below 52rem the header nav folds into a **Menu** (and below 36rem the language and theme switches move into it too), so Validate, For recruiters and Glossary stay reachable on phones.
+- Below 52rem the header nav folds into a **Menu**, so Validate, For recruiters and Glossary stay reachable on phones. Below 64rem the app nav becomes a bottom tab bar.
+
+The table below is the **original brand-era mock spec** in `preview.html`. The built app follows `IA.md` where they differ.
 
 | Screen | Layout | Key microcopy (EN / ES) |
 |---|---|---|
@@ -295,7 +329,8 @@ The signed-in area used to be one long page that stacked organizer tools on top 
 3. **Celebrate only real proof.** Ignite and ripple play when a mark is anchored or the wallet is tied, never on page load of old data.
 4. **Pending moves, failed stands still.** Marching dashes and a spinner mean "working". Failed is static, with a broken edge.
 5. **Durations:** 120 ms press · 220 ms toggle · 380 ms card · 700 ms node · 1.4 s ceremony beat · 3.2–4.6 s hero draw (once; Replay is opt-in).
-6. **Reduced motion:** tokens drop to 0 ms. A global rule in `components.css` collapses animations to their end state. The hero renders its finished trail; pending pills stop marching (the dashed edge still marks the state).
+6. **Sheets arrive, they don't pop.** On phones a bottom sheet rises 24 px; the drawer slides 32 px in from the right; dialogs lift 8 px and scale from .98. The scrim fades in over 220 ms. All of these are off under reduced motion.
+7. **Reduced motion:** tokens drop to 0 ms. A global rule in `components.css` collapses animations to their end state. The hero renders its finished trail; pending pills stop marching (the dashed edge still marks the state).
 
 ---
 
@@ -310,19 +345,28 @@ The signed-in area used to be one long page that stacked organizer tools on top 
 - [x] `prefers-reduced-motion` respected; animated SVGs are `aria-hidden` and the meaning is repeated in text.
 - [x] Language switch sets `<html lang>`; Spanish auto-selected for `es-*` browsers.
 - [x] Toasts use `role="status"`, failure banners use `role="alert"`; the compare table uses table roles.
-- [ ] To do in the app: live-region announcement when a mark anchors; screen-reader labels for the QR; a full keyboard path through the ceremony; 200 % zoom pass.
+- [x] Modals and drawers: focus trap, Escape, scroll lock, focus return, inert background (scripted check in every sheet).
+- [x] One "What's this?" per technical term, opened on click, not hover.
+- [ ] To do in the app: live-region announcement when a mark anchors; screen-reader labels for the QR; a real screen-reader pass (VoiceOver, NVDA); 200 % zoom pass.
 
 ---
 
-## 11. What is described but not yet mocked
+## 11. What is described but not yet built
 
-- **Map tab** on the public profile (marks plotted on a stylized LatAm map by coordinates). It's named in the tabs but not drawn.
-- **Wallet ceremony steps 3 and success:** the Freighter signature prompt, the "Linked for good" confirmation, and failure states (signature rejected, wallet already linked to another profile, Freighter not installed).
-- **Check-in from the learner side:** QR scanner view, code entry sheet and the "mark issued, anchoring…" transition.
-- **Organizer create-event form,** full-screen check-in display mode, team management and bulk issue (won / staff / speaker).
-- **Moderator approve/decline confirmation dialogs** and the organizer's "you're approved" email or notice.
-- **Sign-in screen** (email or wallet) and the account recovery story. The wallet can't change, but email access can be recovered.
-- **Desktop layouts** for learner screens (only phones are mocked) and the desktop validator results page.
-- **Loading skeletons** in context (the `.gm-skel` class exists), offline banner, and rate-limit or API error states.
-- **OG / share image** for public profiles (the trail drawn as an image card) and the email templates.
-- Live-region announcements and a full screen-reader pass (see the checklist).
+**Built since this list was first written** (in the app, not in `preview.html`):
+- the organizer create-event form (a dialog)
+- sign-in
+- desktop layouts for builder screens
+- a confirm dialog for destructive actions
+- loading skeletons in context
+- the "Check on Stellar" result
+
+**Still open:**
+- **Map tab** on the public profile (marks plotted by coordinates).
+- **Wallet ceremony failure states**, seen live: signature rejected, wallet already linked, Freighter not installed. The copy exists, but they have not been checked against a real wallet.
+- **Full-screen check-in display mode,** team management and bulk issue.
+- **Moderator "decline" and "ask for more".** The API only supports approve.
+- **Account recovery story.** The wallet can't change, but email access can be recovered.
+- **Offline banner** and rate-limit states.
+- **OG / share image** for public profiles, and email templates.
+- **Live-region announcements** and a full screen-reader pass (see the checklist).

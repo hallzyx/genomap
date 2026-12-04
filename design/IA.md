@@ -112,7 +112,7 @@ Tabs: **Check-in · Events · Perks · Trail · Account**
 
 | Route | Job | Secondary |
 |---|---|---|
-| `/app` | Give a mark: scan or type, then kind, then **Sign** | Event picker sheet, "Just signed" (last 5) with "See all" |
+| `/app` | Give a mark: scan or type, then kind, then **Sign** | Event picker sheet ("Change event" sits next to the date), "Just signed": last 5 on desktop, last 3 on phones, with "See all" → event page |
 | `/app/events` | List of events | New-event dialog (`?new=1`) |
 | `/app/events/:id` | One event: tally, "Anchor all", signed rows | none |
 | `/app/perks` | Your perks list | Perk sheet (rules, claims, archive with confirm) |
@@ -166,16 +166,27 @@ Tabs: **Requests · Perks · Account**
 | Account hub | (rows) | 5 / 5 | 950 |
 | Account sub-pages | one form or one switch | 4 / 4 | 1100 |
 | Setup step | the step's CTA | 4 / 3 | 1250 |
-| Organizer check-in | Sign mark | 10 / 9 | 1300 |
+| Organizer check-in | Sign mark | 10 / 9 | 1250 (3 signed rows max on phones) |
 | Events | New event | rows + 1 | grows |
 | Event detail | Open check-in | 4 + rows | grows |
 | Organizer perks | Offer a perk | rows + 2 | grows |
 | Perk composer step | Next / Publish | 5 / 5 | 1100 |
 | Moderator queue | Start reviewing | rows + 1 | grows |
 | Review sheet | Approve (disabled until the box is ticked) | 4 | sheet scrolls |
-| Public profile | Check against Stellar | 6 / 5 | grows with marks |
+| Public profile | Check against Stellar | 3 hero controls (copy wallet, share, check) + chips + rows | grows with marks |
 
-The status of every row (done, verified or still to do) is tracked in `design/HANDOFF.md`.
+**Empty states** (each one has one way forward and no duplicate primary):
+
+| Screen | When it is empty | What it shows |
+|---|---|---|
+| Organizer check-in | No events | "Create your first event" with **Create an event** |
+| Events | No events | Header **New event** only; the empty body explains why events matter |
+| Organizer perks | No perks | The header action is hidden; the empty body holds **Offer a perk** |
+| Moderator queue | Nothing waiting | Title "No requests waiting." plus "All caught up" |
+| Trail | No marks | "Nothing here yet." with **Show my check-in code** |
+| Builder perks | Nothing unlocked | Locked rows, each with "0 of N requirements met"; the filter appears only once something is unlocked or claimed |
+
+All of these budgets are met as of the last measurement (§1 "After"). Status and history are in `design/HANDOFF.md`.
 
 ## 5. Patterns that implement this (`web/src/kit.jsx`, `web/src/styles/flow.css`)
 
@@ -190,7 +201,7 @@ The status of every row (done, verified or still to do) is tracked in `design/HA
 | **SectionCard** | One quiet surface per job. |
 | **BackLink** | Link back to the parent page. |
 | **Facts** | A line of numbers instead of stat boxes. |
-| **ToastProvider / useToast** | Toasts sit above the tab bar on phones. |
+| **ToastProvider / useToast** | Toasts sit above the tab bar on phones. While a sheet is open on a phone, they move to the top so they never cover the sheet. |
 | **EmptyState** | `Empty` in `ui.jsx`. |
 | **PageHeader** | Calmer: the kicker is mono micro text. |
 | **MarkRow / StateGlyph / MarkSheet** | In `marks.jsx`. The full pass appears only inside the sheet. |

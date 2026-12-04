@@ -313,7 +313,7 @@ export function ManagePerks({ moderator = false }) {
   const open = perks.find((perk) => perk.id === openId) ?? null;
   return <div className="view view--narrow">
     <PageHeader id="perks-title" title={moderator ? t("perks.modTitle") : t("perks.orgTitle")} lead={moderator ? t("perks.modLead") : t("perks.orgLead")}
-      actions={moderator ? null : <Link className="gm-btn gm-btn--primary gm-btn--sm" to="/app/perks/new"><Icon name="plus" />{t("perks.newTitle")}</Link>} />
+      actions={moderator || (!loading && !error && !perks.length) ? null : <Link className="gm-btn gm-btn--primary gm-btn--sm" to="/app/perks/new"><Icon name="plus" />{t("perks.newTitle")}</Link>} />
     {loading ? <Skeleton card lines={4} />
       : error ? <ErrorNote code={error} />
         : !perks.length ? <Empty icon="gift" title={moderator ? t("perks.modNone") : t("perks.orgNoneTitle")}

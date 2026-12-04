@@ -1,11 +1,13 @@
 # Redesign direction: from MVP to product
 
+> **Round 1** (below) turned the MVP into a product. **Round 2, "less loaded"** (at the end), replaced much of round 1's information architecture after the owner said the app felt too loaded and cramped. Where they disagree, round 2 and `IA.md` win.
+
 The landing page sets the brand: field paper, ink, one blaze voice, topographic texture, stamped buttons and the helix. The signed-in app and the public profile now speak the same language, with the density and calm of a working tool.
 
 ## Principles
 1. **Proof is the product.** A mark is a collectible *pass*, not a row of text. The public profile is the flagship screen.
 2. **One primary job per screen, but never a dead end.** Every view leads with its job and closes with the next step (set username → link wallet → first mark → perks).
-3. **Dense but calm.** Small type for metadata (mono "coordinates"), generous type for names, and colour only where it means something: blaze = you / new / action, pine = on-chain, ink = verified.
+3. **Dense but calm.** Small type for metadata (mono "coordinates"), generous type for names, and colour only where it means something: blaze = you / new / action, ink = proof (on-chain solid, verified outlined). *(Superseded by the one-family palette: no pine green; see `DESIGN.md` §3.)*
 4. **Same parts everywhere.** Builder view and public view use the same `Pass`, `Passport` and `VerifyReport`. The organizer and moderator use the same `PageHeader`, `Stat`, `Panel` and `Empty`.
 5. **Honest UI.** No fake numbers. Every stat is computed from API data, and empty states say what will fill them.
 
@@ -49,3 +51,31 @@ The landing page sets the brand: field paper, ink, one blaze voice, topographic 
 - **Hover/press:** passes lift 2 px and tilt (perspective 900 px, ±3°) while a diagonal sheen slides across on-chain passes. Buttons keep the stamp press.
 - **Celebrate only real proof:** a freshly signed mark ignites. Claiming a perk reveals the code with a short "tear" animation.
 - **Reduced motion:** every transform and animation collapses to its end state (`prefers-reduced-motion` resets durations, and tilt and sheen are disabled).
+
+---
+
+## Round 2: "less loaded" (information-architecture pass)
+
+**Why.** The owner's feedback was that the app felt too loaded, cramped and full. The audit (`IA.md` §1) found:
+- 7 to 20 controls per screen;
+- up to 17 bordered boxes and 10 headings on one page;
+- 9 to 10 type sizes per screen;
+- phone pages 2,000 to 3,000 px tall.
+
+**What changed** (full map in `IA.md`; patterns in `COMPONENTS.md`):
+
+- **Progressive disclosure everywhere.** Details live in sheets: a drawer on desktop, a bottom sheet on phones, a dialog for small tasks. This covers mark details, sharing, "Check on Stellar", perk details and claiming, the event picker, new event, moderator review, the agent guide and confirms.
+- **One primary action per screen.** Only the primary button keeps the stamp; everything else is a quiet `gm-btn--soft`.
+- **Home is one spotlight.** It shows the single next step (finish setup → a perk you unlocked → show your code), a facts line and the latest mark. It replaces the stat row, the next-steps card, three passes, the perks teaser and the code card.
+- **Account is a hub.** It has rows for profile, wallet, AI agents and organizer, each with its own small page. Setup became its own 3-step route (`/app/setup`).
+- **Trail is rows, not passes.** The full pass appears only inside the mark sheet. The grid/timeline toggle was removed. Chips appear only when there are 2 or more kinds.
+- **Organizer:**
+  - Check-in is titled by the event; the event is changed in a picker sheet.
+  - "Just signed" shows the last 5 marks (3 on phones) plus "See all", which goes to the event page.
+  - Perks are created in a 3-step composer; claims live in the perk sheet.
+- **Moderator.** A queue of rows plus a review sheet that steps to the next request after Approve.
+- **Agents.** "Pick your AI app" opens a 3-step guide. The personal key sits behind a disclosure.
+- **Public profile.** A hero with one action ("Check against Stellar"), a verdict, a one-sentence summary and the passport. The table is one tap away in a sheet.
+- **Removed:** the `Stat`/`StatRow` count-up stats, role badges, the phone identity strip and `window.confirm`.
+- **Palette.** Two supporting tints were added without adding a hue: `--blaze-wash` for the spotlight and `--dusk*` for "What's this?" help. Values and contrast are in `DESIGN.md` §3.
+- **Type.** 7 sizes or fewer per screen (`DESIGN.md` §4).

@@ -107,7 +107,7 @@ export const copy = {
      
       who: "Who is it?", scanHint: "Fastest: point at the QR in their app", orType: "Or type their code", kpiEvents: "Events", allEvents: "All events",
       formatLabel: "Format", formatHint: "Perks can ask for in-person or online events.", format: { in_person: "In person", online: "Online", none: "Not set" },
-      title: "Your events", newEvent: "New event", eventTitle: "Event name", eventDate: "Date", create: "Create event", none: "No events yet. Create your first one.",
+      title: "Your events", newEvent: "New event", eventTitle: "Event name", eventDate: "Date", create: "Create event", none: "Every mark belongs to an event. Create one, then open its check-in to sign marks.",
       checkin: "Give a mark", pick: "Pick an event", code: "Learner's check-in code", codeHint: "16 characters, like A1B2-C3D4-E5F6-7788. Typing or pasting works.", kind: "What did they do?",
       issue: "Sign mark", issued: "Marks you signed", noIssued: "Nothing signed yet.", kpiIssued: "Signed", kpiChain: "On-chain", kpiWaiting: "Waiting",
       anchorAll: "Anchor all waiting", signedOk: "Signed. {name} has a new mark.", approvedNote: "You're approved. Marks you sign are anchored on Stellar.",
@@ -125,7 +125,7 @@ export const copy = {
     mod: { position: "Request {n} of {total}", oldestLine: "The oldest has waited since {when}. Review them one at a time.", start: "Start reviewing", noneTitle: "All caught up", approvedToast: "{name} can now sign marks",
      
       kicker: "Moderation", lead: "Approve only after you have verified the organizer outside the app.", email: "Email", noLink: "No link given", noNote: "No note", waiting: "Waiting", oldest: "Oldest request",
-      title: "Organizer requests", count: { one: "{n} organizer waiting.", other: "{n} organizers waiting." }, none: "No requests waiting. All caught up.",
+      title: "Organizer requests", count: { one: "{n} organizer waiting.", other: "{n} organizers waiting." }, none: "No requests waiting.",
       noneD: "New organizer requests will show up here. Approve only after you have verified them outside the app.", verified: "I verified this organizer outside the app", approve: "Approve", person: "Requested by", when: "Requested", link: "Link", note: "Their note",
     },
     validate: { seeDetails: "See mark by mark", someoneElse: "Validate someone else",
@@ -250,7 +250,7 @@ export const copy = {
       archive: "Archive", archiveConfirm: "Archive “{title}”? Builders won't see it any more. Codes already given stay valid for you to honor.",
       live: "Live", archived: "Archived", createdOn: "Created {when}", claimsUnlimited: "claims", claimsOf: "of {total} spots claimed",
       claimers: { one: "{n} person claimed it", other: "{n} people claimed it" }, colName: "Name", colWhen: "Claimed", noClaims: "No claims yet.",
-      orgTitle: "Your perks", orgLead: "Offer something to the builders who keep coming back, and see who claimed it.", orgNoneTitle: "No perks yet", orgNoneD: "Create your first perk with the form. It goes live right away.",
+      orgTitle: "Your perks", orgLead: "Offer something to the builders who keep coming back, and see who claimed it.", orgNoneTitle: "No perks yet", orgNoneD: "Offer your first perk in three short steps. It goes live right away.",
       yourPerks: "Perks you offer", claimsTotal: "Claims", tabOffer: "Offer", tabClaim: "Claim",
       modTitle: "All active perks", modLead: "Every perk organizers offer right now. Archive anything misleading.", modList: "Active perks", modNone: "No active perks", modNoneD: "Perks organizers publish will appear here.", organizers: "Organizers",
     },
@@ -370,7 +370,7 @@ export const copy = {
      
       who: "¿Quién es?", scanHint: "Lo más rápido: apunta al QR de su app", orType: "O escribe su código", kpiEvents: "Eventos", allEvents: "Todos los eventos",
       formatLabel: "Formato", formatHint: "Los beneficios pueden pedir eventos presenciales u online.", format: { in_person: "Presencial", online: "Online", none: "Sin definir" },
-      title: "Tus eventos", newEvent: "Nuevo evento", eventTitle: "Nombre del evento", eventDate: "Fecha", create: "Crear evento", none: "Aún no tienes eventos. Crea el primero.",
+      title: "Tus eventos", newEvent: "Nuevo evento", eventTitle: "Nombre del evento", eventDate: "Fecha", create: "Crear evento", none: "Cada huella pertenece a un evento. Crea uno y abre su check-in para firmar huellas.",
       checkin: "Dar una huella", pick: "Elige un evento", code: "Código de check-in de la persona", codeHint: "16 caracteres, como A1B2-C3D4-E5F6-7788. Puedes escribirlo o pegarlo.", kind: "¿Qué hizo?",
       issue: "Firmar huella", issued: "Huellas que firmaste", noIssued: "Aún no has firmado nada.", kpiIssued: "Firmadas", kpiChain: "En Stellar", kpiWaiting: "En espera",
       anchorAll: "Anclar todas las que esperan", signedOk: "Firmado. {name} tiene una huella nueva.", approvedNote: "Estás aprobado. Las huellas que firmes se anclan en Stellar.",
@@ -388,7 +388,7 @@ export const copy = {
     mod: { position: "Solicitud {n} de {total}", oldestLine: "La más antigua espera desde {when}. Revísalas de una en una.", start: "Empezar a revisar", noneTitle: "Todo al día", approvedToast: "{name} ya puede firmar huellas",
      
       kicker: "Moderación", lead: "Aprueba solo después de verificar al organizador fuera de la app.", email: "Correo", noLink: "Sin enlace", noNote: "Sin nota", waiting: "En espera", oldest: "Solicitud más antigua",
-      title: "Solicitudes de organizadores", count: { one: "{n} organizador espera.", other: "{n} organizadores esperan." }, none: "No hay solicitudes esperando. Todo al día.",
+      title: "Solicitudes de organizadores", count: { one: "{n} organizador espera.", other: "{n} organizadores esperan." }, none: "No hay solicitudes esperando.",
       noneD: "Las nuevas solicitudes de organizadores aparecerán aquí. Aprueba solo después de verificarlas fuera de la app.", verified: "Verifiqué a este organizador fuera de la app", approve: "Aprobar", person: "Solicitada por", when: "Solicitada", link: "Enlace", note: "Su nota",
     },
     validate: { seeDetails: "Ver huella por huella", someoneElse: "Validar a otra persona",
@@ -513,7 +513,7 @@ export const copy = {
       archive: "Archivar", archiveConfirm: "¿Archivar «{title}»? Los builders ya no lo verán. Los códigos ya entregados siguen siendo válidos para que los honres.",
       live: "Activo", archived: "Archivado", createdOn: "Creado el {when}", claimsUnlimited: "reclamos", claimsOf: "de {total} cupos reclamados",
       claimers: { one: "{n} persona lo reclamó", other: "{n} personas lo reclamaron" }, colName: "Nombre", colWhen: "Reclamado", noClaims: "Aún nadie lo reclamó.",
-      orgTitle: "Tus beneficios", orgLead: "Ofrece algo a quienes siempre vuelven y mira quién lo reclamó.", orgNoneTitle: "Aún no tienes beneficios", orgNoneD: "Crea tu primer beneficio con el formulario. Se activa al instante.",
+      orgTitle: "Tus beneficios", orgLead: "Ofrece algo a quienes siempre vuelven y mira quién lo reclamó.", orgNoneTitle: "Aún no tienes beneficios", orgNoneD: "Ofrece tu primer beneficio en tres pasos cortos. Se activa al instante.",
       yourPerks: "Beneficios que ofreces", claimsTotal: "Reclamos", tabOffer: "Ofrecer", tabClaim: "Reclamar",
       modTitle: "Todos los beneficios activos", modLead: "Cada beneficio que ofrecen hoy los organizadores. Archiva lo que sea engañoso.", modList: "Beneficios activos", modNone: "No hay beneficios activos", modNoneD: "Aquí aparecerán los beneficios que publiquen los organizadores.", organizers: "Organizadores",
     },

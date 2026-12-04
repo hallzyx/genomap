@@ -109,3 +109,20 @@ Roles in the product: **Builder** (`learner` in the API), **Organizer** (a build
 - **Device/usage:** Phone.
 - **Jobs:** Search · read the verdict · share the link with co-judges.
 - **Walkthrough friction:** The search works. The not-found state is clear. The result's share action is a small ghost button at the very bottom of a long page.
+
+---
+
+## Round 2 ("less loaded"): where each persona now lands
+
+The walkthrough notes above describe the MVP. This table records only what changed for the personas the information-architecture pass affected. See `IA.md` for the full map.
+
+| Persona | Before | Now |
+|---|---|---|
+| B1 Valeria | Home stacked stats, next steps, 3 passes, a perks teaser and a code card | Home is one spotlight ("You unlocked a perk" → the perk sheet) plus the latest mark. The trail is compact rows, and each pass opens in a sheet. |
+| B2 Diego | Setup was mixed into Home, and the stepper labels collided at 360 | `/app/setup` is its own 3-step route with a URL preview. The stepper labels sit under the knots. |
+| B3 Sofía | Privacy was buried in a long Settings page | Account → Public profile holds a single switch named for the setting. Share is also one tap from Trail. |
+| O1 Mateo | The event selector, KPIs and the full signed list sat around the form | Check-in is titled by the event and has one primary action (Sign mark). "Just signed" shows the last 5 (3 on phones); "See all" opens the event page. |
+| O2 Inés | The perk builder, own perks and claims were all on one page | Perks list → "Offer a perk" (3 steps). Claims and archive are in the perk sheet. |
+| M1 / M2 | Every request was expanded, each with its own Approve | A queue of rows → "Start reviewing" → a sheet with an "I verified outside the app" checkbox → Approve, then it opens the next request. M2 can do this one-handed on a phone. |
+| R1 Rita | Three raw config blocks for the agent clients | Account → Connect an AI agent → pick an app → a 3-step guide sheet. The personal key sits behind "Personal key". |
+| R2 / R3 | Verify results pushed the trail down; share was at the bottom of a long page | The profile hero has a single "Check against Stellar" action, which turns into the verdict, and "Share this profile" is in the hero. The table opens in a sheet. |

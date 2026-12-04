@@ -8,12 +8,12 @@
 :root { --flow-gap: clamp(1.75rem, 1.4rem + 1vw, 2.5rem); --row-h: 64px; }
 
 /* ---- Buttons: only the primary is stamped. Everything else is quiet. ---- */
-.gm-btn--soft, .app .gm-btn--secondary {
+.gm-btn--soft, .app .gm-btn--secondary, .sheet .gm-btn--secondary {
   --btn-bg: var(--surface); --btn-fg: var(--text); --btn-edge: var(--line-strong);
   border-width: 1.5px; box-shadow: none;
 }
-.gm-btn--soft:hover, .app .gm-btn--secondary:hover { transform: none; box-shadow: none; border-color: var(--text); }
-.gm-btn--soft:active, .app .gm-btn--secondary:active { transform: translateY(1px); box-shadow: none; }
+.gm-btn--soft:hover, .app .gm-btn--secondary:hover, .sheet .gm-btn--secondary:hover { transform: none; box-shadow: none; border-color: var(--text); }
+.gm-btn--soft:active, .app .gm-btn--secondary:active, .sheet .gm-btn--secondary:active { transform: translateY(1px); box-shadow: none; }
 .gm-btn--soft[disabled] { box-shadow: none; }
 .gm-btn--soft .icon { color: var(--text-2); }
 .gm-btn--danger { box-shadow: none; border-width: 1.5px; }
@@ -121,7 +121,7 @@ a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--s
 .stepper__step::after { content: ""; grid-row: 1; grid-column: 2; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 8px); }
 .stepper__step:last-child::after { background: none; }
 .stepper__step.is-done::after { background: var(--text); }
-.stepper__knot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--font-mono); border: 2px solid var(--line-strong); color: var(--text-2); background: var(--surface); }
+.stepper__knot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 var(--fs-xs)/1 var(--font-mono); border: 2px solid var(--line-strong); color: var(--text-2); background: var(--surface); }
 .stepper__knot svg { width: 12px; height: 12px; }
 .stepper__knot { grid-row: 1; grid-column: 1; }
 .stepper__label { grid-row: 2; grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--text-3); line-height: 1.3; overflow-wrap: anywhere; }
@@ -238,7 +238,7 @@ a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--s
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: transparent; color: var(--text-2); font: 600 var(--fs-xs)/1 var(--font-body); cursor: pointer; }
 .chip:hover { color: var(--text); border-color: var(--text); }
 .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.chip__count { font: 500 10px/1 var(--font-mono); opacity: .7; }
+.chip__count { font: 500 1em/1 var(--font-mono); opacity: .7; }
 .passport { gap: var(--sp-5); }
 .passport__bar { gap: var(--sp-4); }
 
@@ -321,7 +321,7 @@ a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--s
 .profile-hero__kicker { font: 500 var(--fs-micro)/1.4 var(--font-mono); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-3); }
 .profile-hero__verify { display: grid; gap: var(--sp-3); justify-items: start; padding-top: var(--sp-5); border-top: 1px dashed var(--line-strong); }
 .profile-hero__verify .verdict { width: 100%; }
-.profile-hero__ask { margin: 0; color: var(--text-2); font-size: var(--fs-sm); max-width: 52ch; }
+.profile-hero__ask { margin: 0; color: var(--text-2); font-size: var(--fs-base); max-width: 52ch; }
 .profile-hero__ask b { color: var(--text); }
 .profile-hero__share { justify-self: start; }
 @media (min-width: 40rem) { .profile-hero__share { position: absolute; top: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); right: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); } .profile-hero__id { padding-right: 11rem; } }
@@ -332,6 +332,10 @@ a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--s
 .summary__by { display: flex; align-items: center; gap: 6px; }
 .summary__by .icon { width: 15px; height: 15px; color: var(--text-3); }
 .profile__again { justify-self: start; }
+/* Type budget on the public profile: one heading size for sections, same as app blocks */
+.profile .section-title { font-size: var(--fs-md); }
+/* Ceremony: the statement uses the sheet/spotlight title size, not a second display size */
+.gm-ceremony .ceremony__title { font-size: var(--fs-lg); }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet__scrim, .sheet__panel, .guide-step { animation: none; }
@@ -340,3 +344,20 @@ a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--s
 }
 .gm-ceremony > .help, .gm-ceremony .help { justify-self: center; align-self: center; align-items: center; }
 @media (max-width: 24rem) { .checkin .code-input { font-size: var(--fs-base); letter-spacing: .04em; padding-inline: 12px; } }
+
+/* Restored after the CSS prune: still used by /developers and the public profile */
+.num-steps__n { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--font-mono); background: var(--text); color: var(--bg); }
+.id-hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.gloss-list > div { align-content: start; }
+
+/* Check-in on phones: shorter page, same job. Header, form, then the last 3 signed. */
+@media (max-width: 47.99rem) {
+  .checkin-view .page-head { gap: var(--sp-2); }
+  .checkin-view .head-meta .gm-btn { margin-left: auto; }
+  .checkin-view .checkin { padding: var(--sp-5) var(--sp-4); gap: var(--sp-4); }
+  .checkin-view .scan-btn { padding: var(--sp-3) var(--sp-4); }
+  .checkin-view .signed-list > li:nth-child(n+4) { display: none; }
+}
+@media (min-width: 48rem) { .only-phone { display: none; } }
+/* On phones a sheet covers the bottom of the screen, so toasts move to the top while one is open */
+@media (max-width: 47.99rem) { body:has(.sheet) .toasts { top: calc(var(--sp-4) + env(safe-area-inset-top)); bottom: auto; } }
