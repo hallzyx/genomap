@@ -2,8 +2,6 @@
 
 <img src="design/logo-wordmark.svg" alt="Genomap" height="64">
 
-# Genomap
-
 ### Tu camino es tu prueba.
 
 **Huellas verificables de los eventos a los que asistes y de lo que construyes, firmadas por organizadores aprobados y ancladas en Stellar.**
