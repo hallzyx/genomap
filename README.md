@@ -82,7 +82,7 @@ flowchart LR
 
 > **Lo que va en la cadena:** billetera, tipo de huella, evento, fecha, organizador y un hash del registro completo. **Lo que nunca va:** nombres, correos ni biografías. Más en [Arquitectura](docs/ARQUITECTURA.md#4-decisión-clave-qué-va-en-la-cadena-y-qué-no).
 
-## ⚙️ Cómo funciona
+## 🔄 Cómo funciona
 
 ```mermaid
 sequenceDiagram
@@ -127,7 +127,7 @@ Para ver cada pantalla en acción, abre el [**recorrido paso a paso con capturas
 - 🔒 **Privacidad por diseño.** Perfil privado por defecto; nada personal en la cadena; la billetera nunca firma en el check-in.
 - 🌍 **Español e inglés**, tema claro y oscuro, accesible y responsivo (móvil primero).
 
-## 🏗️ Arquitectura en una imagen
+## 🧱 Arquitectura en una imagen
 
 ```mermaid
 flowchart LR
@@ -151,7 +151,7 @@ flowchart LR
 
 Diagramas de secuencia, modelo de datos, estados de una huella, control de acceso y despliegue, en [**docs/ARQUITECTURA.md**](docs/ARQUITECTURA.md).
 
-## 🛠️ Tecnologías
+## 🧰 Tecnologías
 
 | Capa | Tecnología |
 | --- | --- |
@@ -207,7 +207,7 @@ claude mcp add --transport http genomap https://<tu-dirección-mcp>/mcp \
 
 Guía completa, OAuth para Claude en la web y ejemplos: [**docs/MCP-Y-AGENTES.md**](docs/MCP-Y-AGENTES.md).
 
-## 🗺️ Mapa de la documentación
+## 📖 Mapa de la documentación
 
 Cada documento enlaza al resto con una barra de navegación al inicio y al final.
 
