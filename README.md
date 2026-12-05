@@ -15,7 +15,7 @@
 [![MCP](https://img.shields.io/badge/agentes-MCP-5B5A8A.svg)](docs/MCP-Y-AGENTES.md)
 [![Pruebas](https://img.shields.io/badge/pruebas-28%20OK-2E7D32.svg)](docs/DESARROLLO.md#2-pruebas)
 
-[🌐 **App en vivo**](https://genomap.arroz.dev) · [🎬 **Video demo**](#-enlaces) · [🏗️ **Arquitectura**](docs/ARQUITECTURA.md) · [📸 **Recorrido con capturas**](RECORRIDO.md)
+[🌐 **App en vivo**](https://genomap.arroz.dev) · [🎬 **Video demo**](https://www.youtube.com/watch?v=U7T_fSBuJck) · [🏗️ **Arquitectura**](docs/ARQUITECTURA.md) · [📸 **Recorrido con capturas**](RECORRIDO.md)
 
 </div>
 
@@ -27,7 +27,7 @@
 | --- | --- |
 | 🌐 App en vivo | <https://genomap.arroz.dev> |
 | 👤 Perfil verificable de ejemplo | <https://genomap.arroz.dev/v/arrozdev> |
-| 🎬 Video demo | _Pendiente de añadir: pega aquí el enlace del video_ |
+| 🎬 Video demo | <https://www.youtube.com/watch?v=U7T_fSBuJck> |
 | 💻 Repositorio | <https://github.com/hallzyx/genomap> |
 | ⛓️ Contrato en Stellar Testnet | [`CBELLGK7…KQUV6`](https://stellar.expert/explorer/testnet/contract/CBELLGK73SCFWDK7CRASWOHHCUPB23AYTHQHDLJ3K3W5MONI3Y5KQUV6) |
 
