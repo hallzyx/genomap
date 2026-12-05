@@ -57,6 +57,16 @@ Lo que un builder demuestra en la comunidad Web3 y Stellar —haber asistido a u
 - 🔍 **No se puede comprobar.** Quien recluta o patrocina no tiene cómo verificarlo sin escribirle al organizador.
 - 👤 **Depende de una sola persona.** Si el organizador no responde, o el evento desaparece, el logro queda sin respaldo.
 
+### 📊 Contexto y datos que respaldan el problema
+
+La comunidad Stellar en el Perú está en una **etapa muy temprana, pero ya activa**, y el problema crece con ella:
+
+- En Lima ya hay encuentros como el meetup **Stellar x BAF** (13 de septiembre de 2025, **51 asistentes** según su página) y el buildathon **"La Ruta de Puqi"** de Ethereum Lima y Stellar en la PUCP ([fuente 1](https://luma.com/1hfidwbh), [fuente 2](https://luma.com/zcqhrl3a?locale=es)).
+- Stellar tiene un **programa de embajadores** con capítulo en Latinoamérica ([fuente](https://stellar.gitbook.io/ambassador-program/chapters/latin-america)) y financia a quienes construyen: el Stellar Community Fund reportó cerca de **4 millones de dólares a 88 proyectos** en el cuarto trimestre de 2023 ([fuente](https://stellar.org/blog/foundation-news/stellar-development-foundation-q4-2023-in-review)).
+- El talento cripto se globaliza: a enero de 2024, el **74 %** de los desarrolladores web3 vivía fuera de EE. UU., y Latinoamérica entre otras regiones ganó cerca de **20 %** de participación desde 2018 ([Electric Capital](https://www.developerreport.com/developer-report-geography/2023)).
+
+Cada evento y cada hackatón dejan listas y capturas, **no un rastro verificable y portable**. Genomap apuesta a que, con más comunidades, eventos y empresas buscando talento, **quien ya tenga ese rastro será el nexo** entre todos. Lee la [visión completa y sus límites](docs/VISION.md); son cifras públicas de terceros que no miden específicamente el Perú, y Genomap aún no tiene métricas propias.
+
 ## 💡 La solución
 
 Genomap convierte cada logro en una **huella**: un registro **firmado por un organizador aprobado** y **anclado en Stellar** contra la billetera del builder. El conjunto de huellas forma su **rastro** (su "genoma"): un historial público, que él mismo decide compartir, y que **cualquiera puede verificar en segundos contra la red**, sin confiar en Genomap.
@@ -210,6 +220,7 @@ Cada documento enlaza al resto con una barra de navegación al inicio y al final
 | [**docs/CONTRATO.md**](docs/CONTRATO.md) | Contrato Soroban: funciones, datos en cadena, TTL y pruebas |
 | [**docs/SEGURIDAD.md**](docs/SEGURIDAD.md) | Modelo de confianza, controles, amenazas y limitaciones |
 | [**docs/MODELO-DE-NEGOCIO.md**](docs/MODELO-DE-NEGOCIO.md) | Cómo se sostiene: gratis para builders, de pago para reclutadores a escala |
+| [**docs/VISION.md**](docs/VISION.md) | Visión: ser el nexo entre comunidades, talento y empresas; datos que respaldan el problema |
 | [**docs/DESPLIEGUE.md**](docs/DESPLIEGUE.md) | Instalación, variables de entorno, Docker Compose y Testnet |
 | [**docs/DESARROLLO.md**](docs/DESARROLLO.md) | Mapa del código, pruebas, convenciones y cómo contribuir |
 | [**RECORRIDO.md**](RECORRIDO.md) | Recorrido paso a paso con capturas reales de la app |
@@ -247,6 +258,6 @@ Las contribuciones son bienvenidas: lee la [guía de desarrollo](docs/DESARROLLO
 
 <div align="center">
 
-**Genomap** · _Tu camino es tu prueba._ · [Arquitectura](docs/ARQUITECTURA.md) · [Roles](docs/ROLES-Y-FLUJOS.md) · [MCP](docs/MCP-Y-AGENTES.md) · [Contrato](docs/CONTRATO.md) · [Seguridad](docs/SEGURIDAD.md) · [Despliegue](docs/DESPLIEGUE.md) · [Desarrollo](docs/DESARROLLO.md) · [Negocio](docs/MODELO-DE-NEGOCIO.md) · [Recorrido](RECORRIDO.md)
+**Genomap** · _Tu camino es tu prueba._ · [Arquitectura](docs/ARQUITECTURA.md) · [Roles](docs/ROLES-Y-FLUJOS.md) · [MCP](docs/MCP-Y-AGENTES.md) · [Contrato](docs/CONTRATO.md) · [Seguridad](docs/SEGURIDAD.md) · [Despliegue](docs/DESPLIEGUE.md) · [Desarrollo](docs/DESARROLLO.md) · [Negocio](docs/MODELO-DE-NEGOCIO.md) · [Visión](docs/VISION.md) · [Recorrido](RECORRIDO.md)
 
 </div>

@@ -2,7 +2,7 @@
 
 Cómo Genomap puede sostenerse: **gratis para quienes construyen, de pago para quienes reclutan a gran escala**. Genomap es el puente verificable entre el talento y quienes lo buscan.
 
-📍 Navegación: [README](../README.md) · [Arquitectura](ARQUITECTURA.md) · [Roles y flujos](ROLES-Y-FLUJOS.md) · [MCP y agentes](MCP-Y-AGENTES.md) · [Contrato](CONTRATO.md) · [Seguridad](SEGURIDAD.md) · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · **Modelo de negocio**
+📍 Navegación: [README](../README.md) · [Arquitectura](ARQUITECTURA.md) · [Roles y flujos](ROLES-Y-FLUJOS.md) · [MCP y agentes](MCP-Y-AGENTES.md) · [Contrato](CONTRATO.md) · [Seguridad](SEGURIDAD.md) · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · **Modelo de negocio** · [Visión](VISION.md)
 
 > **Estado honesto:** este documento describe la estrategia y las hipótesis. **Hoy no hay cobros implementados.** Lo que sí existe en el producto, y es la base técnica del modelo, está marcado con ✅. Las cifras y precios se definirán con validación de mercado; aquí no se inventan.
 

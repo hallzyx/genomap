@@ -2,7 +2,7 @@
 
 Qué protege Genomap, de quién y con qué controles, y también lo que **no** garantiza.
 
-📍 Navegación: [README](../README.md) · [Arquitectura](ARQUITECTURA.md) · [Roles y flujos](ROLES-Y-FLUJOS.md) · [MCP y agentes](MCP-Y-AGENTES.md) · [Contrato](CONTRATO.md) · **Seguridad** · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · [Modelo de negocio](MODELO-DE-NEGOCIO.md)
+📍 Navegación: [README](../README.md) · [Arquitectura](ARQUITECTURA.md) · [Roles y flujos](ROLES-Y-FLUJOS.md) · [MCP y agentes](MCP-Y-AGENTES.md) · [Contrato](CONTRATO.md) · **Seguridad** · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · [Modelo de negocio](MODELO-DE-NEGOCIO.md) · [Visión](VISION.md)
 
 ---
 

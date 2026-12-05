@@ -2,7 +2,7 @@
 
 Quién usa Genomap, qué puede hacer cada rol y cómo se recorre cada flujo de principio a fin.
 
-📍 Navegación: [README](../README.md) · [Arquitectura](ARQUITECTURA.md) · **Roles y flujos** · [MCP y agentes](MCP-Y-AGENTES.md) · [Contrato](CONTRATO.md) · [Seguridad](SEGURIDAD.md) · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · [Recorrido con capturas](../RECORRIDO.md) · [Modelo de negocio](MODELO-DE-NEGOCIO.md)
+📍 Navegación: [README](../README.md) · [Arquitectura](ARQUITECTURA.md) · **Roles y flujos** · [MCP y agentes](MCP-Y-AGENTES.md) · [Contrato](CONTRATO.md) · [Seguridad](SEGURIDAD.md) · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · [Recorrido con capturas](../RECORRIDO.md) · [Modelo de negocio](MODELO-DE-NEGOCIO.md) · [Visión](VISION.md)
 
 ---
 

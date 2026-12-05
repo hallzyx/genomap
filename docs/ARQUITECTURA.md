@@ -2,7 +2,7 @@
 
 > **Tu camino es tu prueba.** Esta guía explica cómo está construido Genomap, qué vive en la base de datos, qué vive en la cadena y por qué.
 
-📍 Navegación: [README](../README.md) · **Arquitectura** · [Roles y flujos](ROLES-Y-FLUJOS.md) · [MCP y agentes](MCP-Y-AGENTES.md) · [Contrato](CONTRATO.md) · [Seguridad](SEGURIDAD.md) · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · [Recorrido](../RECORRIDO.md) · [Modelo de negocio](MODELO-DE-NEGOCIO.md)
+📍 Navegación: [README](../README.md) · **Arquitectura** · [Roles y flujos](ROLES-Y-FLUJOS.md) · [MCP y agentes](MCP-Y-AGENTES.md) · [Contrato](CONTRATO.md) · [Seguridad](SEGURIDAD.md) · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · [Recorrido](../RECORRIDO.md) · [Modelo de negocio](MODELO-DE-NEGOCIO.md) · [Visión](VISION.md)
 
 ---
 

@@ -2,7 +2,7 @@
 
 Genomap puede ser leído por agentes de IA (Claude, Claude Code, Codex…) a través de un servidor **MCP** ([Model Context Protocol](https://modelcontextprotocol.io)) de **solo lectura**. Esta es la **única** vía programática de acceso: no hay una API REST pública.
 
-📍 Navegación: [README](../README.md) · [Arquitectura](ARQUITECTURA.md) · [Roles y flujos](ROLES-Y-FLUJOS.md) · **MCP y agentes** · [Contrato](CONTRATO.md) · [Seguridad](SEGURIDAD.md) · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · [Modelo de negocio](MODELO-DE-NEGOCIO.md)
+📍 Navegación: [README](../README.md) · [Arquitectura](ARQUITECTURA.md) · [Roles y flujos](ROLES-Y-FLUJOS.md) · **MCP y agentes** · [Contrato](CONTRATO.md) · [Seguridad](SEGURIDAD.md) · [Despliegue](DESPLIEGUE.md) · [Desarrollo](DESARROLLO.md) · [Modelo de negocio](MODELO-DE-NEGOCIO.md) · [Visión](VISION.md)
 
 ---
 
