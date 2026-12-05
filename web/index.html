@@ -7,11 +7,14 @@
   <title>Genomap</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <script>
-    // Apply the saved theme before first paint so there is no flash.
+    // Apply the saved theme before first paint so there is no flash. Light is the default;
+    // dark only when the person picked it with the toggle.
+    var theme = "light";
     try {
       var t = localStorage.getItem("gm-theme");
-      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+      if (t === "dark" || t === "light") theme = t;
     } catch (e) {}
+    document.documentElement.dataset.theme = theme;
   </script>
 </head>
 <body class="gm-base">

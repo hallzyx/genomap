@@ -19,8 +19,8 @@ function initialLanguage() {
 
 function initialTheme() {
   const stored = saved("gm-theme");
-  if (stored === "dark" || stored === "light") return stored;
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  // Light unless the person chose dark with the toggle; the system setting is not followed.
+  return stored === "dark" ? "dark" : "light";
 }
 
 const lookup = (tree, key) => key.split(".").reduce((node, part) => node?.[part], tree);
