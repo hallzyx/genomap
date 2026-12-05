@@ -209,6 +209,7 @@ Cada documento enlaza al resto con una barra de navegación al inicio y al final
 | [**docs/MCP-Y-AGENTES.md**](docs/MCP-Y-AGENTES.md) | Servidor MCP: herramientas, conexión, autenticación y límites |
 | [**docs/CONTRATO.md**](docs/CONTRATO.md) | Contrato Soroban: funciones, datos en cadena, TTL y pruebas |
 | [**docs/SEGURIDAD.md**](docs/SEGURIDAD.md) | Modelo de confianza, controles, amenazas y limitaciones |
+| [**docs/MODELO-DE-NEGOCIO.md**](docs/MODELO-DE-NEGOCIO.md) | Cómo se sostiene: gratis para builders, de pago para reclutadores a escala |
 | [**docs/DESPLIEGUE.md**](docs/DESPLIEGUE.md) | Instalación, variables de entorno, Docker Compose y Testnet |
 | [**docs/DESARROLLO.md**](docs/DESARROLLO.md) | Mapa del código, pruebas, convenciones y cómo contribuir |
 | [**RECORRIDO.md**](RECORRIDO.md) | Recorrido paso a paso con capturas reales de la app |
@@ -246,6 +247,6 @@ Las contribuciones son bienvenidas: lee la [guía de desarrollo](docs/DESARROLLO
 
 <div align="center">
 
-**Genomap** · _Tu camino es tu prueba._ · [Arquitectura](docs/ARQUITECTURA.md) · [Roles](docs/ROLES-Y-FLUJOS.md) · [MCP](docs/MCP-Y-AGENTES.md) · [Contrato](docs/CONTRATO.md) · [Seguridad](docs/SEGURIDAD.md) · [Despliegue](docs/DESPLIEGUE.md) · [Desarrollo](docs/DESARROLLO.md) · [Recorrido](RECORRIDO.md)
+**Genomap** · _Tu camino es tu prueba._ · [Arquitectura](docs/ARQUITECTURA.md) · [Roles](docs/ROLES-Y-FLUJOS.md) · [MCP](docs/MCP-Y-AGENTES.md) · [Contrato](docs/CONTRATO.md) · [Seguridad](docs/SEGURIDAD.md) · [Despliegue](docs/DESPLIEGUE.md) · [Desarrollo](docs/DESARROLLO.md) · [Negocio](docs/MODELO-DE-NEGOCIO.md) · [Recorrido](RECORRIDO.md)
 
 </div>

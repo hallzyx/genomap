@@ -29,6 +29,7 @@ flowchart LR
 | 7 | [SEGURIDAD](SEGURIDAD.md) | Modelo de confianza, controles, amenazas y limitaciones |
 | 8 | [DESPLIEGUE](DESPLIEGUE.md) | Instalación, variables, Docker Compose, Testnet y solución de problemas |
 | 9 | [DESARROLLO](DESARROLLO.md) | Mapa del código, pruebas, convenciones y contribución |
+| 10 | [MODELO-DE-NEGOCIO](MODELO-DE-NEGOCIO.md) | Quién paga, fuentes de ingreso, privacidad y hoja de ruta |
 
 ## Otros recursos
 
